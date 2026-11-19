@@ -5,6 +5,8 @@
   const phone = byId('phone');
   const back = byId('back-up');
   const soundButton = byId('sound-switch');
+  const shakeButton = byId('shake-draw');
+  const surround = byId('surround');
   const reader = byId('reader');
   const catalog = window.ginkgoCatalog;
   const categories = new Map(catalog.map(category => [category.id, category]));
@@ -13,12 +15,28 @@
   let current = null;
   let activeDeck = null;
   let soundMuted = false;
+  let reading = null;
 
   const world = window.createDeskWorld({
     host: byId('screens'),
     catalog,
     onCategory: id => go(id),
     onTopic: (category, topic) => go(category + '/' + topic)
+  });
+  const flight = window.createPaperFlight({
+    phone, reader,
+    onOpened() {
+      surround.inert = true;
+      byId('close-reader').focus({preventScroll: true});
+    },
+    onClosed: finishReturn
+  });
+  const shake = window.createShakeDraw({
+    phone, button: shakeButton, world, catalog, sound,
+    canDraw: () => current?.level === 0 && phone.dataset.settled === 'true' && !reading && !document.hidden,
+    onChoose: card => {
+      if (beginReading({...card, kind: 'fallen'})) settleReading(true);
+    }
   });
 
   function fit() {
@@ -52,7 +70,7 @@
     render();
   }
   function up() {
-    if (!reader.hidden) { closeReader(); return; }
+    if (reading) { settleReading(false); return; }
     if (!current?.level) return;
     const parent = current.topic ? current.category.id : '';
     if (history.state?.parentKey === parent) { history.back(); return; }
@@ -60,7 +78,7 @@
     render();
   }
   function paintSound() {
-    const label = soundMuted ? '开启拨卡声' : '关闭拨卡声';
+    const label = (soundMuted ? '开启' : '关闭') + (current?.level === 0 ? '题匣音效' : '拨卡声');
     soundButton.title = label;
     soundButton.setAttribute('aria-label', label);
     soundButton.setAttribute('aria-pressed', String(!soundMuted));
@@ -85,7 +103,9 @@
     const parentName = route.topic ? route.category.label : '题匣';
     back.querySelector('span').textContent = parentName;
     back.setAttribute('aria-label', '返回' + parentName);
-    soundButton.hidden = !route.topic;
+    soundButton.hidden = route.level === 1;
+    paintSound();
+    shake.setVisible(route.level === 0);
     byId('paper-hint').hidden = true;
     document.title = (route.topic?.label || route.category?.label || '六格题匣') + ' · 开口练';
   }
@@ -103,7 +123,14 @@
         sound.tick();
       },
       onChoose(index, question) {
-        if (current?.key === route.key && phone.dataset.settled === 'true') openReader(index, question);
+        if (beginFolderReading(route, deck, index, question)) settleReading(true);
+      },
+      onLiftStart: (index, question) => beginFolderReading(route, deck, index, question),
+      onLiftProgress(progress) {
+        if (reading?.deck === deck && flight.state === 'extracting') flight.setProgress(progress);
+      },
+      onLiftEnd(commit) {
+        if (reading?.deck === deck && flight.state === 'extracting') settleReading(commit);
       }
     });
     decks.set(route.key, deck);
@@ -114,7 +141,11 @@
     if (route.key === current?.key) return;
     const previous = current;
     current = route;
-    if (!reader.hidden) closeReader(false);
+    if (reading) {
+      flight.reset();
+      reading = null;
+      surround.inert = false;
+    }
     activeDeck?.setActive(false);
     sound.stop();
     activeDeck = null;
@@ -146,11 +177,8 @@
     element.textContent = value;
     return element;
   }
-  function openReader(index, question) {
-    if (!current?.topic || !question || !reader.hidden) return;
-    sound.stop();
-    activeDeck.setActive(false);
-    byId('reader-path').textContent = current.category.label + '  ›  ' + current.topic.label;
+  function fillReader({category, topic, index, question}) {
+    byId('reader-path').textContent = category.label + '  ›  ' + topic.label;
     byId('reader-number').textContent = String(index + 1).padStart(2, '0');
     byId('reader-title').textContent = question.title;
     byId('reader-text').replaceChildren(...question.paragraphs.map(p => line('p', p)));
@@ -168,20 +196,55 @@
       for (const row of question.material.rows) body.insertRow().append(...row.map(value => line('td', value)));
       container.append(table);
     }
-    byId('surround').inert = true;
-    reader.hidden = false;
     reader.querySelector('.reader-body').scrollTop = 0;
-    byId('close-reader').focus({preventScroll: true});
   }
-  function closeReader(restore = true) {
-    reader.hidden = true;
-    byId('surround').inert = false;
-    if (restore && activeDeck) { activeDeck.setActive(true); activeDeck.focus(); }
+  function beginFolderReading(route, deck, index, question) {
+    if (deck !== activeDeck || current?.key !== route.key) return false;
+    return beginReading({
+      kind: 'folder', category: route.category, topic: route.topic, deck, index, question,
+      source: () => deck.getPaperOrigin(),
+      setLifted: lifted => deck.setExtracted(lifted)
+    });
   }
-  byId('close-reader').addEventListener('click', () => closeReader());
-  reader.querySelector('.reader-shade').addEventListener('click', () => closeReader());
+  function beginReading(paper) {
+    if (reading || !paper.question || phone.dataset.settled !== 'true') return false;
+    sound.stop();
+    fillReader(paper);
+    reading = paper;
+    const started = flight.begin({
+      source: paper.source, kind: paper.kind, shortTitle: paper.question.title,
+      number: String(paper.index + 1).padStart(2, '0'),
+      onVisibility: visible => paper.setLifted(!visible)
+    });
+    if (!started) reading = null;
+    return started;
+  }
+  function settleReading(open) {
+    if (!reading) return;
+    // Keep the original paper's capture alive throughout an upward drag. Hand
+    // interaction to the reader only after release or an explicit click.
+    flight.settle(open);
+    if (reading) {
+      surround.inert = true;
+      activeDeck?.setActive(false);
+    }
+  }
+  function finishReturn() {
+    const previous = reading;
+    reading = null;
+    surround.inert = false;
+    if (previous?.kind === 'fallen' && current?.level === 0) {
+      shake.refile();
+      shakeButton.focus({preventScroll: true});
+    } else if (activeDeck && phone.dataset.settled === 'true') {
+      activeDeck.setActive(true);
+      activeDeck.focus();
+    }
+  }
+  byId('close-reader').addEventListener('click', () => settleReading(false));
+  reader.querySelector('.reader-shade').addEventListener('click', () => settleReading(false));
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && (current?.level || !reader.hidden)) { event.preventDefault(); up(); }
+    if (event.key === 'Escape' && (current?.level || reading)) { event.preventDefault(); up(); }
   });
   addEventListener('popstate', render);
   addEventListener('hashchange', render);

@@ -70,7 +70,10 @@
     return sheet;
   }
 
-  function createFolioCards({host, questions, initialIndex=0, onDetent=()=>{}, onChoose=()=>{}}) {
+  function createFolioCards({
+    host, questions, initialIndex=0, onDetent=()=>{}, onChoose=()=>{},
+    onLiftStart=()=>false, onLiftProgress=()=>{}, onLiftEnd=()=>{}
+  }) {
     const count = questions.length;
     const initial = count ? clamp(Math.round(initialIndex) || 0, 0, count - 1) : 0;
     const folder = host.closest('[data-folio-folder]') || host;
@@ -114,10 +117,20 @@
       btn.hidden = i !== initial;
       return btn;
     });
-    host.append(canvas, ...options, number, needle);
+    // Zero-size registration points resolve the printed sheet's transformed
+    // vertices in viewport space, including the camera and phone scaling.
+    const registration = [[faceX, faceY], [faceX + width, faceY], [faceX, faceY + height]].map(([x, y]) => {
+      const mark = document.createElement('i');
+      mark.className = 'fc-registration';
+      mark.style.left = x + 'px';
+      mark.style.top = y + 'px';
+      mark.setAttribute('aria-hidden','true');
+      return mark;
+    });
+    host.append(canvas, ...options, number, needle, ...registration);
 
     let aligned = initial, position = initial, goal = initial;
-    let active = true, disposed = false, pointer = null, blockedClick = false;
+    let active = true, disposed = false, pointer = null, blockedClick = false, extracted = false;
     let frame = 0, plan = null, settle = 0;
     const surfaces = new Map();
     const indexAt = n => wrap(n, Math.max(1, count));
@@ -126,6 +139,65 @@
       const i = indexAt(logical);
       if (!surfaces.has(i)) surfaces.set(i, printSheet(questions[i], i));
       return surfaces.get(i);
+    }
+
+    // Sample the existing front cover silhouette in the flat sheet's own
+    // coordinates. Its left-hand tab sits higher than the rest of the mouth.
+    let lipPoints;
+    function readLip() {
+      if (lipPoints) return lipPoints;
+      const front = folder.querySelector('.dw-front');
+      const fallback = [[0,.57],[1,.57]];
+      if (!front) return fallback;
+      const style = getComputedStyle(front);
+      const outline = style.clipPath.match(/^path\(["'](.*)["']\)$/);
+      if (!outline) return fallback;
+      const [ox, oy] = style.transformOrigin.split(' ').map(parseFloat);
+      const matrix = new DOMMatrix().translate(front.offsetLeft + ox, front.offsetTop + oy)
+        .multiply(new DOMMatrix(style.transform === 'none' ? undefined : style.transform))
+        .translate(-ox, -oy).inverse();
+      const cover = new Path2D(outline[1]);
+      const mask = document.createElement('canvas').getContext('2d');
+      const covered = (x, y) => {
+        const point = matrix.transformPoint({x: host.offsetLeft + faceX + x, y: host.offsetTop + faceY + y});
+        return mask.isPointInPath(cover, point.x, point.y);
+      };
+      lipPoints = Array.from({length: 41}, (_, i) => {
+        const u = i / 40;
+        let low = 0, high = height;
+        for (let k = 0; k < 9; k++) {
+          const middle = (low + high) / 2;
+          if (covered(u * width, middle)) high = middle;
+          else low = middle;
+        }
+        return [u, high / height];
+      });
+      return lipPoints;
+    }
+    function getPaperOrigin() {
+      const [a,b,d] = registration.map(mark => {
+        const {left,top} = mark.getBoundingClientRect();
+        return {x:left,y:top};
+      });
+      const c = {x:b.x+d.x-a.x,y:b.y+d.y-a.y};
+      const corners = [a,b,c,d];
+      const w = Math.hypot(b.x-a.x,b.y-a.y), h = Math.hypot(d.x-a.x,d.y-a.y);
+      const xs = corners.map(point => point.x), ys = corners.map(point => point.y);
+      const left = Math.min(...xs), top = Math.min(...ys);
+      const rect = new DOMRect(left, top, Math.max(...xs)-left, Math.max(...ys)-top);
+      const lip = readLip();
+      const visibleFraction = lip[Math.floor((lip.length-1)/2)][1];
+      return {left:a.x,top:a.y,x:a.x,y:a.y,width:w,height:h,angle:Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI,
+        centerX:(a.x+c.x)/2,centerY:(a.y+c.y)/2,visibleHeight:h*visibleFraction,visibleFraction,
+        clipBottom:h*(1-visibleFraction),rect,corners,lipPoints:lip,
+        clipEdge:lip.map(([x,y])=>({x,y})),texture:count ? sheet(aligned) : null};
+    }
+    function setExtracted(value) {
+      const next = Boolean(value);
+      if (disposed || extracted === next) return;
+      extracted = next;
+      host.dataset.extracted = String(extracted);
+      draw();
     }
     function baseline() {
       ctx.setTransform(raster, 0, 0, raster, padX*raster, padY*raster);
@@ -152,7 +224,7 @@
       const progress = position - base;
       const visibleDepth = Math.min(2, count - 1);
       if (!progress || count === 1) {
-        for (let depth = visibleDepth; depth >= 0; depth--) drawSheet(base + depth, depth);
+        for (let depth = visibleDepth; depth >= (extracted ? 1 : 0); depth--) drawSheet(base + depth, depth);
         return;
       }
 
@@ -269,7 +341,7 @@
     }
 
     function choose() {
-      if (active && count && position === aligned && goal === aligned)
+      if (active && !extracted && count && position === aligned && goal === aligned)
         onChoose(indexAt(aligned), questions[indexAt(aligned)]);
     }
 
@@ -296,7 +368,7 @@
     // A touchpad continues sending deltas during inertia. Keep the burst latched
     // after committing so the decaying tail cannot advance the next sheet.
     listen(folder, 'wheel', e => {
-      if (!active || count < 2 || e.ctrlKey || pointer) return;
+      if (!active || extracted || count < 2 || e.ctrlKey || pointer) return;
       const now = performance.now();
       if (wheel && now - wheel.last > 185) resetWheel();
       const axis = wheel?.axis || (Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? 'x' : 'y');
@@ -337,7 +409,7 @@
     }, {passive:false});
 
     listen(folder, 'pointerdown', e => {
-      if (!active || pointer || e.button !== 0 || !e.isPrimary) return;
+      if (!active || extracted || pointer || e.button !== 0 || !e.isPrimary) return;
       if (e.target.closest('button,a,input') && !host.contains(e.target)) return;
       const fallback = Number.isInteger(goal) ? goal : aligned;
       const eligibleTap = !plan && position === aligned && goal === aligned;
@@ -347,6 +419,7 @@
       blockedClick = !eligibleTap;
       pointer = {
         id: e.pointerId, capture: e.target, x: e.clientX, y: e.clientY,
+        liftEligible: eligibleTap && !!e.target.closest('.folio-cards__option'),
         lastX: e.clientX, lastTime: e.timeStamp, velocity: 0, axis: null,
         origin: aligned, start: position, fallback,
         travel: Math.max(72, host.getBoundingClientRect().width * .86)
@@ -363,9 +436,28 @@
       if (!pointer.axis) {
         if (Math.max(Math.abs(dx), Math.abs(dy)) < 6) return;
         blockedClick = true;
-        pointer.axis = Math.abs(dx) >= Math.abs(dy) * 1.1 ? 'x' : 'y';
+        if (Math.abs(dx) >= Math.abs(dy) * 1.1) pointer.axis = 'x';
+        else if (Math.abs(dy) >= Math.abs(dx) * 1.1) {
+          pointer.axis = 'y';
+          if (pointer.liftEligible && dy > 0 && onLiftStart(indexAt(aligned), questions[indexAt(aligned)]) && pointer) {
+            pointer.axis = 'lift';
+            pointer.liftTravel = Math.max(90, host.getBoundingClientRect().width * .47);
+            pointer.lastY = pointer.y;
+            pointer.lastTime = e.timeStamp;
+          }
+        } else return;
       }
-      if (pointer.axis !== 'x' || count < 2) return;
+      if (pointer?.axis === 'lift') {
+        if (e.cancelable) e.preventDefault();
+        const elapsed = Math.max(1, e.timeStamp-pointer.lastTime);
+        pointer.velocity = .65 * clamp((pointer.lastY-e.clientY)/elapsed,-3,3) + .35*pointer.velocity;
+        pointer.lastY = e.clientY;
+        pointer.lastTime = e.timeStamp;
+        pointer.progress = clamp((dy-5)/pointer.liftTravel,0,1);
+        onLiftProgress(pointer.progress);
+        return;
+      }
+      if (pointer?.axis !== 'x' || count < 2) return;
       if (e.cancelable) e.preventDefault();
       // Logical progress remains short of the detent until release, so even a
       // full-width drag can be reversed silently before the finger comes up.
@@ -382,6 +474,13 @@
       if (pointer?.id !== e.pointerId) return;
       const drag = pointer;
       pointer = null;
+      if (drag.axis === 'lift') {
+        blockedClick = true;
+        const flick = e.timeStamp-drag.lastTime < 100 && drag.velocity > .48;
+        const commit = e.type === 'pointerup' && (drag.progress >= .32 || (drag.progress >= .12 && flick));
+        onLiftEnd(commit);
+        return;
+      }
       if (e.type !== 'pointerup') {
         blockedClick = true;
         tweenTo(drag.origin);
@@ -411,7 +510,7 @@
       if (e.target.closest('.folio-cards__option')) { e.preventDefault(); e.stopPropagation(); choose(); }
     }, {capture:true});
     listen(host, 'keydown', e => {
-      if (!active || !count || pointer) return;
+      if (!active || extracted || !count || pointer) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault(); e.stopPropagation(); choose(); return;
       }
@@ -425,7 +524,7 @@
     publish(initial,false);host.dataset.turning='false';draw();setActive(true);
     return {
       get index(){return indexAt(aligned);},
-      select, setActive,
+      select, setActive, setExtracted, getPaperOrigin,
       focus(){if(active)host.focus({preventScroll:true});},
       destroy({keepVisual=false}={}) {
         setActive(false);disposed=true;abort.abort();surfaces.clear();

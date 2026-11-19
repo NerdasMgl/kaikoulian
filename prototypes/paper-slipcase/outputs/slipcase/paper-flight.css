@@ -1,0 +1,38 @@
+/* The existing reading sheet also carries the compact printed face in flight. */
+#reader[data-flight-state] .reader-sheet {
+  transform-origin: 0 0;
+  animation: none;
+  isolation: isolate;
+  overflow: hidden;
+  width: calc(100% - 36px);
+  max-height: 74%;
+  min-height: min(258px, 74%);
+  background: linear-gradient(133deg, #fff9e8d2 0%, #faf3e1c9 54%, #f4e8cfbe 100%),
+    #f6edda url("art/picker-paper.webp") center/cover;
+  border: 1px solid #b99d763d;
+  box-shadow: 0 9px 32px rgb(49 37 23 / var(--pf-shadow, .24)), inset 0 1px 0 #fffaed;
+}
+#reader[data-flight-state="extracting"] { pointer-events: none; }
+#reader[data-flight-state="extracting"] .reader-sheet,
+#reader[data-flight-state="opening"] .reader-sheet,
+#reader[data-flight-state="returning"] .reader-sheet { will-change: transform; }
+#reader[data-flight-state] .reader-shade { background: #3e35232e; }
+#reader[data-flight-state] .reader-head, #reader[data-flight-state] .reader-body {
+  opacity: var(--pf-details, 1);
+}
+#reader[data-flight-state] .reader-head { flex-shrink: 0; touch-action: none; }
+#reader[data-flight-state] .reader-body { min-height: 0; touch-action: pan-y pinch-zoom; }
+#reader[data-flight-state="returning"] .reader-sheet,
+#reader[data-flight-state="returning"] .reader-body { user-select: none; -webkit-user-select: none; }
+.pf-front {
+  position: absolute; inset: 0 0 auto; z-index: 1;
+  width: 100%; overflow: hidden; pointer-events: none;
+}
+.pf-front canvas { display: block; width: 100%; height: 100%; }
+.pf-front .pf-fallen-copy {
+  position: absolute !important; inset: 0 !important; margin: 0 !important;
+  transform-origin: 0 0;
+  visibility: visible !important; box-shadow: none !important; pointer-events: none !important;
+}
+.pf-simple-face { padding: 10% 6%; font: 600 24px var(--serif); color: #293c28; }
+.pf-simple-face span { font: 500 29px Georgia,serif; margin-right: .65em; }

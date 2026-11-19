@@ -7,6 +7,8 @@
 .dw-root::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.14;background:url('art/desk-fiber.webp') 0 0/206px 57px;mix-blend-mode:multiply}
 .dw-camera,.dw-stage,.dw-case,.dw-well,.dw-floor-cut,.dw-rim,.dw-category-hit{position:absolute;left:0;top:0;width:723px;height:724px}
 .dw-camera{transform-origin:0 0;will-change:transform;transition-property:transform;transition-timing-function:cubic-bezier(.35,.045,.21,1)}
+.dw-stage{transform-origin:367px 552px}
+.dw-root[data-scope=overview] :is(.dw-stage,.dw-lift,.dw-case,.dw-object-shadow){will-change:transform}
 .dw-stage,.dw-well,.dw-floor-cut,.dw-case,.dw-rim{pointer-events:none}
 .dw-case{background:url('art/desk-case.webp') center/100% 100% no-repeat;filter:drop-shadow(2px 7px 7px #52382040)}
 .dw-object-shadow{position:absolute;left:94px;top:544px;width:576px;height:86px;border-radius:50%;background:#72573535;filter:blur(17px);transform:rotate(-7deg);pointer-events:none}

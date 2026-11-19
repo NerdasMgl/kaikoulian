@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="screen.css">
   <link rel="stylesheet" href="desk-world.css">
   <link rel="stylesheet" href="folio-cards.css">
+  <link rel="stylesheet" href="paper-flight.css">
+  <link rel="stylesheet" href="shake-draw.css">
 </head>
 <body>
   <div id="desk"><div id="footprint"><main id="phone" aria-label="开口练题匣">
@@ -28,7 +30,8 @@
           </svg>
         </button>
       </header>
-      <p id="paper-hint" hidden>左滑下一题 <span aria-hidden="true">·</span> 右滑上一题</p>
+      <button id="shake-draw" type="button" aria-label="摇一摇" hidden>摇一摇</button>
+      <p id="paper-hint" hidden>左右滑换题 <span aria-hidden="true">·</span> 上拉读题</p>
     </div>
     <div class="status-rail" aria-hidden="true">
       <time id="status-clock"></time>
@@ -50,9 +53,10 @@
         </div>
       </article>
     </div>
-    <p id="pickerHelp" class="sr-only">向左拖看下一题，向右拖看上一题，首尾相接。也可用滚轮或左右方向键。点当前题卡读题，按 Esc 返回。</p>
+    <p id="pickerHelp" class="sr-only">左滑下一题，右滑上一题，也可以用滚轮或左右方向键。点题卡或向上抽出读题；下拉题卡、点收回题卡或按 Esc 可收回。</p>
   </main></div></div>
   <script src="catalog.js"></script><script src="sound.js"></script>
-  <script src="desk-world.js"></script><script src="folio-cards.js"></script><script src="screen.js"></script>
+  <script src="desk-world.js"></script><script src="folio-cards.js"></script>
+  <script src="paper-flight.js"></script><script src="shake-draw.js"></script><script src="screen.js"></script>
 </body>
 </html>

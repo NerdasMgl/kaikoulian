@@ -46,10 +46,10 @@ button { border: 0; padding: 0; cursor: pointer; background: none; }
 #sound-switch[aria-pressed="true"] .speaker-cross, #sound-switch[aria-pressed="false"] .speaker-waves { display: none; }
 .chrome button:focus-visible, #close-reader:focus-visible { outline: 2px solid #9e4e33; outline-offset: 2px; }
 @media (hover:hover) { .chrome button:hover { background: #6c604010; } }
-.status-rail { position: absolute; top: 13px; left: 31px; right: 25px; z-index: 6; display: flex; align-items: center; justify-content: space-between; color: #27281e; pointer-events: none; }
+.status-rail { position: absolute; top: 13px; left: 31px; right: 25px; z-index: 9; display: flex; align-items: center; justify-content: space-between; color: #27281e; pointer-events: none; }
 .status-rail time { font: 650 16px/1.2 var(--sans); font-variant-numeric: tabular-nums; }
 .status-rail svg { width: 74px; height: 18px; }
-.home-rail { position: absolute; z-index: 7; bottom: 9px; left: 50%; width: 138px; height: 5px; border-radius: 5px; background: #25271f; transform: translateX(-50%); pointer-events: none; }
+.home-rail { position: absolute; z-index: 9; bottom: 9px; left: 50%; width: 138px; height: 5px; border-radius: 5px; background: #25271f; transform: translateX(-50%); pointer-events: none; }
 #paper-hint { position: absolute; z-index: 2; bottom: 30px; left: 0; right: 0; margin: 0; text-align: center; font: 500 13px/1.6 var(--sans); color: #5b5546; letter-spacing: .07em; pointer-events: none; text-shadow: 0 1px 4px #fffa; }
 #paper-hint span { padding: 0 .3em; }
 #reader { position: absolute; inset: 0; z-index: 8; display: grid; align-items: center; justify-items: center; }
