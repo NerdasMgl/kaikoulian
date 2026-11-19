@@ -1,0 +1,66 @@
+/* Local coordinates are shared with the 300 × 150 paper pocket. */
+.folio-cards {
+  position: absolute;
+  overflow: visible;
+  outline: none;
+  color: #2d3524;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.folio-cards__paper {
+  position: absolute;
+  pointer-events: none;
+}
+.folio-cards__option {
+  position: absolute;
+  appearance: none;
+  left: 2.5%;
+  right: 1%;
+  top: 14%;
+  height: 55%;
+  padding: 0;
+  border: 0;
+  border-radius: 9px 8px 3px 4px;
+  background: transparent;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+}
+.folio-cards__option[hidden] { display: none; }
+.folio-cards:focus-visible .folio-cards__option:not([hidden]) {
+  box-shadow: inset 0 1px 0 #fff8e657;
+}
+@media (forced-colors: active) {
+  .folio-cards:focus-visible .folio-cards__option:not([hidden]) { outline: 2px solid Highlight; }
+}
+.folio-cards .fc-number {
+  position: absolute;
+  left: 9.3%;
+  top: 35.33333%;
+  height: 20%;
+  width: 11%;
+  color: transparent;
+  pointer-events: none;
+}
+.folio-cards .fc-needle {
+  position: absolute;
+  left: 1%;
+  top: 40.66667%;
+  width: 5.66667%;
+  height: 9.33333%;
+  filter: drop-shadow(0 .8px .6px #5d2b1c92);
+  pointer-events: none;
+  transition: opacity .16s ease;
+}
+.folio-cards .fc-needle::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(165deg,#d17853 0%,#ba4e32 48%,#863f29 100%);
+  clip-path: polygon(2% 0,100% 50%,2% 100%);
+}
+.folio-cards[aria-disabled="true"] .folio-cards__option { pointer-events: none; }
+[data-folio-card-input="true"] { touch-action: none; }
+[data-folio-card-input="true"]:active .folio-cards__option:not([hidden]) { cursor: grabbing; }
