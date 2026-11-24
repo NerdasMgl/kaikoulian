@@ -1,0 +1,78 @@
+/* Local OFL subset of Adobe Source Han Serif CN Semibold. */
+@font-face {
+  font-family: "KKL Shelf Print";
+  src: url("art/shelf-font/labels.woff") format("woff");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+#shelf-art {
+  --print-face: "KKL Shelf Print", "Songti SC", "STSong", serif;
+  container-type: inline-size;
+}
+
+.shelf-title, .shelf-category-title, .shelf-spine-title, .shelf-control-label {
+  box-sizing: border-box;
+  position: absolute;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  font-family: var(--print-face);
+  font-weight: 600;
+  line-height: 1;
+  color: #21351c;
+}
+
+.shelf-title {
+  z-index: 1;
+  left: 4.9%;
+  top: 1.55%;
+  width: 21.8%;
+  height: 6.2%;
+  color: #253d24;
+  font-size: 10.12cqw;
+}
+
+#shelf-buttons {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+
+.shelf-row { display: contents; }
+#shelf-buttons button { pointer-events: auto; }
+
+.shelf-category-title {
+  width: 27.027%;
+  height: 2.5974%;
+  font-size: 4.14cqw;
+  letter-spacing: .025em;
+}
+
+.shelf-spine-title {
+  width: 100%;
+  height: 100%;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: 3.85cqw;
+  letter-spacing: .013em;
+  color: #203019;
+}
+
+[data-cat="analysis"] > .shelf-spine-title { letter-spacing: .08em; }
+.shelf-spine-title[data-length="2"] { letter-spacing: .62em; text-indent: .62em; }
+[data-cat="analysis"] > .shelf-spine-title[data-length="2"] { letter-spacing: .62em; }
+.shelf-spine-title[data-length="5"] { font-size: 3.60cqw; letter-spacing: -.025em; }
+[data-cat="analysis"] > .shelf-spine-title[data-length="5"] { letter-spacing: .025em; }
+.shelf-spine-title[data-length="6"] { font-size: 3.18cqw; letter-spacing: -.035em; }
+
+#shelf-art > button { z-index: 2; }
+.shelf-control-label { height: 100%; font-size: 4.45cqw; color: #30462c; }
+#draw-book .shelf-control-label { top: -1%; left: 38%; width: 50%; font-size: 4.30cqw; }
+#open-history .shelf-control-label { top: 4%; left: 41.5%; width: 47.5%; }
+#open-services .shelf-control-label { top: 4%; left: 32.5%; width: 40.5%; }

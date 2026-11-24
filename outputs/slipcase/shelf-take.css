@@ -1,0 +1,21 @@
+#book-app[data-take-phase] {
+  background-color:#f0e2cb;
+  background-image:linear-gradient(140deg,#fffced4a,#faf1e03d 48%,#e4d0af33),var(--st-paper,none);
+  background-size:cover,116px auto;
+}
+#phone:has([data-take-phase]),#footprint:has([data-take-phase]) {transition:none!important}
+#book-app[data-take-phase] > #shelf-screen,
+#book-app[data-take-phase] > #reader-screen {position:absolute;inset:0;pointer-events:none}
+#book-app[data-take-phase] > #shelf-screen {z-index:1}
+#book-app[data-take-phase] > #reader-screen {z-index:2;background:none}
+#book-app[data-take-phase] :is(.book-nav,.turn-nav,#answer-btn) {opacity:0}
+#book-app[data-take-phase] #book-cover.sd-flight-book {
+  transform-origin:50% var(--sd-hinge,50%);
+  isolation:auto;transform-style:preserve-3d;will-change:transform;
+}
+.st-shelf-hole {position:absolute;inset:0;z-index:3;pointer-events:none}
+.st-cover-shadow {
+  position:absolute;inset:0;transform-origin:center top;border-radius:1% 1% 3% 3%;
+  background:linear-gradient(180deg,#44351e99,#44351e69 66%,#44351e26);
+  pointer-events:none;
+}

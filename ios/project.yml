@@ -1,0 +1,52 @@
+name: Kaikoulian
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.9.3"
+    CURRENT_PROJECT_VERSION: 16
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: RSLDA9F776
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  Kaikoulian:
+    type: application
+    platform: iOS
+    sources:
+      - path: Kaikoulian
+        excludes:
+          - Info.plist
+      - path: ../outputs/slipcase
+        type: folder
+        buildPhase: resources
+      - path: SpeechRuntime/SpeechModels
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - framework: SpeechRuntime/Frameworks/sherpa-onnx.xcframework
+        embed: false
+      - framework: SpeechRuntime/Frameworks/onnxruntime.xcframework
+        embed: false
+      - sdk: libc++.tbd
+      - sdk: CoreML.framework
+    settings:
+      base:
+        SWIFT_OBJC_BRIDGING_HEADER: Kaikoulian/OnDeviceSpeechBridge.h
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_BUNDLE_IDENTIFIER: com.brason.kaikoulian
+        INFOPLIST_FILE: Kaikoulian/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+schemes:
+  Kaikoulian:
+    build:
+      targets:
+        Kaikoulian: all
+    run:
+      config: Debug

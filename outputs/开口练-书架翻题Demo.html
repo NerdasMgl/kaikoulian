@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>开口练 · 题架</title>
+<a id="entry" href="slipcase/index.html">打开题架</a>
+<script>
+  const entry = document.getElementById('entry');
+  const adjacent = new URL(entry.href);
+  adjacent.hash = location.hash;
+  entry.href = adjacent.href;
+  if (location.protocol === 'file:') {
+    const local = new URL('http://127.0.0.1:45389/slipcase/');
+    local.hash = location.hash;
+    const probe = new Image();
+    const timer = setTimeout(() => location.replace(adjacent.href), 1500);
+    probe.onload = () => { clearTimeout(timer); location.replace(local.href); };
+    probe.onerror = () => { clearTimeout(timer); location.replace(adjacent.href); };
+    probe.src = new URL('art/shelf-original.webp', local).href;
+  } else {
+    location.replace(adjacent.href);
+  }
+</script>
+</html>

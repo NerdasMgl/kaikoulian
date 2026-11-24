@@ -1,0 +1,298 @@
+{
+  "questions": {
+    "tax-trade-in": {
+      "film": "art/readings/tax-trade-in.mp4",
+      "speechEnd": 22.83333,
+      "waitStart": 27.16667,
+      "waitEnd": 42.16667
+    },
+    "peak-parking": {
+      "film": "art/readings/peak-parking.mp4",
+      "speechEnd": 19.04167,
+      "waitStart": 23.375,
+      "waitEnd": 38.375
+    },
+    "village-run": {
+      "film": "art/village-run-interview.mp4",
+      "speechEnd": 25.65,
+      "waitStart": 30,
+      "waitEnd": 45
+    },
+    "village-wall": {
+      "film": "art/readings/village-wall.mp4",
+      "speechEnd": 18.75,
+      "waitStart": 23.08333,
+      "waitEnd": 38.08333
+    },
+    "smart-glasses": {
+      "film": "art/readings/smart-glasses.mp4",
+      "speechEnd": 16.75,
+      "waitStart": 21.08333,
+      "waitEnd": 36.08333
+    },
+    "canteen-conversion": {
+      "film": "art/readings/canteen-conversion.mp4",
+      "speechEnd": 14.79167,
+      "waitStart": 19.125,
+      "waitEnd": 34.125
+    },
+    "railway-pets": {
+      "film": "art/readings/railway-pets.mp4",
+      "speechEnd": 16.08333,
+      "waitStart": 20.41667,
+      "waitEnd": 35.41667
+    },
+    "village-square": {
+      "film": "art/readings/village-square.mp4",
+      "speechEnd": 17.125,
+      "waitStart": 21.45833,
+      "waitEnd": 36.45833
+    },
+    "mentor-workload": {
+      "film": "art/readings/mentor-workload.mp4",
+      "speechEnd": 16.04167,
+      "waitStart": 20.375,
+      "waitEnd": 35.375
+    },
+    "blocked-lane": {
+      "film": "art/readings/blocked-lane.mp4",
+      "speechEnd": 18.16667,
+      "waitStart": 22.5,
+      "waitEnd": 37.5
+    },
+    "heritage-shelf": {
+      "film": "art/readings/heritage-shelf.mp4",
+      "speechEnd": 13.66667,
+      "waitStart": 18.0,
+      "waitEnd": 33.0
+    },
+    "storm-evacuation": {
+      "film": "art/readings/storm-evacuation.mp4",
+      "speechEnd": 18.25,
+      "waitStart": 22.58333,
+      "waitEnd": 37.58333
+    },
+    "heritage-stream": {
+      "film": "art/readings/heritage-stream.mp4",
+      "speechEnd": 17.16667,
+      "waitStart": 21.5,
+      "waitEnd": 36.5
+    },
+    "farm-live-event": {
+      "film": "art/readings/farm-live-event.mp4",
+      "speechEnd": 22.625,
+      "waitStart": 26.95833,
+      "waitEnd": 41.95833
+    },
+    "village-notebook": {
+      "film": "art/readings/village-notebook.mp4",
+      "speechEnd": 20.0,
+      "waitStart": 24.33333,
+      "waitEnd": 39.33333
+    },
+    "village-six-attitudes": {
+      "film": "art/readings/village-six-attitudes.mp4",
+      "speechEnd": 19.16667,
+      "waitStart": 23.5,
+      "waitEnd": 38.5
+    },
+    "township-newcomer": {
+      "film": "art/readings/township-newcomer.mp4",
+      "speechEnd": 20.54167,
+      "waitStart": 24.875,
+      "waitEnd": 39.875
+    },
+    "quake-outreach": {
+      "film": "art/readings/quake-outreach.mp4",
+      "speechEnd": 9.0,
+      "waitStart": 13.33333,
+      "waitEnd": 28.33333
+    },
+    "estate-governance": {
+      "film": "art/readings/estate-governance.mp4",
+      "speechEnd": 20.25,
+      "waitStart": 24.58333,
+      "waitEnd": 39.58333
+    },
+    "bird-sanctuary": {
+      "film": "art/readings/bird-sanctuary.mp4",
+      "speechEnd": 18.79167,
+      "waitStart": 23.125,
+      "waitEnd": 38.125
+    },
+    "winter-campsites": {
+      "film": "art/readings/winter-campsites.mp4",
+      "speechEnd": 14.5,
+      "waitStart": 18.83333,
+      "waitEnd": 33.83333
+    },
+    "mobile-science": {
+      "film": "art/readings/mobile-science.mp4",
+      "speechEnd": 19.20833,
+      "waitStart": 23.54167,
+      "waitEnd": 38.54167
+    },
+    "industrial-energy": {
+      "film": "art/readings/industrial-energy.mp4",
+      "speechEnd": 15.375,
+      "waitStart": 19.70833,
+      "waitEnd": 34.70833
+    },
+    "river-night": {
+      "film": "art/readings/river-night.mp4",
+      "speechEnd": 17.83333,
+      "waitStart": 22.16667,
+      "waitEnd": 37.16667
+    },
+    "housing-policy": {
+      "film": "art/readings/housing-policy.mp4",
+      "speechEnd": 14.375,
+      "waitStart": 18.70833,
+      "waitEnd": 33.70833
+    },
+    "village-matters": {
+      "film": "art/readings/village-matters.mp4",
+      "speechEnd": 14.95833,
+      "waitStart": 19.29167,
+      "waitEnd": 34.29167
+    },
+    "hard-cases-window": {
+      "film": "art/readings/hard-cases-window.mp4",
+      "speechEnd": 18.91667,
+      "waitStart": 23.25,
+      "waitEnd": 38.25
+    },
+    "consumer-rights-app": {
+      "film": "art/readings/consumer-rights-app.mp4",
+      "speechEnd": 13.95833,
+      "waitStart": 18.29167,
+      "waitEnd": 33.29167
+    },
+    "walkable-services": {
+      "film": "art/readings/walkable-services.mp4",
+      "speechEnd": 18.54167,
+      "waitStart": 22.875,
+      "waitEnd": 37.875
+    },
+    "public-services": {
+      "film": "art/readings/public-services.mp4",
+      "speechEnd": 11.75,
+      "waitStart": 16.08333,
+      "waitEnd": 31.08333
+    },
+    "window-ratings": {
+      "film": "art/readings/window-ratings.mp4",
+      "speechEnd": 17.375,
+      "waitStart": 21.70833,
+      "waitEnd": 36.70833
+    },
+    "property-dispute": {
+      "film": "art/readings/property-dispute.mp4",
+      "speechEnd": 14.45833,
+      "waitStart": 18.79167,
+      "waitEnd": 33.79167
+    },
+    "busy-farmers": {
+      "film": "art/readings/busy-farmers.mp4",
+      "speechEnd": 14.79167,
+      "waitStart": 19.125,
+      "waitEnd": 34.125
+    },
+    "unused-vouchers": {
+      "film": "art/readings/unused-vouchers.mp4",
+      "speechEnd": 14.20833,
+      "waitStart": 18.54167,
+      "waitEnd": 33.54167
+    },
+    "childrens-day": {
+      "film": "art/readings/childrens-day.mp4",
+      "speechEnd": 13.16667,
+      "waitStart": 17.5,
+      "waitEnd": 32.5
+    },
+    "community-flowers": {
+      "film": "art/readings/community-flowers.mp4",
+      "speechEnd": 16.75,
+      "waitStart": 21.08333,
+      "waitEnd": 36.08333
+    },
+    "civil-travel": {
+      "film": "art/readings/civil-travel.mp4",
+      "speechEnd": 14.33333,
+      "waitStart": 18.66667,
+      "waitEnd": 33.66667
+    },
+    "talent-month": {
+      "film": "art/readings/talent-month.mp4",
+      "speechEnd": 16.25,
+      "waitStart": 20.58333,
+      "waitEnd": 35.58333
+    },
+    "street-vending": {
+      "film": "art/readings/street-vending.mp4",
+      "speechEnd": 13.16667,
+      "waitStart": 17.5,
+      "waitEnd": 32.5
+    },
+    "video-questions": {
+      "film": "art/readings/video-questions.mp4",
+      "speechEnd": 11.08333,
+      "waitStart": 15.41667,
+      "waitEnd": 30.41667
+    },
+    "ai-expertise": {
+      "film": "art/readings/ai-expertise.mp4",
+      "speechEnd": 14.83333,
+      "waitStart": 19.16667,
+      "waitEnd": 34.16667
+    },
+    "access-repair": {
+      "film": "art/readings/access-repair.mp4",
+      "speechEnd": 14.29167,
+      "waitStart": 18.625,
+      "waitEnd": 33.625
+    },
+    "talent-benefits": {
+      "film": "art/readings/talent-benefits.mp4",
+      "speechEnd": 15.875,
+      "waitStart": 20.20833,
+      "waitEnd": 35.20833
+    },
+    "quiet-colleague": {
+      "film": "art/readings/quiet-colleague.mp4",
+      "speechEnd": 18.04167,
+      "waitStart": 22.375,
+      "waitEnd": 37.375
+    },
+    "dialect-at-counter": {
+      "film": "art/readings/dialect-at-counter.mp4",
+      "speechEnd": 17.04167,
+      "waitStart": 21.375,
+      "waitEnd": 36.375
+    },
+    "taxi-stop": {
+      "film": "art/readings/taxi-stop.mp4",
+      "speechEnd": 18.58333,
+      "waitStart": 22.91667,
+      "waitEnd": 37.91667
+    },
+    "tour-coach": {
+      "film": "art/readings/tour-coach.mp4",
+      "speechEnd": 17.04167,
+      "waitStart": 21.375,
+      "waitEnd": 36.375
+    },
+    "enforcement-video": {
+      "film": "art/readings/enforcement-video.mp4",
+      "speechEnd": 16.29167,
+      "waitStart": 20.625,
+      "waitEnd": 35.625
+    },
+    "newcomer-advice": {
+      "film": "art/readings/newcomer-advice.mp4",
+      "speechEnd": 14.25,
+      "waitStart": 18.58333,
+      "waitEnd": 33.58333
+    }
+  }
+}

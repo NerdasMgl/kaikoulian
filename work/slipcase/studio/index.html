@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#233d32">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>教研评阅台 · 开口练</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="studio.css">
+  <script src="studio.js" defer></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="brand"><i class="book" aria-hidden="true"></i><span>开口练</span><b>教研评阅台</b></div>
+    <div class="rolebar"><label for="role">本机工作位</label><select id="role"><option value="a">老师 A</option><option value="b">老师 B</option></select></div>
+  </header>
+  <div class="frame">
+    <aside class="queue"><div class="queue-heading"><h2>作答档案</h2><button id="addSample" type="button">＋ 导入</button></div><div id="queue-items"></div><p class="local-note">两位老师可在此设备上切换工作位。评阅和材料保存在当前浏览器。</p></aside>
+    <main id="workspace" tabindex="-1"><p>正在打开评阅台…</p></main>
+  </div>
+  <dialog id="modal"><form id="modal-form"><div class="modal-head"><h2 id="modal-title"></h2><button type="button" class="close" aria-label="关闭">×</button></div><div id="modal-body"></div><p class="form-error" role="alert"></p><div class="modal-actions"><button type="button" class="cancel">取消</button><button id="modal-submit" class="primary" type="submit">保存</button></div></form></dialog>
+  <div class="notice" id="notice" role="status"></div>
+</body>
+</html>

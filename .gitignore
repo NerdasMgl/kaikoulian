@@ -26,3 +26,13 @@ dev-connection.json
 *.aiff
 *.wav
 *.m4a
+
+
+# Offline speech binaries are attached to the v1.9.3 release.
+/ios/SpeechRuntime/Frameworks/
+/ios/SpeechRuntime/SpeechModels/
+# Versioned practice examples and regression tests are part of this snapshot.
+!/work/slipcase/qa-*.cjs
+!/work/slipcase/qa/
+!/work/slipcase/art/**/*.m4a
+!/outputs/slipcase/art/**/*.m4a

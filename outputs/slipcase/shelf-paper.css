@@ -1,0 +1,33 @@
+.shelf-paper {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.shelf-paper > i {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg,transparent,black .45cqw,black calc(100% - .45cqw),transparent),
+                      linear-gradient(transparent,black .34cqw,black calc(100% - .34cqw),transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg,transparent,black .45cqw,black calc(100% - .45cqw),transparent),
+              linear-gradient(transparent,black .34cqw,black calc(100% - .34cqw),transparent);
+  mask-composite: intersect;
+}
+.shelf-paper > i::before, .shelf-paper-blend::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--shelf-image);
+  background-repeat: no-repeat;
+}
+.shelf-paper > i::before {
+  background-size: var(--left-size);
+  background-position: var(--left-position);
+}
+.shelf-paper-blend::after {
+  background-size: var(--right-size);
+  background-position: var(--right-position);
+  -webkit-mask-image: linear-gradient(var(--blend-direction,90deg), transparent, black);
+  mask-image: linear-gradient(var(--blend-direction,90deg), transparent, black);
+}

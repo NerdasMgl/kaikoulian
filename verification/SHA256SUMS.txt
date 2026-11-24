@@ -1,0 +1,4 @@
+fa0378d5fa77e64d4711e8fe96241923b357052ea28ee1d880ff406634118189  kaikoulian-1.9.3-16.ipa
+e4800be02e8a9be5e5616d6c0f16759f087cdb8dffb875d9aa6231cd123b8e3f  kaikoulian-1.9.3-page-turn.mp4
+db7e97db1a31041d0997f3ee3cc17abfb3d8d5e6edbb2bff3c2888e3425f3839  kaikoulian-1.9.3-speech-runtime.tar.gz
+509520ad7263b8a02f6ff40bb8730582a08fcc12bd413ca0f3d3c2308a6b3d29  kaikoulian-1.9.3-web.zip
