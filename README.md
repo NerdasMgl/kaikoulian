@@ -36,3 +36,11 @@ python3 tools/release/check_github.py --version "$VERSION" --build "$BUILD" \
 ```
 
 GitHub Release 提供可直接展开的网页，以及使用本机恢复密钥加密的签名安装包。解密后的 APK、IPA 可与发布清单中的校验值比对。项目的原始备份分支和旧标签继续保留。
+
+要从已经核准的构建生成 GitHub 附件，运行下列命令。工具会按清单校验、加密，并试解密一遍，最后打印附件目录。发布时将该目录的四个文件附到绑定源码标签的 GitHub Release。
+
+```sh
+python3 tools/release/prepare_assets.py --version "$VERSION" --build "$BUILD" \
+  --android "$APK" --ios "$IPA" --web-dir "$WEB_DIR" \
+  --key-file "$HOME/Library/Application Support/Kaikoulian/backup-recovery/drive-restore.key"
+```
