@@ -1,0 +1,10 @@
+[Unit]
+Description=Take a current studio backup every Shanghai calendar day
+
+[Timer]
+OnCalendar=*-*-* 02:40:00 Asia/Shanghai
+Persistent=true
+Unit=kkl-studio-daily-backup.service
+
+[Install]
+WantedBy=timers.target

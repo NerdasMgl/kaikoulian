@@ -1,0 +1,425 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		2F7FB3EFCE2C6062A1C01923 /* DeviceLayout.js in Resources */ = {isa = PBXBuildFile; fileRef = B1CC9EC4062B2D9999D56B62 /* DeviceLayout.js */; };
+		36702773AA99345AD213C994 /* LocalWebServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4421D6F39C10C8B87A3B77A /* LocalWebServer.swift */; };
+		431FA13F434A485D458AD562 /* test-build.json in Resources */ = {isa = PBXBuildFile; fileRef = 6BCF69039E6267AA14481B62 /* test-build.json */; };
+		54618CC161210E47186D81F2 /* DeviceServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A52C0FA078A4AF93A362CD3 /* DeviceServices.swift */; };
+		556767C49F19E0EBC68B07F7 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2F402075B23A6B11C13F6A2 /* App.swift */; };
+		66D6E0661F2D69539B744505 /* sherpa-onnx.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F9E6C320A9CFAC1BF5069FD9 /* sherpa-onnx.xcframework */; };
+		70828D8BC10931113AD64E0B /* SpeechModels in Resources */ = {isa = PBXBuildFile; fileRef = 05D56054B5C28A7BFCD7D42D /* SpeechModels */; };
+		8CCA8114457604D961EA6C42 /* libc++.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = D0A55A24DC4A82FAE0480657 /* libc++.tbd */; };
+		B570992263C09626DB788F38 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8225B1896BABD3EF5D8219CB /* Assets.xcassets */; };
+		BC20D373B58257C38C3F40CF /* CoreML.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8EFAEF9CEE011D2D7813D8AA /* CoreML.framework */; };
+		ED3F9B94F689DB12C0AB7EEE /* OnDeviceSpeech.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC43AC2E2691960B857DC5E4 /* OnDeviceSpeech.swift */; };
+		EEAEA56661A7EA72D4EA2035 /* onnxruntime.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 277FC291D762EBC62A19E0EC /* onnxruntime.xcframework */; };
+		FDC6737F3842857781620D59 /* slipcase in Resources */ = {isa = PBXBuildFile; fileRef = 62B3D091E7BAF507D027D5E8 /* slipcase */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		05D56054B5C28A7BFCD7D42D /* SpeechModels */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SpeechModels; path = SpeechRuntime/SpeechModels; sourceTree = SOURCE_ROOT; };
+		277FC291D762EBC62A19E0EC /* onnxruntime.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = onnxruntime.xcframework; path = SpeechRuntime/Frameworks/onnxruntime.xcframework; sourceTree = "<group>"; };
+		3BEE50C1116C28802B23030E /* OnDeviceSpeechBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OnDeviceSpeechBridge.h; sourceTree = "<group>"; };
+		62B3D091E7BAF507D027D5E8 /* slipcase */ = {isa = PBXFileReference; lastKnownFileType = folder; name = slipcase; path = "../outputs/mobile-release/slipcase"; sourceTree = SOURCE_ROOT; };
+		6A52C0FA078A4AF93A362CD3 /* DeviceServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceServices.swift; sourceTree = "<group>"; };
+		6BCF69039E6267AA14481B62 /* test-build.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "test-build.json"; sourceTree = "<group>"; };
+		8225B1896BABD3EF5D8219CB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		8EFAEF9CEE011D2D7813D8AA /* CoreML.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreML.framework; path = System/Library/Frameworks/CoreML.framework; sourceTree = SDKROOT; };
+		999B2010E93046098B4B7265 /* Kaikoulian.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Kaikoulian.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1CC9EC4062B2D9999D56B62 /* DeviceLayout.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = DeviceLayout.js; sourceTree = "<group>"; };
+		B4421D6F39C10C8B87A3B77A /* LocalWebServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalWebServer.swift; sourceTree = "<group>"; };
+		CC43AC2E2691960B857DC5E4 /* OnDeviceSpeech.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceSpeech.swift; sourceTree = "<group>"; };
+		D0A55A24DC4A82FAE0480657 /* libc++.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = "libc++.tbd"; path = "usr/lib/libc++.tbd"; sourceTree = SDKROOT; };
+		E2F402075B23A6B11C13F6A2 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		F9E6C320A9CFAC1BF5069FD9 /* sherpa-onnx.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = "sherpa-onnx.xcframework"; path = "SpeechRuntime/Frameworks/sherpa-onnx.xcframework"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		29772A71F75A1F878BFFE8B1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				66D6E0661F2D69539B744505 /* sherpa-onnx.xcframework in Frameworks */,
+				EEAEA56661A7EA72D4EA2035 /* onnxruntime.xcframework in Frameworks */,
+				8CCA8114457604D961EA6C42 /* libc++.tbd in Frameworks */,
+				BC20D373B58257C38C3F40CF /* CoreML.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2F5E2EC9A489F310C2F91F66 /* SpeechRuntime */ = {
+			isa = PBXGroup;
+			children = (
+				05D56054B5C28A7BFCD7D42D /* SpeechModels */,
+			);
+			path = SpeechRuntime;
+			sourceTree = "<group>";
+		};
+		3595D892E229171143677169 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				8EFAEF9CEE011D2D7813D8AA /* CoreML.framework */,
+				D0A55A24DC4A82FAE0480657 /* libc++.tbd */,
+				277FC291D762EBC62A19E0EC /* onnxruntime.xcframework */,
+				F9E6C320A9CFAC1BF5069FD9 /* sherpa-onnx.xcframework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		5FB836E4B4CD79A52ED8ACAF /* Kaikoulian */ = {
+			isa = PBXGroup;
+			children = (
+				E2F402075B23A6B11C13F6A2 /* App.swift */,
+				8225B1896BABD3EF5D8219CB /* Assets.xcassets */,
+				B1CC9EC4062B2D9999D56B62 /* DeviceLayout.js */,
+				6A52C0FA078A4AF93A362CD3 /* DeviceServices.swift */,
+				B4421D6F39C10C8B87A3B77A /* LocalWebServer.swift */,
+				CC43AC2E2691960B857DC5E4 /* OnDeviceSpeech.swift */,
+				3BEE50C1116C28802B23030E /* OnDeviceSpeechBridge.h */,
+			);
+			path = Kaikoulian;
+			sourceTree = "<group>";
+		};
+		61EFB7F27908EDCC8A71FD01 /* ni */ = {
+			isa = PBXGroup;
+			children = (
+				A920F49AE17030934E753934 /* outputs */,
+			);
+			name = ni;
+			path = ..;
+			sourceTree = "<group>";
+		};
+		70FD9C66A5F01A21CE5CED70 /* mobile-release */ = {
+			isa = PBXGroup;
+			children = (
+				62B3D091E7BAF507D027D5E8 /* slipcase */,
+				6BCF69039E6267AA14481B62 /* test-build.json */,
+			);
+			path = "mobile-release";
+			sourceTree = "<group>";
+		};
+		A920F49AE17030934E753934 /* outputs */ = {
+			isa = PBXGroup;
+			children = (
+				70FD9C66A5F01A21CE5CED70 /* mobile-release */,
+			);
+			path = outputs;
+			sourceTree = "<group>";
+		};
+		EBC7353B4624ED439BE91CD3 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				999B2010E93046098B4B7265 /* Kaikoulian.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		F10129B0136725DED24F2EEB = {
+			isa = PBXGroup;
+			children = (
+				5FB836E4B4CD79A52ED8ACAF /* Kaikoulian */,
+				61EFB7F27908EDCC8A71FD01 /* ni */,
+				2F5E2EC9A489F310C2F91F66 /* SpeechRuntime */,
+				3595D892E229171143677169 /* Frameworks */,
+				EBC7353B4624ED439BE91CD3 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		8108928EA3A8A4D7AFD9595B /* Kaikoulian */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8FB032032AB970403BAD398A /* Build configuration list for PBXNativeTarget "Kaikoulian" */;
+			buildPhases = (
+				A79AD9D3341595AAACDF6D64 /* Sources */,
+				0642F5F5AA49CB77910C49A3 /* Resources */,
+				29772A71F75A1F878BFFE8B1 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Kaikoulian;
+			packageProductDependencies = (
+			);
+			productName = Kaikoulian;
+			productReference = 999B2010E93046098B4B7265 /* Kaikoulian.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		03D262CBCD358EACD22CB8D0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					8108928EA3A8A4D7AFD9595B = {
+						DevelopmentTeam = RSLDA9F776;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = F96EE2206F4E6CE0C86ACA1E /* Build configuration list for PBXProject "Kaikoulian" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = F10129B0136725DED24F2EEB;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = EBC7353B4624ED439BE91CD3 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				8108928EA3A8A4D7AFD9595B /* Kaikoulian */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0642F5F5AA49CB77910C49A3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B570992263C09626DB788F38 /* Assets.xcassets in Resources */,
+				2F7FB3EFCE2C6062A1C01923 /* DeviceLayout.js in Resources */,
+				70828D8BC10931113AD64E0B /* SpeechModels in Resources */,
+				FDC6737F3842857781620D59 /* slipcase in Resources */,
+				431FA13F434A485D458AD562 /* test-build.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A79AD9D3341595AAACDF6D64 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				556767C49F19E0EBC68B07F7 /* App.swift in Sources */,
+				54618CC161210E47186D81F2 /* DeviceServices.swift in Sources */,
+				36702773AA99345AD213C994 /* LocalWebServer.swift in Sources */,
+				ED3F9B94F689DB12C0AB7EEE /* OnDeviceSpeech.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		1F201765C8C10DCADC59CB11 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 19;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = RSLDA9F776;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.12.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		4B9BE95A1AB6E1E1D9B2E825 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"SpeechRuntime/Frameworks\"",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Kaikoulian/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.brason.kaikoulian;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_OBJC_BRIDGING_HEADER = Kaikoulian/OnDeviceSpeechBridge.h;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		6ED656466FB051B6B29A66BE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 19;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = RSLDA9F776;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.12.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		7626AE3F3BB235CA0FF74655 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"SpeechRuntime/Frameworks\"",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Kaikoulian/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.brason.kaikoulian;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_OBJC_BRIDGING_HEADER = Kaikoulian/OnDeviceSpeechBridge.h;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		8FB032032AB970403BAD398A /* Build configuration list for PBXNativeTarget "Kaikoulian" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4B9BE95A1AB6E1E1D9B2E825 /* Debug */,
+				7626AE3F3BB235CA0FF74655 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F96EE2206F4E6CE0C86ACA1E /* Build configuration list for PBXProject "Kaikoulian" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6ED656466FB051B6B29A66BE /* Debug */,
+				1F201765C8C10DCADC59CB11 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 03D262CBCD358EACD22CB8D0 /* Project object */;
+}

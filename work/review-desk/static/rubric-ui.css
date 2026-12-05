@@ -1,0 +1,106 @@
+.rb-nav {display:flex; flex-wrap:wrap; gap:18px; border-bottom:1px solid var(--line); padding-top:13px}
+.rb-nav button {padding:10px 2px; color:var(--muted); border-bottom:2px solid transparent}
+.rb-nav button[aria-current=page] {color:var(--forest); border-color:var(--forest); font-weight:650}
+#workspace:is([data-rubric-section=rubrics], [data-rubric-section=lab]) > :is(.overview, .metrics, .workspace-grid, #expert-work) {display:none}
+#rb-admin-overview {display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:0 0 22px}
+.rb-summary, .rb-panel {background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:clamp(15px,2vw,26px); min-width:0}
+.rb-summary {padding:14px 20px}
+.rb-summary h2, #rb-screen h2 {font:600 20px/1.5 var(--display); color:var(--forest)}
+.rb-summary h2 {font-size:17px; margin-bottom:7px}
+.rb-summary small, .rb-meta {color:var(--muted); font:400 12px/1.6 var(--ui); overflow-wrap:anywhere}
+.rb-progress-row {display:grid; grid-template-columns:auto minmax(40px,160px) 1fr; align-items:center; gap:10px; font-size:13px; margin:4px 0}
+.rb-progress-row progress {width:100%; height:8px; accent-color:var(--pine)}
+#rb-screen {padding:24px 0 48px; min-width:0}
+#rb-screen>.error-line {margin-bottom:12px}
+.rb-head,.rb-version {display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+.rb-head {margin-bottom:15px}
+.rb-head.small {margin-bottom:3px}
+.rb-head h1 {font:600 clamp(30px,3vw,42px)/1.4 var(--display); letter-spacing:.04em}
+.rb-layout {display:grid; grid-template-columns:minmax(0,1.65fr) minmax(240px,1fr); gap:18px; align-items:start}
+.rb-version {padding-bottom:16px; margin-bottom:17px; border-bottom:1px solid var(--line)}
+.rb-version>.field {flex:1 1 205px; max-width:100%}
+#rb-screen select, #rb-screen input[type=text] {min-width:0; width:100%}
+.rb-content, .rb-result-card p, .rb-fold p, .rb-feedback p {white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.8}
+.rb-content {margin-top:17px; font-size:15px; color:#344338}
+.rb-book .rb-meta {margin-top:5px}
+.rb-side, .rb-form, .rb-feedback, .rb-feed, .rb-results {display:grid; gap:13px}
+.rb-feedback {border-top:1px solid var(--line); padding-top:11px; gap:3px}
+.rb-feedback p, .rb-result-card p, .rb-fold p {font-size:14px}
+.rb-panel select {background:var(--paper)}
+.rb-empty {color:var(--muted); font-size:13px; padding-block:7px}
+.rb-form fieldset {border:0; margin:0; padding:0; min-width:0}
+.rb-form legend,.rb-form h3, .rb-result-card h3,.rb-case-title {font-weight:650; font-size:15px; margin-bottom:6px; overflow-wrap:anywhere}
+.rb-pair {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; min-width:0}
+.rb-cases {border:1px solid var(--line); border-radius:4px; max-height:230px; overflow:auto}
+.rb-cases .rb-empty {padding:10px}
+.rb-case {display:flex; align-items:baseline; gap:8px; padding:9px 12px; font-size:14px; cursor:pointer; overflow-wrap:anywhere}
+.rb-case + .rb-case {border-top:1px solid var(--line)}
+.rb-case input {accent-color:var(--forest); flex:none}
+.rb-results {margin-top:18px}
+.rb-case-title {margin:0}
+.rb-result-card {border:1px solid var(--line); border-radius:4px; padding:13px; min-width:0}
+.rb-result-card.output {background:#f2f5ec}
+.rb-result-card audio {width:100%; height:36px; margin-top:7px}
+.rb-fold summary {cursor:pointer; font-size:13px; color:var(--pine)}
+.rb-fold p {margin-top:8px}
+.rb-results .rb-form {border-top:1px solid var(--line); padding-top:14px}
+@media(max-width:760px) {.rb-layout {grid-template-columns:1fr} .rb-nav {gap:15px}}
+@media(max-width:560px) {#rb-admin-overview,.rb-pair {grid-template-columns:1fr} .rb-nav button {font-size:14px}
+  .rb-nav {padding-top:5px} #rb-screen {padding-top:16px} .rb-head h1 {font-size:28px}
+  .rb-version {align-items:end} .rb-progress-row {grid-template-columns:auto minmax(40px,1fr) auto}}
+.rb-rubric-fold {margin-top:12px; border:1px solid var(--line); border-radius:4px; background:#fffefa}
+.rb-rubric-fold summary {cursor:pointer; padding:10px 13px; font-weight:650; color:var(--forest)}
+.rb-rubric-fold[open] summary {border-bottom:1px solid var(--line); background:#f2f5ec}
+.rb-rubric-section {padding:12px}
+.rb-rubric-section .rb-content {margin:0; font-size:14px}
+.rb-rubric-subtitle {margin:0 0 8px; color:var(--forest); font:600 16px/1.5 var(--display)}
+.rb-rubric-table + .rb-rubric-subtitle {margin-top:20px}
+.rb-rubric-table {width:100%; table-layout:fixed; border-collapse:collapse; text-align:left; font:400 14px/1.65 var(--ui); color:var(--ink)}
+.rb-rubric-table th, .rb-rubric-table td {padding:8px 10px; border:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere}
+.rb-rubric-table thead th {background:#eff2ea; color:var(--forest); font-weight:650}
+.rb-rubric-table thead th:first-child {width:28%}
+.rb-rubric-table tbody th {font-weight:600}
+@media(max-width:560px) {
+  .rb-rubric-section {padding:9px}
+  .rb-rubric-table th, .rb-rubric-table td {padding:7px}
+}
+.rb-criterion {margin-block:8px; border:1px solid var(--line); border-radius:4px; background:var(--paper)}
+.rb-criterion summary {cursor:pointer; padding:8px 10px; font-weight:600; font-size:14px; overflow-wrap:anywhere}
+.rb-criterion dl {border-top:1px solid var(--line); margin:0; padding:8px 12px 12px; font-size:14px; overflow-wrap:anywhere}
+.rb-criterion dt {font-size:12px; color:var(--muted); margin-top:6px}
+.rb-criterion dd {margin:2px 0 8px; line-height:1.65}
+#workspace:is([data-rubric-section=rounds],[data-rubric-section=editorial],[data-rubric-section=feedback]) > :is(.overview, .metrics, .workspace-grid, #expert-work) {display:none}
+.round-stack {display:grid; gap:16px; align-content:start; max-width:980px}
+.round-picker {display:flex; align-items:end; gap:12px; margin-bottom:18px; max-width:680px}
+.round-picker .field {flex:1; min-width:0}
+.round-picker button {flex:none}
+.round-stamp {border-left:3px solid var(--gold); padding:2px 12px}
+.round-stamp p {font-size:13px; color:var(--muted); margin:4px 0 0}
+.round-stamp span {padding-inline:8px}
+.round-stamp strong,.round-accepted {color:var(--pine)}
+.round-case {border:1px solid var(--line); border-radius:4px; background:var(--paper); min-width:0}
+.round-case>summary,.round-history>summary {cursor:pointer; color:var(--pine); font-weight:600; overflow-wrap:anywhere}
+.round-case>summary {padding:10px 12px}
+.round-case-body {display:grid; gap:12px; padding:12px; border-top:1px solid var(--line); min-width:0}
+.round-question {white-space:pre-wrap; overflow-wrap:anywhere}
+.round-empty {font-size:14px; color:var(--muted); line-height:1.75}
+.round-votes {list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; padding:0; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:4px; overflow:hidden}
+.round-votes li {padding:10px; background:var(--paper); overflow-wrap:anywhere}
+.round-votes strong {display:block; font-size:14px; color:var(--pine)}
+.round-votes p {margin-top:5px; font-size:13px; white-space:pre-wrap}
+.round-history[open]>summary {margin-bottom:12px}
+.round-history .round-case + .round-case {margin-top:8px}
+.round-return {padding:12px; border-left:3px solid var(--gold); background:#faf4e6}
+.round-return p {white-space:pre-wrap; overflow-wrap:anywhere}
+.round-observation {display:grid; grid-template-columns:minmax(95px,.32fr) minmax(0,1fr) auto; align-items:start; gap:12px; padding:10px 0; border-bottom:1px solid var(--line)}
+.round-observation .link-button {margin-top:24px}
+.round-case-body>textarea {width:100%}
+@media(max-width:560px) {
+  .round-observation {grid-template-columns:minmax(0,1fr) auto; gap:6px}
+  .round-observation label:nth-child(2) {grid-column:1 / -1; grid-row:2}
+  .round-observation .link-button {grid-column:2; grid-row:1}
+  .round-picker {align-items:center}
+}
+.round-audio {display:block; width:min(100%,420px); height:36px; margin-top:10px}
+
+.editor-question {display:flex;justify-content:space-between;text-align:left;gap:12px}.editor-question small {color:var(--muted);flex-shrink:0}

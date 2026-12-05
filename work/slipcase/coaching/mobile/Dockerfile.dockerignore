@@ -1,0 +1,16 @@
+**
+!evaluate.py
+!serve.py
+!transcribe.py
+!install_transcription.py
+!mobile_service.py
+!village-run.json
+!question-rubrics.json
+!practice-bank.json
+!mobile/
+!mobile/requirements.txt
+!mobile/model-seed/
+!mobile/model-seed/.gitignore
+!mobile/model-seed/model.int8.onnx
+!mobile/model-seed/silero_vad.onnx
+!mobile/model-seed/tokens.txt

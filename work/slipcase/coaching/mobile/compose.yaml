@@ -1,0 +1,24 @@
+services:
+  practice:
+    build:
+      context: ..
+      dockerfile: mobile/Dockerfile
+    restart: unless-stopped
+    environment:
+      DEEPSEEK_API_KEY_FILE: /run/secrets/deepseek_api_key
+      DEVICE_TOKEN_SHA256_FILE: /run/secrets/device_token_sha256
+    secrets:
+      - deepseek_api_key
+      - device_token_sha256
+    ports:
+      - 127.0.0.1:48580:8080
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=100m
+secrets:
+  deepseek_api_key:
+    file: ${KAIKOULIAN_SECRET_DIR:?Set the private credentials directory}/deepseek_api_key
+  device_token_sha256:
+    file: ${KAIKOULIAN_SECRET_DIR:?Set the private credentials directory}/device_token_sha256

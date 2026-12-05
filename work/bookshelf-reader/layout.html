@@ -1,0 +1,33 @@
+<div id="book-app" lang="zh-CN" data-screen="reader" aria-label="开口练专题题本">
+  <section id="shelf-screen" aria-label="四层题架" hidden>
+    <div id="shelf-art" role="group" aria-label="选择专题题本">
+      <div id="leaf-repair" class="shelf-leaf-repair" aria-hidden="true"></div>
+      <div id="shelf-buttons"></div>
+      <button class="shelf-spot" id="draw-book" aria-label="摇一摇，随机抽题"></button>
+      <button class="shelf-spot" id="open-history" aria-label="成长记录"></button>
+      <button class="shelf-spot" id="open-services" aria-label="服务设置"></button>
+    </div>
+  </section>
+  <section id="reader-screen" aria-label="打开的专题题本">
+    <header class="book-nav"><button id="back-shelf" type="button">‹ 题架</button><h1 id="topic-name"></h1></header>
+    <div class="book-stage"><div id="book-cover"><div id="page-surface">
+      <section class="page-left" data-flip-side="left" aria-label="题号与材料">
+        <div class="folio-center"><small>第</small><strong id="folio-int">001</strong><small>题</small></div>
+        <details id="q-material" hidden><summary>查看材料</summary><div id="material-inner"></div></details>
+      </section>
+      <section class="page-right" data-flip-side="right" aria-label="题目">
+        <div id="page-reading" tabindex="0" aria-label="题目正文">
+          <h2 id="q-title"></h2><div id="q-body"></div></div>
+        <div class="page-running" id="page-running"><span id="source-name"></span><details id="q-source" hidden><summary id="source-label"></summary><div id="source-inner"></div></details></div>
+        <div class="page-actions"><button type="button" id="answer-btn">开始答题</button></div>
+      </section>
+      <canvas id="flip-canvas" aria-hidden="true"></canvas>
+    </div></div>
+    <nav class="turn-nav" aria-label="快速选题">
+      <div class="rail-track" aria-hidden="true"><span class="rail-ticks"></span><i class="rail-current"></i><span class="rail-number"></span></div>
+      <input id="page-slider" type="range" min="1" max="1" value="1" step="1" aria-label="快速翻到指定题号" aria-orientation="vertical">
+    </nav></div>
+  </section>
+  <section id="book-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div class="dialog-sheet"><button type="button" class="close-dialog" id="close-dialog">‹ 返回</button><h2 id="dialog-title"></h2><div id="dialog-body"></div></div></section>
+  <span id="book-live" class="book-sr" aria-live="polite"></span>
+</div>

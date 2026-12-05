@@ -1,0 +1,8 @@
+[Unit]
+Description=Save one Kaikoulian snapshot per Shanghai calendar day
+[Timer]
+OnCalendar=*-*-* 02:10:00 Asia/Shanghai
+Persistent=true
+Unit=kaikoulian-backup.service
+[Install]
+WantedBy=timers.target

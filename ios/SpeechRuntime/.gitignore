@@ -1,0 +1,4 @@
+/Frameworks/
+/SpeechModels/*.onnx
+/SpeechModels/tokens.txt
+/.prepare-*/

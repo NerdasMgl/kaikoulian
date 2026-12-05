@@ -1,0 +1,26 @@
+[Unit]
+Description=Kaikoulian interview review desk
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=kaikoulian-desk
+Group=kaikoulian-desk
+EnvironmentFile=/etc/kaikoulian-desk.env
+Environment=REVIEW_DATA_DIR=/var/lib/kaikoulian-desk
+Environment=SLIPCASE_ASR_MODELS=/opt/kaikoulian-desk/current/models
+Environment=PYTHONDONTWRITEBYTECODE=1
+WorkingDirectory=/opt/kaikoulian-desk/current/work/review-desk
+ExecStart=/opt/kaikoulian-desk/current/venv/bin/python server.py serve --port 45482
+Restart=on-failure
+RestartSec=4
+StateDirectory=kaikoulian-desk
+StateDirectoryMode=0700
+UMask=0077
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

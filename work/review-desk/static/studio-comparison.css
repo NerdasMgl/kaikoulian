@@ -1,0 +1,121 @@
+/* Keep both versions of one observation adjacent at every reading width. */
+.cmp-panel {
+  --cmp-line: #d3d9ce;
+  --cmp-paper: #f9faf5;
+  --cmp-ink: #213d32;
+  --cmp-muted: #566559;
+  container: assessment / inline-size;
+  color: var(--cmp-ink);
+  min-width: 0;
+}
+.cmp-context {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--cmp-muted);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 10px;
+}
+.cmp-context small {
+  font: 12px/1.5 ui-monospace, "SFMono-Regular", monospace;
+  overflow-wrap: anywhere;
+}
+.cmp-scores, .cmp-pair {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  min-width: 0;
+}
+.cmp-dual :is(.cmp-scores,.cmp-pair) {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+.cmp-scores {
+  overflow: hidden;
+  border: 1px solid var(--cmp-line);
+  border-radius: 8px;
+  background: var(--cmp-paper);
+  margin: 0 0 10px;
+}
+.cmp-score {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 1px 12px;
+  padding: 14px clamp(12px,2.3vw,24px);
+}
+.cmp-score[data-paper=after] { background: #e9efe2; }
+.cmp-dual .cmp-score + .cmp-score { border-inline-start: 1px solid #c4d0bd; }
+.sv-workspace .cmp-score h3 {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+.cmp-value {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.cmp-value strong {
+  font: 560 clamp(26px,2.5vw,36px)/1.1 var(--sv-serif, serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -.035em;
+}
+.cmp-value span, .cmp-target { color: var(--cmp-muted); font-size: 12px; }
+.cmp-target b { color: var(--cmp-ink); font-weight: 550; }
+.cmp-section { border-bottom: 1px solid var(--cmp-line); min-width: 0; }
+.cmp-section > summary {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 46px;
+  padding: 9px 2px;
+  font-size: 15px;
+  font-weight: 650;
+  list-style: none;
+  cursor: pointer;
+}
+.cmp-section > summary::-webkit-details-marker { display: none; }
+.cmp-section > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: -3px 6px 0 auto;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.cmp-section[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
+.cmp-section > summary:hover { color: #385d43; }
+.cmp-section > summary:focus-visible { outline-offset: -3px; border-radius: 4px; }
+.cmp-pair { padding-bottom: 20px; }
+.cmp-entry { min-width: 0; overflow-wrap: anywhere; line-height: 1.7; }
+.cmp-dual .cmp-entry:first-child { padding-inline-end: clamp(12px,2.3vw,24px); }
+.cmp-dual .cmp-entry + .cmp-entry { padding-inline-start: clamp(12px,2.3vw,24px); border-inline-start: 1px solid var(--cmp-line); }
+.cmp-entry-label { color: var(--cmp-muted); font-size: 12px; font-weight: 600; }
+.cmp-entry ul { padding-inline-start: 1.1em; }
+.cmp-entry li { padding-inline-start: 2px; }
+.cmp-entry li + li { margin-top: 4px; }
+.cmp-entry li::marker { color: #6b796c; font-size: .85em; }
+.cmp-evidence { border-top: 1px solid var(--cmp-line); padding-top: 12px; }
+.sv-workspace .cmp-evidence h4 { font: 650 15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; margin-bottom: 9px; }
+.cmp-evidence blockquote {
+  padding: 4px 10px;
+  border-inline-start: 2px solid #95a78b;
+  background: #edf1e8;
+}
+.sv-workspace .cmp-evidence .sv-prose { margin-top: 5px; }
+.cmp-level, .cmp-missing { color: var(--cmp-muted); font-size: 13px; }
+.cmp-single .cmp-entry-label { display: none; }
+@container assessment (max-width: 620px) {
+  .cmp-dual .cmp-pair { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .cmp-dual .cmp-entry:first-child, .cmp-dual .cmp-entry + .cmp-entry { padding-inline: 0; border: 0; }
+  .cmp-score { grid-template-columns: minmax(0,1fr); align-content: start; gap: 3px; }
+  .cmp-value { grid-column: auto; grid-row: auto; }
+  .cmp-scores { border-radius: 6px; }
+  .cmp-context { font-size: 13px; }
+}

@@ -1,0 +1,13 @@
+[Unit]
+Description=Verify and archive the current Kaikoulian studio data and recordings
+After=kkl-phone-try-1126.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/kaikoulian-desk/runtime312/bin/python3.12 -IS /usr/local/lib/kkl-studio-daily-backup/studio_snapshot.py take
+UMask=0077
+Nice=10
+PrivateTmp=yes
+TimeoutStartSec=3h
+Restart=on-failure
+RestartSec=15min

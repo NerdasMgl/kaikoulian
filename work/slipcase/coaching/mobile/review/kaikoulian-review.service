@@ -1,0 +1,28 @@
+[Unit]
+Description=Kaikoulian private interview review gateway
+After=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=kaikoulian-review
+Group=kaikoulian-review
+WorkingDirectory=/opt/kaikoulian-review
+Environment=DEEPSEEK_API_KEY_FILE=/etc/kaikoulian-review/deepseek_api_key
+Environment=DEVICE_TOKEN_SHA256_FILE=/etc/kaikoulian-review/device_token_sha256
+ExecStart=/usr/bin/python3.11 -EsB /opt/kaikoulian-review/review_server.py
+Restart=on-failure
+RestartSec=5s
+MemoryMax=128M
+CPUQuota=50%
+TasksMax=16
+LimitNOFILE=128
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
