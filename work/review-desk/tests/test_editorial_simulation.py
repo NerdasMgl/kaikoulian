@@ -51,7 +51,7 @@ class SimulatedAnswer(unittest.TestCase):
         self.qid = self.ok(self.client.post("/api/questions", json={"questions":[
             dict(title="读书",body=self.body,category="计划组织")]}))["ids"][0]
         self.url = f"/api/editorial/questions/{self.qid}"
-        self.revision = self.ok(self.client.post(self.url+"/start",json=dict(topic="activity",rubric="看是否核实居民需求。")))["revision"]
+        self.revision = self.ok(self.client.post(self.url+"/start",json=dict(topic="activity")))["revision"]
         self.equipment = self.app.test_client()
         self.headers = self.pair("mini")
 

@@ -133,7 +133,9 @@ export function openEditorial(screen,config){
   const latest=()=>Boolean(version&&version===detail?.revisions[0]?.id);
   const versionName=id=>{
     const idx=detail.revisions.findIndex(r=>r.id===id);
-    return idx<0?'旧稿':'V'+(detail.revisions.length-1-idx);
+    if(idx<0)return '旧稿';
+    const order=detail.revisions.length-1-idx;
+    return detail.baseline?.revision?'V'+order:'历史第 '+(order+1)+' 稿';
   };
   const dirty=()=>Boolean(recording||otherDirty||activeDraft?.text||activeDraft?.audio||chosenFeedback.size);
   const playing=()=>Array.from(root.querySelectorAll('audio,video')).some(node=>!node.paused&&!node.ended);
@@ -243,10 +245,12 @@ export function openEditorial(screen,config){
     const q=detail.question,topic=detail.topics[q.category]?.[detail.book?.topic],w=detail.workflow;
     const titleTag=config.embedded?'h2':'h1';
     const questionBody=q.title===q.body?'':'<p class="rr-question">'+esc(q.body)+'</p>';
-    return '<header class="rr-case"><div class="rr-meta"><div>'+[onBack?btn('back','← 返回','sv-text'):'',esc(q.category||'待归类'),
+    const base=detail.baseline;
+    const initialRubric=base?fold('V0 基础评分细则 · DeepSeek '+(base.revision?'拟定':'补拟'),rubricText(base.rubric)):'';
+    return '<header class="rr-case"><div class="rr-meta"><div>'+[onBack?btn('back','← 返回','sv-text'):'','题号 '+esc(detail.book?.app_key||q.id),esc(q.category||'待归类'),
       topic&&topic!=='本类通用'?esc(topic):''].filter(Boolean).join('<span aria-hidden="true"> / </span>')+'</div>'+
       btn('refresh','刷新','sv-text')+'</div><div class="rr-title"><'+titleTag+'>'+esc(q.title)+'</'+titleTag+'><span class="sv-state"><i></i>'+esc(w.label)+
-      '</span></div>'+questionBody+'</header>';
+      '</span></div>'+questionBody+initialRubric+'</header>';
   }
   function progress(){
     const j=detail.workflow.job;
@@ -264,8 +268,9 @@ export function openEditorial(screen,config){
     if(!r)return '';
     const previous=detail.revisions.find(x=>x.id===r.previous_id);
     const options=detail.revisions.map(v=>option(v.id,versionName(v.id)+(v.published?' · 已发布':''),version)).join('');
+    const redraft=staff&&latest()&&!detail.workflow.job?'<div class="rr-action">'+btn('redraft','按现题干重新拟稿')+'</div>':'';
     return '<div class="rr-materials"><label class="sv-picker">当前细则<select data-select="version">'+options+'</select></label>'+
-      fold('查看本题评分细则',rubricText(r.rubric)+(staff&&latest()&&!detail.workflow.job?'<div class="rr-action">'+btn('redraft','按现题干重新拟稿')+'</div>':''))+
+      (detail.baseline?.revision===r.id?redraft:fold('查看这版评分细则',rubricText(r.rubric)+redraft))+
       (previous?compareRubrics(previous.rubric,r.rubric):'')+'</div>';
   }
   function audioStatus(row){
@@ -381,9 +386,8 @@ export function openEditorial(screen,config){
     closeRecorder();
     let content=progress();
     if(!r&&w.status==='waiting_batch')content+='<section class="rr-progress"><div><strong>等待同批核对</strong><p>'+esc(w.next_action)+'</p></div></section>';
-    if(!r&&!w.job&&w.status!=='waiting_batch')content+='<section class="rr-sheet"><h2>本题初稿</h2>'+(
-      staff&&detail.topics[detail.question.category]?'<div class="rr-action">'+btn('prepare','准备细则和第一份试评','sv-primary')+'</div>':
-      empty('本题准备好后，这里会出现作答和点评。'))+'</section>';
+    if(!r&&!w.job&&w.status!=='waiting_batch')content+='<section class="rr-sheet"><h2>V0 基础评分细则</h2>'+
+      empty(detail.topics[detail.question.category]?'这道题正在排队，DeepSeek 会先拟定基础细则。':'确定题型后，DeepSeek 会为这道题拟定基础细则。')+'</section>';
     if(r){
       content+=materials()+samplePanel()+comparison()+opinions()+release()+feedback();
       if(staff&&!rows.length&&!w.job)content+='<div class="rr-action">'+btn('prepare','准备第一份作答与点评','sv-primary')+'</div>';

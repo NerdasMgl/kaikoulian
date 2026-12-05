@@ -20,6 +20,11 @@ CREATE TABLE IF NOT EXISTS editorial_revisions (
  previous_id INTEGER REFERENCES editorial_revisions(id), rubric TEXT NOT NULL, author TEXT NOT NULL,
  basis TEXT NOT NULL DEFAULT '[]', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
 CREATE INDEX IF NOT EXISTS editorial_revision_question ON editorial_revisions(question_id,id);
+CREATE TABLE IF NOT EXISTS editorial_baselines (
+ question_id INTEGER PRIMARY KEY REFERENCES editorial_books(question_id) ON DELETE CASCADE,
+ revision INTEGER UNIQUE REFERENCES editorial_revisions(id) ON DELETE CASCADE,
+ model TEXT NOT NULL, supplement TEXT,
+ CHECK ((revision IS NULL) <> (supplement IS NULL)));
 CREATE TABLE IF NOT EXISTS editorial_simulations (
  id INTEGER PRIMARY KEY AUTOINCREMENT, question_id INTEGER NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
  question TEXT NOT NULL, transcript TEXT NOT NULL, audio TEXT NOT NULL, model TEXT NOT NULL,

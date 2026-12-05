@@ -66,7 +66,8 @@ def object_path(root, digest):
 
 
 def check_name(name):
-    if name != "desk.sqlite3" and not MEDIA.fullmatch(name):
+    notebook = re.fullmatch(r"notebook/(workflow\.sqlite3|studio\.(js|html)|phone-build-grant|sunday-[A-Za-z0-9-]+\.(json|m4a)|(?:word-times|baselines)/[a-f0-9]{64}\.json)", name)
+    if name != "desk.sqlite3" and not MEDIA.fullmatch(name) and not notebook:
         raise ValueError("unexpected snapshot member")
 
 
@@ -116,6 +117,12 @@ def check_restored(dest):
     media = {p.name for p in (dest/"media").iterdir()}
     if media != expected:
         raise ValueError("recording references differ from files in the snapshot")
+    notebook = dest / "notebook/workflow.sqlite3"
+    if notebook.is_file():
+        with closing(sqlite3.connect(notebook.as_uri()+"?mode=ro&immutable=1",uri=True)) as db:
+            if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok" or db.execute("PRAGMA foreign_key_check").fetchone():
+                raise ValueError("restored notebook database failed verification")
+            counts["notebook_reports"] = db.execute("SELECT count(*) FROM reports").fetchone()[0]
     return dict(rows=counts,media=len(media))
 
 
@@ -130,6 +137,7 @@ def unpack(root, files, dest):
         check_name(name)
         total = hashlib.sha256()
         size = 0
+        (dest/name).parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         with (dest/name).open("xb") as out:
             for digest in entry["blocks"]:
                 data=object_path(root,digest).read_bytes()

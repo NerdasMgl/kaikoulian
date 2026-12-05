@@ -45,6 +45,7 @@ if server_output:
     (server_output / 'studio.js').write_text(code)
     page = page.replace('<script>\n\'use strict\';\n/* CODE */\n</script>', '<script src="studio.js"></script>')
     assert '/* CODE */' not in page
+    page = page.replace("script-src 'unsafe-inline'", "script-src 'self'")
     page = page.replace('本地预览</span>', '云端工作台</span>').replace('id="reset-open"', 'hidden id="reset-open"')
     (server_output / 'studio.html').write_text(page)
     raise SystemExit

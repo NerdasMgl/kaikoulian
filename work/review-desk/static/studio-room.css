@@ -1,6 +1,7 @@
 /* One sample, its source, and the two saved reports share one reading column. */
 .rr-workspace {max-width:1020px;margin-inline:auto;--rr-soft:#f1f3eb;--rr-green:#2a4c3a}
-.rr-workspace .rr-case {padding:0 0 clamp(20px,3vw,36px)}
+.rr-workspace .rr-case {padding:clamp(16px,2.3vw,30px);margin-bottom:20px;background:#fffefa;border:1px solid #afbdac;border-radius:8px}
+.rr-case>.sv-fold {margin-top:18px;padding-top:8px;border-top:1px solid var(--sv-line)}
 .rr-meta,.rr-title,.rr-heading,.rr-action,.rr-record-actions,.rr-progress,.rr-people li {display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}
 .rr-meta,.rr-heading,.rr-progress,.rr-people li {justify-content:space-between}
 .rr-meta {font-size:13px;color:var(--sv-dim);margin-bottom:12px}

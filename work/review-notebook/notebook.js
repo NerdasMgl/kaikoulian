@@ -39,8 +39,10 @@ function save(){try{localStorage.setItem(STORAGE,JSON.stringify(state));}catch{}
 function showToast(message){const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2800);}
 function reviewKey(q){return q.reviewKey||q.id;}
 function progress(q){return state.progress[reviewKey(q)]||{step:'initial',first:0,verify:1};}
-function pending(){return questions.filter(q=>progress(q).step!=='done');}
+let incomingQuestions=[];
+function pending(){return [...incomingQuestions,...questions].filter(q=>progress(q).step!=='done');}
 function status(q){
+  if(q.progressLabel)return q.progressLabel;
   if(!q.answers.length)return '待作答';
   const p=progress(q);
   if(p.step==='done')return '已完成';
@@ -80,6 +82,9 @@ function closeMenu(){
 }
 function render(){
   const r=parseRoute();const fromDetail=Boolean(question);
+  if(fixture.online && r.section==='question' && /^cloud-[1-9]\d*$/.test(r.id)){
+    location.replace('../library/question/'+r.id.slice(6));return;
+  }
   const moved=renderedSection!==r.section;renderedSection=r.section;
   stopMedia();closeMenu();
   document.body.classList.toggle('sheet-open',r.section==='question'&&byId.has(r.id));
@@ -134,7 +139,7 @@ function drawList(params){
   const slice=rows.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE), list=document.getElementById('rows');
   if(slice.length){
     list.innerHTML='<table class="question-table"><caption class="sr">待磨题目列表</caption><thead><tr><th>题号</th><th>题目</th><th>题型</th><th>进度</th><th><span class="sr">打开题目</span></th></tr></thead><tbody>'+
-      slice.map(item=>'<tr data-question="'+item.id+'"><td class="table-no">'+item.number+'</td><td class="table-title"><a id="row-'+item.id+'" href="'+esc(questionLink(item.id))+'">'+esc(item.title)+'</a></td><td class="table-type">'+item.category+'</td><td class="table-status"><span class="status '+(progress(item).step==='verify'?'verify':'')+'">'+status(item)+'</span></td><td class="table-arrow">'+icon('right')+'</td></tr>').join('')+'</tbody></table>';
+      slice.map(item=>'<tr data-question="'+item.id+'"><td class="table-no">'+item.number+'</td><td class="table-title"><a id="row-'+item.id+'" href="'+esc(questionLink(item.id))+'">'+esc(item.title)+'</a></td><td class="table-type">'+esc(item.category)+'</td><td class="table-status"><span class="status '+(progress(item).step==='verify'?'verify':'')+'">'+status(item)+'</span></td><td class="table-arrow">'+icon('right')+'</td></tr>').join('')+'</tbody></table>';
     list.querySelectorAll('tr[data-question]').forEach(row=>row.onclick=e=>{
       lastRow=row.dataset.question;savedListY=window.scrollY;
       if(!e.target.closest('a'))navigate(questionLink(lastRow));

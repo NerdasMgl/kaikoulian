@@ -51,7 +51,7 @@ class EditorialWorkflow(unittest.TestCase):
         self.assertEqual(response.status_code,200,response.json)
         return response.json
 
-    def build_question(self):
+    def build_question(self, edit=None):
         data=dict(agent="收题设备",external_id="模拟一",body="社区如何办好一次阅读分享会？",source="公开样题")
         token=self.ok(self.admin.get("/api/editorial/intake-key"))["token"]
         auth=dict(Authorization="Bearer "+token)
@@ -65,7 +65,7 @@ class EditorialWorkflow(unittest.TestCase):
         values=self.ok(self.first.post(endpoint+"/sort",json={}))
         qid=self.ok(self.first.post(endpoint+"/accept",json=values))["question_id"]
         route=f"/api/editorial/questions/{qid}"
-        v1=self.ok(self.first.post(route+"/start",json=dict(rubric="观察能否说清活动实施办法。",topic="activity")))["revision"]
+        v1=self.ok(self.first.post(route+"/start",json=dict(rubric=edit or "",topic="activity")))["revision"]
         return qid,route,v1
 
     def answer(self,qid,n):
@@ -120,10 +120,15 @@ class EditorialWorkflow(unittest.TestCase):
         self.assertEqual(len(guidance["categories"]),5)
         self.assertIn("听者能跟上吗",guidance["body"])
         self.assertEqual(self.agent.get("/api/editorial/guidance").status_code,401)
-        qid,route,v1=self.build_question()
+        edit="观察能否说清活动实施办法。"
+        qid,route,v1=self.build_question(edit=edit)
         preview=self.ok(self.second.post(route+"/draft-rubric",json={}))
         self.assertEqual(self.calls[-1][1]["通用细则"],guidance["body"])
-        self.assertEqual(len(self.ok(self.first.get(route))["revisions"]),1)
+        detail=self.ok(self.first.get(route))
+        self.assertEqual(len(detail["revisions"]),2)
+        base=detail["baseline"]
+        self.assertEqual((base["revision"],base["rubric"]),(detail["revisions"][1]["id"],preview["rubric"]))
+        self.assertEqual((detail["revisions"][0]["previous_id"],detail["revisions"][0]["rubric"]),(base["revision"],edit))
         v2=self.ok(self.second.post(route+"/draft-rubric",json={"revision":v1,"apply":True}))["revision"]
         self.assertNotEqual(v1,v2)
         self.assertEqual(self.first.post(route+"/draft-rubric",json={"revision":v1,"apply":True}).status_code,409)

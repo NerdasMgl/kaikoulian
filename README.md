@@ -23,3 +23,16 @@ python3 work/slipcase/build_mobile.py --catalog releases/catalogs/1.12.0.json
 ```
 
 iOS 的模型和框架可用 `python3 ios/SpeechRuntime/prepare.py` 下载并校验。测试分发所需的注册配置放在 `outputs/mobile-release/test-build.json`。证书、密钥、设备注册配置、考生提交、原始录音及业务数据库由部署环境单独保管。旧版项目与历史资料可从原有提交和备份分支查阅。
+
+## 后续同步
+
+这台开发 Mac 在 main 上每次提交后会向 GitHub 推送。换开发机器时，在可信的项目副本里运行一次 `git config --local core.hooksPath .githooks` 即可使用同一流程。推送失败时，本机提交仍然保留，恢复连接后可以重试。
+
+发布时根据随版的源码、题库快照和最终产物写入 `releases/<版本>.json`，创建对应的 GitHub 标签及 Release。在切换线上版本前运行：
+
+```sh
+python3 tools/release/check_github.py --version "$VERSION" --build "$BUILD" \
+  --android "$APK" --ios "$IPA" --web-dir "$WEB_DIR"
+```
+
+GitHub Release 提供可直接展开的网页，以及使用本机恢复密钥加密的签名安装包。解密后的 APK、IPA 可与发布清单中的校验值比对。项目的原始备份分支和旧标签继续保留。

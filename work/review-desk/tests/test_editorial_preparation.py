@@ -75,6 +75,59 @@ class Preparation(unittest.TestCase):
             data["text"] = text
         return self.ok(client.post(f"{self.route}/trials/{tid}/judge",json=data))
 
+    def test_baseline_precedes_samples_and_survives_retry(self):
+        def offline(*_):
+            raise OSError("model unavailable")
+        self.app.config["EDITORIAL_RUNNER"] = offline
+        failed = self.u.post(self.route+"/start",json={"rubric":"人工写的条文"})
+        self.assertEqual(failed.status_code,502)
+        self.assertIsNone(self.ok(self.u.get(self.route))["baseline"])
+
+        def without_sample(purpose, payload):
+            if purpose == "simulate":
+                raise OSError("sample unavailable")
+            return self.model(purpose,payload)
+        self.app.config["EDITORIAL_RUNNER"] = without_sample
+        self.drain()
+        doc = self.ok(self.u.get(self.route))
+        self.assertEqual(doc["workflow"]["status"],"failed")
+        self.assertEqual(doc["baseline"]["revision"],doc["revisions"][0]["id"])
+        self.assertEqual(doc["baseline"]["rubric"],doc["revisions"][0]["rubric"])
+        self.assertEqual(doc["revisions"][0]["author"],"DeepSeek")
+        self.assertFalse(doc["simulation"])
+        self.app.config["EDITORIAL_RUNNER"] = self.model
+        self.ok(self.r.post(self.route+f"/jobs/{doc['workflow']['job_id']}/retry",json={}))
+        self.drain()
+        prepared = self.ok(self.r.get(self.route))
+        self.assertEqual(prepared["baseline"],doc["baseline"])
+        self.assertEqual(len(prepared["revisions"]),1)
+        self.assertEqual(prepared["workflow"]["status"],"review")
+        self.assertEqual(sum(p == "draft-rubric" for p,_ in self.calls),1)
+
+    def test_restart_fills_missing_baselines_without_rewriting_an_old_trial(self):
+        old_revision, old_trial = self.initial()
+        other = self.question("请安排一次读书活动。")
+        with connect(self.folder) as db:
+            db.execute("DELETE FROM editorial_baselines WHERE question_id=?",(self.qid,))
+            db.execute("UPDATE editorial_revisions SET rubric='人工旧稿',author='专家一' WHERE id=?",(old_revision["id"],))
+            db.execute("DELETE FROM editorial_preparation_jobs WHERE question_id=?",(other,))
+        restarted = create_app(self.folder,start_worker=False)
+        restarted.config["EDITORIAL_RUNNER"] = self.model
+        with restarted.app_context():
+            while prep.run_next_job(restarted):
+                pass
+        client = reviewer_clients(restarted)["admin"]
+        old = self.ok(client.get(self.route))
+        self.assertIsNone(old["baseline"]["revision"])
+        self.assertEqual(old["baseline"]["rubric"],"本题 V0：核对老人能否自己操作。")
+        self.assertEqual(len(old["revisions"]),1)
+        self.assertEqual((old["revisions"][0]["id"],old["revisions"][0]["rubric"]),(old_revision["id"],"人工旧稿"))
+        self.assertEqual(old["revisions"][0]["trials"][0],old_trial)
+        fresh = self.ok(client.get(f"/api/editorial/questions/{other}"))
+        self.assertEqual(fresh["baseline"]["revision"],fresh["revisions"][0]["id"])
+        prep.restore_initial_jobs(self.folder)
+        self.assertFalse(prep.run_next_job(restarted))
+
     def test_paraphrased_evidence_is_checked_against_identical_source_before_saving(self):
         def paraphrases_once(purpose, content):
             response = self.model(purpose, content)

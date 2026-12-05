@@ -39,6 +39,7 @@ def install_editorial(app, folder, authorize, plain, save_question, recognize):
         db.execute("INSERT OR IGNORE INTO secrets VALUES('agent_intake',?)",(secrets.token_urlsafe(32),))
     install_catalog(app,folder)
     install_intake(app,folder,authorize,plain,save_question)
+    prep.restore_initial_jobs(folder)
 
     def identity(qid):
         key = request.cookies.get("desk_expert_"+str(qid))
@@ -114,27 +115,25 @@ def install_editorial(app, folder, authorize, plain, save_question, recognize):
     def start(qid):
         role = authorize(*ROLES)
         data = json_object()
-        rubric = plain(data.get("rubric",""),"初稿",20000,False)
+        edit = plain(data.get("rubric",""),"自拟细则",20000,False)
+        key = plain(data.get("app_key") or "","题库编号",120,False)
+        if key and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,119}",key):
+            abort(400,description="题库编号只能使用英文字母、数字、短横线和下划线。")
         with connect(folder, mode="ro") as db:
             q = question(db, qid)
             prep.check_batch(db,qid)
-            topic = valid_topic(q, data.get("topic"))
-            if db.execute("SELECT 1 FROM editorial_books WHERE question_id=?", (qid,)).fetchone():
-                abort(409, description="这道题已经开始磨题，请刷新。")
-        if not rubric:
-            _, rubric = draft_for_question(app, q, TOPICS[q["category"]][topic])
-        with connect(folder) as db:
-            db.execute("BEGIN IMMEDIATE")
-            same_generation(question(db, qid), q)
-            if db.execute("SELECT 1 FROM editorial_books WHERE question_id=?", (qid,)).fetchone():
-                abort(409, description="这道题已经开始磨题，请刷新。")
-            key = plain(data.get("app_key") or f"desk-{qid}","题库编号",120)
-            if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,119}",key):
-                abort(400,description="题库编号只能使用英文字母、数字、短横线和下划线。")
-            if db.execute("SELECT 1 FROM editorial_books WHERE app_key=?", (key,)).fetchone():
-                abort(409,description="该题库编号已绑定其他题。")
-            db.execute("INSERT INTO editorial_books VALUES(?,?,?)",(qid,key,topic))
-            rid = db.execute("INSERT INTO editorial_revisions(question_id,rubric,author) VALUES(?,?,?)",(qid,rubric,NAMES[role])).lastrowid
+            topic = valid_topic(q, data["topic"]) if "topic" in data else None
+        with prep.question_lock(folder,qid) as acquired:
+            if not acquired:
+                abort(409, description="这道题正在准备，请稍后刷新。")
+            with connect(folder, mode="ro") as db:
+                same_generation(q, question(db, qid))
+                if db.execute("SELECT 1 FROM editorial_books WHERE question_id=?", (qid,)).fetchone():
+                    abort(409, description="这道题已经开始磨题，请刷新。")
+                if key and db.execute("SELECT 1 FROM editorial_books WHERE app_key=?", (key,)).fetchone():
+                    abort(409, description="该题库编号已绑定其他题。")
+            rid = prep.initial_revision(app, folder, qid, topic=topic, app_key=key, edit=edit, editor=NAMES[role])
+        prep.wake_worker(app)
         return jsonify(revision=rid)
 
     @app.post("/api/editorial/questions/<int:qid>/invite")
@@ -220,7 +219,7 @@ def install_editorial(app, folder, authorize, plain, save_question, recognize):
             page = feedback_page(db,qid)
             raw = db.execute("SELECT raw FROM editorial_inbox WHERE question_id=? ORDER BY id LIMIT 1",(qid,)).fetchone()
             suggested = json.loads(raw["raw"]) if raw else {}
-            return jsonify(question=q,book=dict(binding) if binding else None,person=person,name=name,topics=TOPICS,
+            return jsonify(question=q,book=dict(binding) if binding else None,baseline=prep.baseline(db,qid),person=person,name=name,topics=TOPICS,
                            answers=answers,simulation=simulation,simulations=simulations,workflow=prep.workflow(db,qid,person),revisions=revisions,releases=released,feedback=page["items"],feedback_before=page["next_before"],
                            suggested={k:suggested.get(k,"") for k in ("topic","app_key")},
                            experts=records(db,"SELECT name FROM editorial_experts WHERE question_id=? ORDER BY id",(qid,)))

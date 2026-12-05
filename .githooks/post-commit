@@ -1,0 +1,12 @@
+#!/bin/sh
+# A commit on this Mac remains local if the network or a concurrent push prevents a fast-forward.
+set -u
+[ "$(git symbolic-ref -q HEAD)" = "refs/heads/main" ] || exit 0
+remote=$(git remote get-url --push origin 2>/dev/null) || exit 0
+case "$remote" in
+    https://github.com/NerdasMgl/kaikoulian|https://github.com/NerdasMgl/kaikoulian.git|git@github.com:NerdasMgl/kaikoulian.git|ssh://git@github.com/NerdasMgl/kaikoulian.git) ;;
+    *) exit 0 ;;
+esac
+if ! GIT_TERMINAL_PROMPT=0 git -c credential.interactive=false push origin HEAD:refs/heads/main; then
+    echo "提交已保存在本机，GitHub 推送待重试。" >&2
+fi

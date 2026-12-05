@@ -209,7 +209,11 @@ class SearchBatches(unittest.TestCase):
         undated=client.get("/api/editorial/search/items?undated=1&agent=另一旧来源").json["items"]
         self.assertEqual((len(undated),undated[0]["received"],undated[0]["state"]),(1,None,"duplicate"))
         with connect(folder,mode="ro") as db:
-            self.assertFalse(db.execute("SELECT 1 FROM editorial_preparation_jobs").fetchone())
+            # This categorized question was already in the question bank. Only its own
+            # preparation is restored. No batch membership or review decision is inferred.
+            jobs=list(db.execute("SELECT question_id,kind FROM editorial_preparation_jobs"))
+            self.assertEqual([tuple(row) for row in jobs],[(qid,"prepare")])
+            self.assertIsNone(db.execute("SELECT 1 FROM editorial_receipt_reviews").fetchone())
 
     def test_packaged_skill_matches_its_sources(self):
         base=Path(__file__).resolve().parents[1]

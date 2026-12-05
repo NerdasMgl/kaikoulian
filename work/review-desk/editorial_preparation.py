@@ -4,6 +4,7 @@ import json
 import re
 import threading
 import unicodedata
+from contextlib import contextmanager
 
 from flask import abort
 from werkzeug.exceptions import Conflict, HTTPException
@@ -264,34 +265,74 @@ def revise_from_evidence(app, folder, qid, version, name, feedback_ids=(), *, jo
         return rid
 
 
-def _initial_revision(app, folder, qid):
+def baseline(db, qid):
+    row = db.execute("""SELECT b.revision,b.model,coalesce(r.rubric,b.supplement) rubric
+                        FROM editorial_baselines b LEFT JOIN editorial_revisions r ON r.id=b.revision
+                        WHERE b.question_id=?""", (qid,)).fetchone()
+    return dict(row) if row else None
+
+
+def restore_initial_jobs(folder):
+    """Resume eligible older questions without changing any historic assessments."""
+    from editorial_batches import waiting_for_batch_sql
+    with connect(folder) as db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("""INSERT OR IGNORE INTO editorial_baselines(question_id,revision,model)
+                      SELECT r.question_id,r.id,'DeepSeek' FROM editorial_revisions r
+                      WHERE r.author='DeepSeek' AND r.previous_id IS NULL
+                      AND r.id=(SELECT min(id) FROM editorial_revisions WHERE question_id=r.question_id)""")
+        questions = db.execute(f"""SELECT q.id,EXISTS(SELECT 1 FROM editorial_revisions r WHERE r.question_id=q.id)
+                                   FROM questions q WHERE q.category IN ({','.join('?' for _ in TOPICS)})
+                                   AND NOT EXISTS(SELECT 1 FROM editorial_baselines b WHERE b.question_id=q.id)
+                                   AND NOT {waiting_for_batch_sql()}""", tuple(TOPICS)).fetchall()
+        for qid, has_history in questions:
+            if has_history:
+                _enqueue(db, qid, "baseline", "historical")
+            else:
+                enqueue_question(db, qid)
+
+
+def initial_revision(app, folder, qid, *, topic=None, app_key=None, edit="", editor=None):
+    """Caller owns the preparation lock for this question throughout the model request."""
     with connect(folder, mode="ro") as db:
         q = question(db, qid)
-        existing = db.execute("SELECT id FROM editorial_revisions WHERE question_id=? ORDER BY id DESC LIMIT 1", (qid,)).fetchone()
-        if existing:
-            return existing[0]
+        check_batch(db, qid)
+        if baseline(db, qid):
+            return latest(db, qid)["id"]
+        book = db.execute("SELECT app_key,topic FROM editorial_books WHERE question_id=?", (qid,)).fetchone()
         row = db.execute("SELECT raw FROM editorial_inbox WHERE question_id=? ORDER BY id LIMIT 1", (qid,)).fetchone()
         suggestion = json.loads(row[0]) if row else {}
     if q["category"] not in TOPICS:
         abort(409, description="先核对这道题属于哪一类，再重试准备。")
-    topic = suggestion.get("topic")
+    topic = book["topic"] if book else (topic or suggestion.get("topic"))
     if not isinstance(topic, str) or topic not in TOPICS[q["category"]]:
         topic = "general"
-    _, rubric = draft_for_question(app, q, TOPICS[q["category"]][topic])
-    key = suggestion.get("app_key")
+    key = book["app_key"] if book else (app_key or suggestion.get("app_key"))
     if not isinstance(key, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,119}", key):
         key = f"desk-{qid}"
+    model, rubric = draft_for_question(app, q, TOPICS[q["category"]][topic])
     with connect(folder) as db:
         db.execute("BEGIN IMMEDIATE")
         same_generation(q, question(db, qid))
+        check_batch(db, qid)
         existing = db.execute("SELECT id FROM editorial_revisions WHERE question_id=? ORDER BY id DESC LIMIT 1", (qid,)).fetchone()
         if existing:
+            # An older, already reviewed manuscript keeps its original chain and trial evidence.
+            db.execute("INSERT INTO editorial_baselines(question_id,model,supplement) VALUES(?,?,?)",
+                       (qid, model, rubric))
             return existing[0]
-        if db.execute("SELECT 1 FROM editorial_books WHERE app_key=?", (key,)).fetchone():
-            abort(409, description="题库编号已用于其他题，请核对本题的关联编号。")
-        db.execute("INSERT INTO editorial_books VALUES(?,?,?)", (qid, key, topic))
-        return db.execute("INSERT INTO editorial_revisions(question_id,rubric,author) VALUES(?,?,?)",
-                          (qid, rubric, "DeepSeek")).lastrowid
+        if not book:
+            if db.execute("SELECT 1 FROM editorial_books WHERE app_key=?", (key,)).fetchone():
+                abort(409, description="题库编号已用于其他题，请核对本题的关联编号。")
+            db.execute("INSERT INTO editorial_books VALUES(?,?,?)", (qid, key, topic))
+        rid = db.execute("INSERT INTO editorial_revisions(question_id,rubric,author) VALUES(?,?,?)",
+                         (qid, rubric, "DeepSeek")).lastrowid
+        db.execute("INSERT INTO editorial_baselines(question_id,revision,model) VALUES(?,?,?)", (qid, rid, model))
+        enqueue_question(db, qid)
+        if edit and edit != rubric:
+            return db.execute("INSERT INTO editorial_revisions(question_id,previous_id,rubric,author) VALUES(?,?,?,?)",
+                              (qid, rid, edit, editor)).lastrowid
+        return rid
 
 
 def pending_adjustment(db, revision):
@@ -402,8 +443,11 @@ def queue_summary(db, qid, person=None):
         return state("published", "已发布", "查看正式版本")
     if job:
         if job["status"] == "failed":
-            return state("failed", "准备遇到问题", job["error"] or "可以重新开始这一步")
-        statuses = {"prepare": ("preparing", "正在准备"), "adjust": ("adjusting", "正在改稿"),
+            label = "V0 还没写好" if not rid or job["kind"] == "baseline" else "准备遇到问题"
+            return state("failed", label, job["error"] or "可以重新开始这一步")
+        if job["kind"] == "prepare" and not rid:
+            return state("preparing", "正在准备 V0", "DeepSeek 会先根据本题和题型拟定基础评分细则")
+        statuses = {"baseline": ("preparing", "正在补拟 V0"), "prepare": ("preparing", "正在准备"), "adjust": ("adjusting", "正在改稿"),
                     "validate": ("validating", "正在换新作答"), "publish": ("publishing", "正在上架")}
         return state(*statuses[job["kind"]], job["step"])
     if not rid:
@@ -465,9 +509,12 @@ def _process(app, job):
         except ReadingVideoError as error:
             abort(422, description=str(error))
         return rid, job["trial"]
+    if job["kind"] == "baseline":
+        _step(folder, jid, "为已有磨题记录补拟 V0 基础评分细则")
+        return initial_revision(app, folder, qid), None
     if job["kind"] == "prepare":
         _step(folder, jid, "根据通用、题型和题干拟定 V0")
-        rid = _initial_revision(app, folder, qid)
+        rid = initial_revision(app, folder, qid)
         with connect(folder, mode="ro") as db:
             earlier = db.execute("SELECT id FROM editorial_trials WHERE revision=? ORDER BY id DESC LIMIT 1", (rid,)).fetchone()
             published = db.execute("SELECT 1 FROM question_releases WHERE revision=?", (rid,)).fetchone()
@@ -518,6 +565,17 @@ def _process(app, job):
     return rid, assess_sample(app, folder, qid, rid, aid, sim, validation=True)
 
 
+@contextmanager
+def question_lock(folder, qid):
+    with (folder / "temp" / f"prepare-question-{qid}.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield False
+            return
+        yield True
+
+
 def run_next_job(app):
     """The file lock spans model calls. A process exit releases it immediately."""
     folder = app.extensions["desk_data_dir"]
@@ -527,10 +585,8 @@ def run_next_job(app):
                             AND p.status IN ('pending','working'))
             ORDER BY CASE kind WHEN 'prepare' THEN 1 ELSE 0 END,id LIMIT 32""")
     for item in jobs:
-        with (folder/"temp"/f"prepare-question-{item['question_id']}.lock").open("a") as lock:
-            try:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
+        with question_lock(folder, item["question_id"]) as acquired:
+            if not acquired:
                 continue
             with connect(folder) as db:
                 db.execute("BEGIN IMMEDIATE")

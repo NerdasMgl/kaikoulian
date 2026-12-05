@@ -17,6 +17,10 @@ function setProgress(q,n,approved,noted){
 async function syncCatalog(){
   try{
     const all=await reviewCall({op:'catalog'});
+    if(fixture.online){
+      const response=await fetch(new URL('incoming',location.href),{cache:'no-store'});
+      if(response.ok) incomingQuestions=(await response.json()).questions;
+    }
     for(const q of questions){
       if(all[q.id])setProgress(q,all[q.id].version,all[q.id].approved,all[q.id].noted);
     }

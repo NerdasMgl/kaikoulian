@@ -117,6 +117,7 @@ class DeleteWorkflow(unittest.TestCase):
         self.ok(self.clients["uploader"].delete(endpoint,json={"version":current["delete_version"]}))
 
     def test_reclassify_bound_question_moves_its_topic_and_preserves_rubric(self):
+        self.clients["uploader"].application.config["EDITORIAL_RUNNER"] = lambda purpose, payload: "核对活动是否达成目标。"
         qid = self.make_question("admin", "题型修订")
         route = f"/api/questions/{qid}/category"
         self.ok(self.clients["reviewer"].patch(route,json={"category":"计划组织"}))
