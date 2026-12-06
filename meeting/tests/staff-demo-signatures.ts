@@ -1,3 +1,4 @@
+import {meetingRoster} from '../../infra/meeting-roster';
 // Persist recognizable, simulated approvals in the meeting DB after explicit live research runs.
 import {pool,tx} from '../../packages/db/src';
 import {Actor,one,list} from '../../packages/application/src/staff-base';
@@ -10,7 +11,7 @@ async function main(){
  const record=await tx(async c=>{
   await c.query("SELECT pg_advisory_xact_lock(hashtext('staff-demo-signatures-v1'))");
   const actors:Record<string,Actor>={};
-  for(const u of await list(c,"SELECT id,role,simulated FROM users WHERE username='meeting-'||role AND simulated"))actors[u.role]={...u,deviceId:randomUUID()} as Actor;
+  for(const u of await meetingRoster(c))actors[u.role]={...u,deviceId:randomUUID()} as Actor;
   const sample=await one(c,"SELECT a.id,a.case_id,a.version_id,v.digest FROM staff_archive_examples x JOIN research_answers a ON a.id=x.answer_id JOIN question_versions v ON v.id=a.version_id JOIN research_cases k ON k.id=a.case_id WHERE k.code='SIM-011' AND k.simulated");
   const runs=await list(c,"SELECT id,kind,rubric_result,independent_result FROM research_runs WHERE answer_id=$1 AND version_id=$2 AND state='ready' AND rubric_result->>'status'='ready' ORDER BY created_at",[sample.id,sample.version_id]);
   const trial=runs.find(r=>r.kind==='trial'),blind=runs.find(r=>r.kind==='blind'&&r.independent_result?.status==='ready');

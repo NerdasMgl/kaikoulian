@@ -60,7 +60,13 @@ export default function Learner(){
   async function logout(){await api.post('/auth/logout',{});scope.current='';me.current=null;detailId.current=null;setUser(null);setHistory([]);setCredits(null);setCatalog([]);setDetail(null);setPrep(null);setFeedback(null);setConsents([]);setDrafts([]);setMessage('');setError('');location.hash=''}
   function prepare(mode:Mode,ids:string[],parent?:string){setDetail(null);detailId.current=null;setPrep({mode,ids,parent});setThinking('sequential');setTab('practice');setError('');setMessage('')}
   async function enter(){if(!prep||!scope.current)return;const st=new BrowserDrafts(scope.current);const rec=new BrowserRecorder(st);let server:Session|undefined;
-    try{await api.get('/me',abortAfter(4500));await rec.prepare();server=await api.post<Session>('/sessions',{requestId:uid(),mode:prep.mode,thinking,questionIds:prep.ids,parentAttemptId:prep.parent});
+    try{
+      if(navigator.onLine===false)throw Error('当前没有网络。连上网络后，再开始练习。');
+      try{await api.get('/me',abortAfter(4500))}catch(e){
+        if(e instanceof ApiError)throw e;
+        throw Error('还没连上会议服务。请检查网络后再开始练习。');
+      }
+      await rec.prepare();server=await api.post<Session>('/sessions',{requestId:uid(),mode:prep.mode,thinking,questionIds:prep.ids,parentAttemptId:prep.parent});
       const d=newDraft(server,scope.current,uid,rec.mime);await st.save(d);const ctrl=new CaptureSession(api,server,d,st,rec,uid,redraw);live.current=ctrl;ending.current=false;setRoom(ctrl);setPrep(null);setDetail(null);detailId.current=null;
     }catch(e){rec.dispose();if(server)await api.post('/sessions/'+server.id+'/finish',{requestId:uid(),reason:'cancel'}).catch(()=>{});throw e}
   }

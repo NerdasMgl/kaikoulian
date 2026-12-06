@@ -19,7 +19,7 @@ export async function seed() {
     if (e.code !== 'ENOENT') throw e;
     accounts = roles.map((role) => ({
       role,
-      username: 'meeting-' + role,
+      username: 'demo-' + randomBytes(10).toString('hex'),
       password: randomBytes(18).toString('base64url'),
     }));
     await writeFile(accountFile, JSON.stringify(accounts, null, 2), { flag: 'wx', mode: 0o600 });

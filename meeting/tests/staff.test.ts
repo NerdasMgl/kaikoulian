@@ -1,3 +1,4 @@
+import {meetingRoster} from '../../infra/meeting-roster';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -14,7 +15,7 @@ async function transaction(fn:(c:Db,actors:Team)=>Promise<void>){
  if(process.env.MEETING_ENV!=='meeting')throw Error('Only isolated meeting data');
  const c=await pool.connect();try{
   await c.query('BEGIN');
-  const rows=await list(c,"SELECT id,role,simulated FROM users WHERE username='meeting-'||role AND simulated");
+  const rows=await meetingRoster(c);
   await fn(c,Object.fromEntries(rows.map(r=>[r.role,{...r,deviceId:randomUUID()} as Actor])));
  }finally{await c.query('ROLLBACK');c.release();}
 }

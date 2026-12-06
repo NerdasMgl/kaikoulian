@@ -93,3 +93,6 @@ web-invite
 
 /.playwright-cli/
 /apps/web/next-env.d.ts
+
+/apps/web/.next-meeting-*/
+/apps/web/.meeting-build-tsconfig.json

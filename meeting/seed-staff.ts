@@ -1,3 +1,4 @@
+import {meetingRoster} from '../infra/meeting-roster';
 import {readFile} from 'node:fs/promises';
 import {randomUUID,randomBytes,createHash} from 'node:crypto';
 import {pool,tx} from '../packages/db/src';
@@ -21,7 +22,7 @@ async function seed() {
   const password=await encodePassword(randomBytes(24).toString('base64url'));
   await tx(async c=>{
     await c.query("SELECT pg_advisory_xact_lock(hashtext('staff-demo-v1'))");
-    const users=await list(c,"SELECT id,role,simulated FROM users WHERE username='meeting-'||role AND simulated");
+    const users=await meetingRoster(c);
     const actors=Object.fromEntries(users.map(r=>[r.role,{...r,deviceId:randomUUID()} as Actor]));
     const u=actors.ops,p=actors.pm;
     if(!p||!u||!actors.cto||!actors.teacher2)throw Error('请先运行独立环境的基础题库和岗位种子。');

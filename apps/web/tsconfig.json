@@ -32,6 +32,7 @@
   ],
   "exclude": [
     "node_modules",
-    ".next-meeting"
+    ".next-meeting",
+    ".next-meeting-*"
   ]
 }

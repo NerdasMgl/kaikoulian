@@ -1,6 +1,6 @@
 """Manage just the dedicated meeting processes on the development Mac."""
 from pathlib import Path
-import argparse, os, signal, subprocess, sys, time
+import argparse, os, re, signal, subprocess, sys, time
 root=Path(__file__).resolve().parents[1]
 state=root/'.meeting'
 state.mkdir(mode=0o700,exist_ok=True)
@@ -39,7 +39,12 @@ for name in args.services:
     if args.action in ('start','restart') and not running:
         with (state/(name+'.log')).open('ab') as log:
             env=os.environ.copy()
-            if name=='edge-web':env.update(NODE_ENV='production',NEXT_PUBLIC_MEETING_BASE_PATH='/meeting-1206',MEETING_WEB_DIST='.next-meeting',MEETING_WEB_TSCONFIG='tsconfig.meeting.json')
+            if name=='edge-web':
+                pointer=state/'web-dist'
+                distribution=pointer.read_text().strip() if pointer.is_file() else '.next-meeting'
+                if not re.fullmatch(r'\.next-meeting(?:-[a-z0-9-]+)?', distribution):
+                    sys.exit('会议网页目录名无效')
+                env.update(NODE_ENV='production',NEXT_PUBLIC_MEETING_BASE_PATH='/meeting-1206',MEETING_WEB_DIST=distribution,MEETING_WEB_TSCONFIG='tsconfig.meeting.json')
             proc=subprocess.Popen([sys.executable if name=='tunnel' else node,*targets[name]],cwd=root,env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=log,start_new_session=True)
         ref.write_text(str(proc.pid));running=True
     print(name,'running' if running else 'stopped')
