@@ -3,6 +3,7 @@ import { pool, tx, enqueue } from '../../db/src';
 import { HttpError, assertOwner, release, uuid, type User } from './core';
 import { storage } from '../../storage/src';
 import { randomUUID } from 'node:crypto';
+import { deviceTranscriptPayload } from './device-transcript';
 
 const recoverable = new Set(['interrupted', 'cancelled', 'incomplete', 'receive_failed']);
 export async function schedule(
@@ -86,6 +87,7 @@ export async function authorizeUpload(user: User, id: string, b: any) {
     throw new HttpError(400, '录音大小、格式或校验值无效');
   const requestId = uuid(b.requestId),
     s = await storage();
+  const expectDevice = b.deviceAsr === true && !!hash;
   const row = await tx(async (c) => {
     const ps = await assertOwner(c, user, id, true),
       prior = (await c.query('SELECT * FROM upload_sessions WHERE session_id=$1', [id])).rows[0];
@@ -107,7 +109,7 @@ export async function authorizeUpload(user: User, id: string, b: any) {
       expires = recoverable.has(ps.state) ? new Date(Date.now() + 300000) : ps.upload_until;
     return (
       await c.query(
-        'INSERT INTO upload_sessions(id,session_id,account_id,device_id,request_id,object_key,content_type,byte_length,expected_hash,expires_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *',
+        'INSERT INTO upload_sessions(id,session_id,account_id,device_id,request_id,object_key,content_type,byte_length,expected_hash,expires_at,device_asr_until) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *',
         [
           rowId,
           id,
@@ -119,6 +121,7 @@ export async function authorizeUpload(user: User, id: string, b: any) {
           size,
           hash || null,
           expires,
+          expectDevice ? new Date(Math.min(+expires, Date.now() + 45000)) : null,
         ],
       )
     ).rows[0];
@@ -133,19 +136,45 @@ export async function authorizeUpload(user: User, id: string, b: any) {
 export async function getUpload(user: User, id: string) {
   return viewUpload(await ownUpload(user, id, false));
 }
-export async function confirmUpload(user: User, id: string) {
-  return viewUpload(await discover(await ownUpload(user, id, true)));
+export async function confirmUpload(user: User, id: string, body?: {deviceAsrFinished?: boolean; deviceTranscript?: unknown}) {
+  let row = await ownUpload(user, id, true);
+  if (body?.deviceAsrFinished === true && row.device_asr_until) {
+    const result = deviceTranscriptPayload(body.deviceTranscript);
+    row = await tx(async (c) => {
+      const ps = await assertOwner(c, user, row.session_id, true);
+      const updated = (await c.query(
+        `UPDATE upload_sessions SET device_transcript=$2,device_asr_until=NULL
+        WHERE id=$1 AND device_asr_until>now() AND expected_hash IS NOT NULL
+        AND status IN ('upload_authorized','uploaded_unverified') RETURNING *`,
+        [row.id, result ? JSON.stringify(result) : null],
+      )).rows[0];
+      if (updated?.status === 'uploaded_unverified') await enqueuePinned(c, ps, updated);
+      return updated ?? row;
+    });
+  }
+  return viewUpload(await discover(row));
 }
+
+async function enqueuePinned(c: PoolClient, ps: any, upload: any) {
+  if (upload.device_asr_until && +upload.device_asr_until > Date.now()) return;
+  await schedule(c, ps.id, ps.generation, 'media', upload.id);
+  if (upload.device_asr_until)
+    await c.query('UPDATE upload_sessions SET device_asr_until=NULL WHERE id=$1', [upload.id]);
+}
+
 async function discover(row: any) {
-  if (row.status !== 'upload_authorized') return row;
-  const s = await storage(),
-    ref = await s.firstUpload(row.object_key);
-  if (!ref && Date.now() <= +row.expires_at + 2000) return row;
+  if (!['upload_authorized','uploaded_unverified'].includes(row.status)) return row;
+  const ref = row.status === 'upload_authorized' ? await (await storage()).firstUpload(row.object_key) : null;
+  if (row.status === 'upload_authorized' && !ref && Date.now() <= +row.expires_at + 2000) return row;
   return tx(async (c) => {
     const ps = (
       await c.query('SELECT * FROM practice_sessions WHERE id=$1 FOR UPDATE', [row.session_id])
     ).rows[0];
     const u = (await c.query('SELECT * FROM upload_sessions WHERE id=$1 FOR UPDATE', [row.id])).rows[0];
+    if (u.status === 'uploaded_unverified') {
+      await enqueuePinned(c, ps, u);
+      return u;
+    }
     if (u.status !== 'upload_authorized') return u;
     if (!ref || ref.byteLength !== Number(u.byte_length) || +new Date(ref.createdAt) > +u.expires_at) {
       const reason = !ref
@@ -159,7 +188,7 @@ async function discover(row: any) {
       }
       await event(c, ps.id, ps.generation, 'media', 'invalid', undefined, reason);
       return (
-        await c.query("UPDATE upload_sessions SET status='invalid',error=$2 WHERE id=$1 RETURNING *", [
+        await c.query("UPDATE upload_sessions SET status='invalid',error=$2,device_asr_until=NULL,device_transcript=NULL WHERE id=$1 RETURNING *", [
           u.id,
           reason,
         ])
@@ -171,13 +200,14 @@ async function discover(row: any) {
         [u.id, ref.createdAt, ref, ref.versionId],
       )
     ).rows[0];
-    await schedule(c, ps.id, ps.generation, 'media', u.id);
+    await enqueuePinned(c, ps, pinned);
     return pinned;
   });
 }
 export async function reconcileUploads() {
   const rows = await pool.query(`WITH batch AS (
-    SELECT id FROM upload_sessions WHERE status='upload_authorized'
+    SELECT id FROM upload_sessions WHERE (status='upload_authorized' OR
+      (status='uploaded_unverified' AND device_asr_until<=now()))
       AND (last_checked_at IS NULL OR last_checked_at<now()-interval '3 seconds')
     ORDER BY last_checked_at NULLS FIRST,expires_at LIMIT 100 FOR UPDATE SKIP LOCKED
   ) UPDATE upload_sessions u SET last_checked_at=now() FROM batch WHERE u.id=batch.id RETURNING u.*`);

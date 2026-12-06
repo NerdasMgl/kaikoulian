@@ -10,7 +10,10 @@ import {
   normalizeTranscriptPunctuation,
   transcribeBytes,
   type Interval,
+  type Recognition,
 } from '../../../packages/application/src/media-tools';
+import { answerIntervals, recordingLimit } from '../../../packages/domain/src/recording-intervals';
+import { matchDeviceTranscript } from '../../../packages/application/src/device-transcript';
 import { checkedCall, generateCoaching } from '../../../packages/application/src/model';
 
 export type Work = {
@@ -35,31 +38,13 @@ const expect = (row: any) => {
 };
 export function ranges(rows: any[], session: any, duration: number) {
   if (!session.recording_at) return [];
-  const deadline = +new Date(session.deadline_at),
-    stopped = session.stopped_at ? +new Date(session.stopped_at) : deadline;
-  const limit = Math.min(
-    duration,
-    Math.max(0, Math.min(deadline, stopped) - +new Date(session.recording_at)),
+  const deadline = +new Date(session.deadline_at);
+  const stopped = session.stopped_at ? +new Date(session.stopped_at) : deadline;
+  const limit = recordingLimit(duration, +new Date(session.recording_at), stopped, deadline);
+  return answerIntervals(
+    rows.map(row => ({kind: row.kind, itemId: row.item_id, positionMs: row.position_ms})),
+    limit,
   );
-  const result: Interval[] = [];
-  let cursor: { item: string; start: number } | null = null;
-  const close = (end: number) => {
-    if (cursor) {
-      end = Math.min(end, limit);
-      if (end > cursor.start) result.push({ itemId: cursor.item, startMs: cursor.start, endMs: end });
-      cursor = null;
-    }
-  };
-  for (const r of rows) {
-    if (r.kind === 'answer_start') {
-      close(r.position_ms);
-      cursor = { item: r.item_id, start: Math.min(limit, r.position_ms) };
-    }
-    if ((r.kind === 'answer_end' && cursor?.item === r.item_id) || r.kind === 'cutoff')
-      close(r.position_ms);
-  }
-  close(limit);
-  return result;
 }
 async function media(p: Work): Promise<Save> {
   const u = expect((await pool.query('SELECT * FROM upload_sessions WHERE id=$1', [p.scopeId])).rows[0]);
@@ -102,7 +87,7 @@ async function media(p: Work): Promise<Save> {
     const items = (
       await c.query('SELECT * FROM session_items WHERE session_id=$1 ORDER BY ordinal', [ps.id])
     ).rows;
-    const valid: string[] = [];
+    const valid: {id: string; transcribed: boolean}[] = [];
     for (const item of items) {
       const windows = intervals.filter((i) => i.itemId === item.id);
       if (!windows.length) continue;
@@ -124,10 +109,12 @@ async function media(p: Work): Promise<Save> {
         'INSERT INTO attempt_media(attempt_id,asset_id,intervals) VALUES($1,$2,$3) ON CONFLICT(attempt_id) DO NOTHING',
         [attempt, asset, JSON.stringify(windows)],
       );
-      valid.push(attempt);
+      const device = !isRecovery && matchDeviceTranscript(u.device_transcript, ms, item.id, windows);
+      if (device) await saveTranscript(c, attempt, device, u.device_transcript.engine, 'device_asr');
+      valid.push({id: attempt, transcribed: Boolean(device)});
     }
     await c.query(
-      "UPDATE upload_sessions SET status='accepted',receipt=coalesce(receipt,gen_random_uuid()),error=NULL WHERE id=$1",
+      "UPDATE upload_sessions SET status='accepted',receipt=coalesce(receipt,gen_random_uuid()),error=NULL,device_transcript=NULL,device_asr_until=NULL WHERE id=$1",
       [u.id],
     );
     await event(c, ps.id, p.generation, 'upload', 'accepted', p.runId);
@@ -139,7 +126,11 @@ async function media(p: Work): Promise<Save> {
       return;
     }
     await c.query("UPDATE practice_sessions SET state='submitted' WHERE id=$1", [ps.id]);
-    for (const id of valid) await schedule(c, ps.id, p.generation, 'asr', id);
+    for (const attempt of valid) {
+      if (attempt.transcribed) await event(c, ps.id, p.generation, 'device_asr', 'ready');
+      else await schedule(c, ps.id, p.generation, 'asr', attempt.id);
+    }
+    await afterTranscripts(c, ps.id, p.generation);
   };
 }
 async function asr(p: Work): Promise<Save> {
@@ -157,42 +148,53 @@ async function asr(p: Work): Promise<Save> {
     item = rec.items[0];
   if (!item?.text) throw Error('未从已受理录音中取得清晰转写，保留原音供技术复核');
   return async (c) => {
-    const reliability = item.unrecognizedSpeech?.length ? 'partial' : 'complete';
-    const original = await c.query(
-      `INSERT INTO transcript_versions(attempt_id,source,text,sha256,segments,reliability,engine)
-       VALUES($1,'asr',$2,$3,$4,$5,$6) RETURNING id`,
-      [
-        p.scopeId,
-        item.text,
-        digest(item.text),
-        JSON.stringify(item.segments),
-        reliability,
-        { ...rec.engine, unrecognizedSpeech: item.unrecognizedSpeech ?? [] },
-      ],
-    );
-    const corrected = normalizeTranscriptPunctuation(item.segments);
-    if (corrected) {
-      await c.query(
-        `INSERT INTO transcript_versions(attempt_id,parent_id,source,text,sha256,segments,reliability,engine,created_at)
-         VALUES($1,$2,'technical',$3,$4,$5,$6,$7,clock_timestamp())`,
-        [
-          p.scopeId,
-          original.rows[0].id,
-          corrected.text,
-          digest(corrected.text),
-          JSON.stringify(corrected.segments),
-          reliability,
-          {
-            rule: 'zh-punctuation.v1',
-            operation: '移除终止标点前的机器逗号，合并连续逗号',
-            source: 'asr',
-          },
-        ],
-      );
-    }
-    await c.query("UPDATE attempts SET status='transcribed' WHERE id=$1", [p.scopeId]);
+    await saveTranscript(c, p.scopeId, item, rec.engine, 'asr');
     await afterTranscripts(c, p.sessionId, p.generation);
   };
+}
+
+async function saveTranscript(
+  c: PoolClient,
+  attemptId: string,
+  item: Recognition['items'][number],
+  engine: Recognition['engine'],
+  source: 'asr' | 'device_asr',
+) {
+  const reliability = item.unrecognizedSpeech?.length ? 'partial' : 'complete';
+  const original = await c.query(
+    `INSERT INTO transcript_versions(attempt_id,source,text,sha256,segments,reliability,engine)
+     VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
+    [
+      attemptId,
+      source,
+      item.text,
+      digest(item.text),
+      JSON.stringify(item.segments),
+      reliability,
+      { ...engine, unrecognizedSpeech: item.unrecognizedSpeech ?? [] },
+    ],
+  );
+  const corrected = normalizeTranscriptPunctuation(item.segments);
+  if (corrected) {
+    await c.query(
+      `INSERT INTO transcript_versions(attempt_id,parent_id,source,text,sha256,segments,reliability,engine,created_at)
+       VALUES($1,$2,'technical',$3,$4,$5,$6,$7,clock_timestamp())`,
+      [
+        attemptId,
+        original.rows[0].id,
+        corrected.text,
+        digest(corrected.text),
+        JSON.stringify(corrected.segments),
+        reliability,
+        {
+          rule: 'zh-punctuation.v1',
+          operation: '移除终止标点前的机器逗号，合并连续逗号',
+          source,
+        },
+      ],
+    );
+  }
+  await c.query("UPDATE attempts SET status='transcribed' WHERE id=$1", [attemptId]);
 }
 export async function afterTranscripts(c: PoolClient, session: string, generation: number) {
   const attempts = (

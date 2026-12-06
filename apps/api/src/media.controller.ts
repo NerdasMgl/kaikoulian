@@ -12,8 +12,8 @@ export class MediaController {
     return authorizeUpload(req.user, id, b);
   }
   @Post('uploads/:id/confirm')
-  confirm(@Req() req: Request & { user: User }, @Param('id') id: string) {
-    return confirmUpload(req.user, id);
+  confirm(@Req() req: Request & { user: User }, @Param('id') id: string, @Body() body: any) {
+    return confirmUpload(req.user, id, body);
   }
   @Get('uploads/:id')
   state(@Req() req: Request & { user: User }, @Param('id') id: string) {

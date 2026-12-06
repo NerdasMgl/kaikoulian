@@ -180,6 +180,32 @@ async function run() {
       );
       return { entry, attempt, version: v };
     }
+    const deviceCase = await createSession(user, {
+      mode: 'single', thinking: 'concentrated', questionIds: ['example'], requestId: randomUUID(),
+    });
+    await pool.query("UPDATE practice_sessions SET state='awaiting_upload' WHERE id=$1", [deviceCase.id]);
+    const ticket = await authorizeUpload(user, deviceCase.id, {
+      requestId: randomUUID(), contentType: 'audio/wav', sha256: digest(bytes),
+      byteLength: bytes.length, deviceAsr: true,
+    });
+    const newUpload = await q('SELECT object_key FROM upload_sessions WHERE id=$1', [ticket.id]);
+    await st.put(newUpload.object_key, bytes, 'audio/wav');
+    await confirmUpload(user, ticket.id);
+    assert.equal(await count("SELECT count(*) n FROM processing_runs WHERE session_id=$1", [deviceCase.id]), 0);
+    const payloadFromDevice = {
+      durationMs: 2000, items: [{itemId: deviceCase.items[0].id,text: '测试',
+        segments: [{text: '测试',startMs: 100,endMs: 1500}]}],
+    };
+    await confirmUpload(user, ticket.id, {deviceAsrFinished: true, deviceTranscript: payloadFromDevice});
+    await confirmUpload(user, ticket.id, {deviceAsrFinished: true, deviceTranscript: payloadFromDevice});
+    assert.equal(await count("SELECT count(*) n FROM processing_runs WHERE session_id=$1 AND stage='media'", [deviceCase.id]), 1);
+    const savedUpload = await q("SELECT device_transcript,device_asr_until FROM upload_sessions WHERE id=$1", [ticket.id]);
+    assert.equal(savedUpload.device_asr_until, null);
+    assert.equal(savedUpload.device_transcript.items[0].text, '测试');
+    checks.push('本机转写等待期间先固定原音，提交本机文字后原音校验只入队一次');
+    await pool.query("UPDATE practice_sessions SET state='interrupted' WHERE id=$1", [deviceCase.id]);
+    await pool.query("UPDATE credit_reservations SET state='released' WHERE session_id=$1", [deviceCase.id]);
+
     // Process death is real. Only this child under the newly created test database is terminated.
     const death = await fresh();
     const dr = await q(

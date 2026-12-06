@@ -120,6 +120,7 @@ def verify_meeting():
     parser.add_argument("--meeting", action="store_true", required=True)
     parser.add_argument("--android", type=Path, help="会议版独立 APK")
     parser.add_argument("--worker", type=Path, help="会议版后台工作进程构建")
+    parser.add_argument("--server", type=Path, help="会议版 API 与后台构建")
     parser.add_argument("--edge", required=True, type=Path)
     parser.add_argument("--web-dir", required=True, type=Path)
     args = parser.parse_args()
@@ -149,12 +150,13 @@ def verify_meeting():
         if (not apk.name.endswith("-android-arm64.apk") or len(matches) != 1 or
                 apk.stat().st_size != matches[0]["bytes"] or file_digest(apk) != matches[0]["sha256"]):
             raise ValueError("待发 Android 包与该提交清单不符")
-    if args.worker is not None:
-        artifact = manifest.get("workerArtifact", {})
-        if (args.worker.name != artifact.get("name") or
-                args.worker.stat().st_size != artifact.get("bytes") or
-                file_digest(args.worker) != artifact.get("sha256")):
-            raise ValueError("待发 Worker 包与 GitHub 清单不符")
+    for field, bundle in (("workerArtifact", args.worker), ("serverArtifact", args.server)):
+        if bundle is None:
+            continue
+        artifact = manifest.get(field, {})
+        if (bundle.name != artifact.get("name") or bundle.stat().st_size != artifact.get("bytes") or
+                file_digest(bundle) != artifact.get("sha256")):
+            raise ValueError("会议版后台构建与 GitHub 清单不符")
     print(f"GitHub 已核对会议分支 {head[:12]}，专用路径 /meeting-1206")
 
 

@@ -38,7 +38,7 @@ async function stageFailed(c: PoolClient, p: Work, message: string, terminal: bo
   if (!terminal || !valid) return;
   if (p.stage === 'media') {
     await c.query(
-      "UPDATE upload_sessions SET status='invalid',error=$2 WHERE id=$1 AND status<>'accepted'",
+      "UPDATE upload_sessions SET status='invalid',error=$2,device_transcript=NULL,device_asr_until=NULL WHERE id=$1 AND status<>'accepted'",
       [p.scopeId, message],
     );
   } else if (p.stage !== 'summary') {
