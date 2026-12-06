@@ -31,9 +31,9 @@
     "sha256": "84cc8b790a0903d55d8e06ed14047267d14d60aaac47fcba332c9ac9c56db5e7"
   },
   "serverArtifact": {
-    "name": "meeting-server-and-workbench.tar.gz",
-    "sourceCommit": "63952f737a10672d02a659921811483bea8d723e",
-    "bytes": 733408,
-    "sha256": "62dda5d7a161944f3217912020cdabdf1e277e2874ba9302be1fc02d580b6f46"
+    "name": "meeting-server-catalog-final.tar.gz",
+    "sourceCommit": "484003a3f0dce53fafb718d2db3bf0d8b62cf619",
+    "bytes": 132384,
+    "sha256": "6f89850ef36deca623c76a6ae15179ac57ca51350180c53e88b9622428a753fc"
   }
 }
