@@ -1,0 +1,30 @@
+$ node infra/check-isolated.mjs meeting/tests/core.test.ts
+已核对会议试练题和模拟角色；登录资料单独保存在受控目录。
+▶ meeting core on PostgreSQL
+  ✔ B01/B02 two devices, one grant, separate account (20.488916ms)
+  ✔ B05/B06 one 900-second clock across thinking and switching; continuous audio origin (35.640667ms)
+  ✔ B09/B10/B11 untouched, interrupted, original device and early upload window (90.761916ms)
+  ✔ B12/B14 concurrent start, command replay, release and stale generation (18.436625ms)
+  ✔ B04/B14 accepted answer survives technical retry; fresh answer gets fresh identity (22.015958ms)
+✔ meeting core on PostgreSQL (874.999333ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1496.599209
+$ node infra/check-isolated.mjs meeting/tests/migration.test.ts
+(node:41619) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+已核对会议试练题和模拟角色；登录资料单独保存在受控目录。
+✔ B25/B30 two SQLite files, final delta, identity, payloads and exact original audio (479.552417ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 805.170709

@@ -1,0 +1,6 @@
+{
+  "name": "@kaikoulian/web", "version": "0.2.0", "private": true,
+  "scripts": {"dev": "next dev -p 4721", "build": "next build --webpack", "start": "next start -p 4721", "typecheck": "tsc --noEmit"},
+  "dependencies": {"next": "16.5.0", "react": "19.3.1", "react-dom": "19.3.1"},
+  "devDependencies": {"typescript": "5.9.3", "@types/react": "19.2.14", "@types/react-dom": "19.2.3", "@types/node": "22.19.3"}
+}

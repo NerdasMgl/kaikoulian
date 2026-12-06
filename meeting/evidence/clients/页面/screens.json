@@ -1,0 +1,24 @@
+{
+  "source": "实际 Next 考生端、独立会议 PostgreSQL 中已交付的模拟录音样本",
+  "sessionId": "5382644c-339a-4719-ad9e-82c35af6fbcc",
+  "files": [
+    "01-手机-题架.png",
+    "02-手机-课程.png",
+    "03-手机-记录.png",
+    "04-手机-答得好.png",
+    "05-手机-欠缺.png",
+    "06-手机-完整修改稿.png",
+    "07-手机-修改对照.png",
+    "08-网页-改写对照.png",
+    "09-网页-额度与授权.png"
+  ],
+  "observations": {
+    "catalog": 8,
+    "strengths": 3,
+    "gaps": 6,
+    "deletions": 8,
+    "insertions": 10,
+    "browser": "158.0.8127.108",
+    "time": "2026-12-06T05:48:29.249Z"
+  }
+}

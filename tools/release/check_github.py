@@ -94,7 +94,57 @@ def preflight(args):
     print(f"GitHub 已核对：{tag}，构建 {args.build}，提交 {commit[:12]}")
 
 
+def meeting_web_digest(folder):
+    """Fingerprint only the built Next application, excluding regenerable caches and build diagnostics."""
+    if not (folder / "BUILD_ID").is_file() or not (folder / "server").is_dir() or not (folder / "static").is_dir():
+        raise ValueError("独立 Next 构建不完整")
+    files = [folder / "BUILD_ID", *folder.glob("*.json")]
+    for part in ("static", "server"):
+        files.extend(p for p in (folder / part).rglob("*") if p.is_file())
+    digest = hashlib.sha256()
+    for filename in sorted(files, key=lambda p: p.relative_to(folder).as_posix()):
+        if filename.is_symlink():
+            raise ValueError("会议版网页构建包含未核验的符号链接")
+        digest.update(filename.relative_to(folder).as_posix().encode() + b"\\0" + file_digest(filename).encode() + b"\\n")
+    return digest.hexdigest()
+
+
+def verify_meeting():
+    parser = argparse.ArgumentParser(description="只校验隔离的会议路径，不能发布正式版")
+    parser.add_argument("--meeting", action="store_true", required=True)
+    parser.add_argument("--edge", required=True, type=Path)
+    parser.add_argument("--web-dir", required=True, type=Path)
+    args = parser.parse_args()
+    root = Path(run(["git", "rev-parse", "--show-toplevel"], Path.cwd()))
+    remote = run(["git", "remote", "get-url", "origin"], root).lower().removesuffix(".git")
+    name = REPOSITORY.lower()
+    if remote not in (f"https://github.com/{name}", f"git@github.com:{name}", f"ssh://git@github.com/{name}"):
+        raise ValueError("独立会议版 origin 不符")
+    branch = "meeting/2026-12-06"
+    head = run(["git", "rev-parse", "HEAD"], root)
+    ref = run(["git", "ls-remote", "--exit-code", "origin", f"refs/heads/{branch}"], root).split()[0]
+    if run(["git", "branch", "--show-current"], root) != branch or ref != head:
+        raise ValueError("会议分支需要与私有远端的同一提交一致")
+    manifest_path = "releases/meeting/2026-12-06.json"
+    sources = ("apps", "packages", "services", "infra", "tools/migration", "tools/release/check_github.py",
+               "meeting/content", "pnpm-lock.yaml", "package.json", manifest_path, "releases/catalogs/meeting-2026-12-06.json")
+    if run(["git", "status", "--porcelain", "--untracked-files=all", "--", *sources], root):
+        raise ValueError("会议运行源码或清单尚有未提交改动")
+    manifest = json.loads(run(["git", "show", f"HEAD:{manifest_path}"], root))
+    if manifest["environment"] != "meeting" or manifest["publicPath"] != "/meeting-1206":
+        raise ValueError("清单没有指向专用会议路径")
+    if file_digest(args.edge) != manifest["edgeTemplateSha256"] or meeting_web_digest(args.web_dir) != manifest["webTreeSha256"]:
+        raise ValueError("待接入的会议网页或入口配置与 GitHub 清单不一致")
+    print(f"GitHub 已核对会议分支 {head[:12]}，专用路径 /meeting-1206")
+
+
 def main():
+    if "--meeting" in sys.argv[1:]:
+        try:
+            verify_meeting()
+        except (subprocess.CalledProcessError, OSError, KeyError, ValueError) as error:
+            sys.exit(f"会议入口核对失败：{error}")
+        return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", required=True)
     parser.add_argument("--build", type=int, required=True)

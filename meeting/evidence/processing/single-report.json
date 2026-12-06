@@ -1,0 +1,565 @@
+{
+  "recordedAt": "2026-12-06T05:32:58.634790+00:00",
+  "source": "合成录音、真实 ASR 和真实模型 / 本地独立会议环境",
+  "state": "ready",
+  "sessionId": "5382644c-339a-4719-ad9e-82c35af6fbcc",
+  "mode": "single",
+  "items": [
+    {
+      "id": "3ecf38a3-ea31-4856-97fc-842d019fec15",
+      "ordinal": 1,
+      "questionId": "xj0489",
+      "snapshot": {
+        "body": "社区要开展老年人智能手机使用公益培训，帮助老人跨越数字障碍，你怎么组织确保实效？",
+        "title": "教老人用智能手机",
+        "digest": "0f411c1ab87b1bd0afda3143eb4dac8640a03299b8eb80833659be840fd16666",
+        "rubric": "1. **服务对象和“数字障碍”落到具体场景** 看考生是否说清服务的是社区里哪一群老人，例如高龄、独居、子女不在身边、基础参差，并把“不会用手机”落到挂号、缴费、扫码、视频通话这类具体事情上。只笼统说“老年人不会用智能手机”就直接排课程表，说明需求没摸清，这是本题第一处要扣的缺口。\n\n2. **“确保实效”要有一句可验证的学会标准** 在作答里找一句能当场检验的话，例如“结课时每位老人独立完成一次挂号并复述步骤”“回家能自己给子女发一次视频”。只说“提高使用能力”“让老人会用”而说不出怎么算学会，等于没回应设问；把“参加人数”“满意度打分”当成学会的证据，依据不足。\n\n3. **关键动作落到具体的人** 核对摸底、授课、陪练、答疑各由谁承担：社区工作者入户摸排、志愿者一对一结对、老人中的“小老师”互教、家属同步辅导，这些答法都成立，重点看分工是否交代清楚。只写“邀请专家办讲座”“组织多场活动”而不说谁陪老人反复练，环节再多也换不来实效。\n\n4. **在资源和限制中做取舍** 看是否处理了本题真实的难处：老人怕点错、怕被骗、记不住、到场时段受限、师资与人数比紧张。有一处具体应对即可，例如小班分组、按基础分班、先只教最常用的一两个功能、发大字步骤图；不必求全，不同取舍都能讲通。\n\n5. **效果检查要有培训之后的证据** 看是否安排了课后验证：现场实操过关、几天后电话回访、老人回家独立完成一次、家属或结对志愿者反馈、设二次答疑课。这些是关键要求；只统计到场人数或发问卷打勾，证明不了老人真的会用。\n\n6. **持续可问的渠道与安全底线** 培训结束后老人遇到问题找谁，有没有微信群、社区咨询点、固定答疑日，这是“确保实效”的关键一环；防诈骗提醒、不代替老人操作、不索要密码和验证码属于值得肯定的做法，缺了要点出但不算致命。点评时据此说明哪处值得保留、最影响结果的一处遗漏是什么，并给一个下次能照做的小练习，例如把“学会的标准”改写成一句可当场验证的话；只凭文字作答，不评价语速和语音，若要给练习预估分，写明依据哪几条表现、哪里还不确定。",
+        "source": {
+          "type": "legacy_trial",
+          "topic": "events",
+          "number": "0489",
+          "verified": false,
+          "reference": "release 1.12.0",
+          "statement": "开口练磨题工作台"
+        },
+        "status": "trial",
+        "version": 0,
+        "category": "计划组织"
+      },
+      "attemptId": "f209488a-63e1-46ad-ac98-34844fc6f7e7",
+      "status": "ready",
+      "transcript": {
+        "id": "1ba639c7-e8dd-47db-bca9-19cf0d92b0f1",
+        "text": "我会在社区门口贴通知，邀请有兴趣的老人报名，老师在大屏幕上示范挂号，坐公交，让大家看一遍。下课时我会问大家学会了没有？",
+        "source": "asr",
+        "reliability": "complete",
+        "segments": [
+          {
+            "text": "我会在社区门口贴通知，邀请有兴趣的老人报名，老师在大屏幕上示范挂号，坐公交，让大家看一遍。下课时我会问大家学会了没有？",
+            "endMs": 11721,
+            "startMs": 288
+          }
+        ]
+      },
+      "report": {
+        "id": "9ddff30d-35aa-4954-89c8-5d0a32c1441f",
+        "gaps": [
+          {
+            "id": "g1",
+            "why": "题目要求帮助老人跨越数字障碍，先摸清谁不会、不会什么，才能让培训真正落到需要的人身上。",
+            "title": "服务对象未细分，招募只等“有兴趣”的老人",
+            "detail": "回答只说邀请有兴趣的老人报名，没有说明社区里高龄、独居、子女不在身边、基础参差的老人如何被找到。影响是最需要帮助、最不敢主动报名的老人可能被漏掉，后续课程对象不清。",
+            "evidence": [
+              {
+                "end": 21,
+                "endMs": 11721,
+                "quote": "邀请有兴趣的老人报名",
+                "start": 11,
+                "timing": "segment",
+                "startMs": 288,
+                "transcriptVersionId": "1ba639c7-e8dd-47db-bca9-19cf0d92b0f1"
+              }
+            ]
+          },
+          {
+            "id": "g2",
+            "why": "关键动作要落到具体的人，老人需要反复练才能把示范转化为独立操作能力。",
+            "title": "授课只有大屏“看一遍”，没有陪练和反复操作",
+            "detail": "老师在大屏示范挂号、坐公交后直接让大家看一遍，未交代志愿者一对一结对、老人中的小老师互教、家属同步辅导或分组练习。影响是老人记不住、怕点错时没人手把手带，看会不等于会用。",
+            "evidence": [
+              {
+                "end": 44,
+                "endMs": 11721,
+                "quote": "老师在大屏幕上示范挂号，坐公交，让大家看一遍",
+                "start": 22,
+                "timing": "segment",
+                "startMs": 288,
+                "transcriptVersionId": "1ba639c7-e8dd-47db-bca9-19cf0d92b0f1"
+              }
+            ]
+          },
+          {
+            "id": "g3",
+            "why": "题目要求确保实效，需要一句可当场检验的标准和培训之后的证据。",
+            "title": "没有可验证的“学会标准”，把口头回答当效果",
+            "detail": "结课只问“学会了没有？”，没有让老人独立完成一次挂号并复述步骤，也没有课后回访或家属、志愿者反馈。影响是老人可能碍于面子答“会了”，无法证明真的能独立操作。",
+            "evidence": [
+              {
+                "end": 59,
+                "endMs": 11721,
+                "quote": "下课时我会问大家学会了没有？",
+                "start": 45,
+                "timing": "segment",
+                "startMs": 288,
+                "transcriptVersionId": "1ba639c7-e8dd-47db-bca9-19cf0d92b0f1"
+              }
+            ]
+          },
+          {
+            "id": "g4",
+            "why": "本题真实难处需要至少一处具体应对，资源和限制中的取舍直接关系到培训实效。",
+            "title": "未处理老人怕点错、记不住、师资人数比等限制",
+            "detail": "回答未体现小班分组、按基础分班、先只教最常用的一两个功能、发大字步骤图等取舍，也未说明人数多时如何保证练习。影响是人多、基础差时容易变成“听讲座”，练习不足。",
+            "evidence": [
+              {
+                "end": 44,
+                "endMs": 11721,
+                "quote": "老师在大屏幕上示范挂号，坐公交，让大家看一遍",
+                "start": 22,
+                "timing": "segment",
+                "startMs": 288,
+                "transcriptVersionId": "1ba639c7-e8dd-47db-bca9-19cf0d92b0f1"
+              }
+            ]
+          },
+          {
+            "id": "g5",
+            "why": "持续可问的渠道是“确保实效”的关键一环，老人回家后的操作问题需要有地方解决。",
+            "title": "培训后没有持续可问的渠道",
+            "detail": "回答止于下课时询问，未说明老人回家再遇到问题找谁，例如微信群、社区咨询点、固定答疑日。影响是现场没记住或回家操作失败时容易放弃，实效无法延续。",
+            "evidence": [
+              {
+                "end": 59,
+                "endMs": 11721,
+                "quote": "下课时我会问大家学会了没有？",
+                "start": 45,
+                "timing": "segment",
+                "startMs": 288,
+                "transcriptVersionId": "1ba639c7-e8dd-47db-bca9-19cf0d92b0f1"
+              }
+            ]
+          },
+          {
+            "id": "g6",
+            "why": "安全底线值得肯定；缺失不一定致命，但会影响老人敢不敢独立使用手机。",
+            "title": "缺少防诈骗和不代操作、不索要密码验证码的安全底线",
+            "detail": "回答没有提到提醒老人防诈骗，也没有说明志愿者只教不代操作、不索要密码和验证码。影响是老人可能因怕被骗不敢用，或培训中产生信息安全风险。",
+            "evidence": [
+              {
+                "end": 59,
+                "endMs": 11721,
+                "quote": "下课时我会问大家学会了没有？",
+                "start": 45,
+                "timing": "segment",
+                "startMs": 288,
+                "transcriptVersionId": "1ba639c7-e8dd-47db-bca9-19cf0d92b0f1"
+              }
+            ]
+          }
+        ],
+        "status": "ready",
+        "actions": [
+          {
+            "id": "a1",
+            "text": "保留贴通知这个入口，但下次答时先说清对象：请社区工作者、楼栋长和家属推荐，摸排高龄、独居、子女不在身边、基础较弱的老人，逐一上门或电话邀请，不只等有兴趣的人报名；通知上写清先教挂号和查公交等最常用功能，降低报名门槛。",
+            "findingIds": [
+              "g1"
+            ]
+          },
+          {
+            "id": "a2",
+            "text": "保留大屏示范挂号、坐公交这两个具体场景，但补上陪练和取舍：按基础分小组，先只教这两个功能；示范后由志愿者一对一带老人用自己的手机反复操作，老人中的小老师互教，家属同步学；发大字步骤图，控制每组人数，保证每人练到手。",
+            "findingIds": [
+              "g2",
+              "g4"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "保留结课检查，但把口头询问改成可验证标准：让每位老人独立完成一次挂号并复述步骤，三天后电话回访，没学会的安排二次答疑；同时建微信群或设固定答疑日，提醒防诈骗，志愿者只教不代操作、不索要密码和验证码。",
+            "findingIds": [
+              "g3",
+              "g5",
+              "g6"
+            ]
+          }
+        ],
+        "overall": "回答有三个可保留的起点：贴通知招募、用大屏示范挂号与坐公交、结课时询问是否学会，场景也贴近老人日常需求。但作为“组织培训并确保实效”的方案，目前更像一次演示加口头确认：没有说明服务的是哪群老人、谁陪老人反复练、怎样算学会、人数和基础差异如何取舍，也没有培训后的答疑渠道和安全提醒。最影响实效的是缺少可验证的学会标准和陪练，老人只是看一遍、答一句“会了”，不能证明能独立操作。下次可以先做一个小练习：把“学会的标准”改写成一句可当场验证的话，例如“每位老人独立完成一次挂号并复述步骤”。",
+        "rewrite": {
+          "text": "我会在社区门口贴通知，同时请社区工作者和楼栋长摸排高龄、独居、子女不在身边、不会用手机挂号和查公交的老人，逐一上门或电话邀请，不只等有兴趣的人报名，培训时按基础分成小组，先只教挂号和查公交两件事；老师在大屏幕上示范后，由志愿者一对一带老人用自己的手机反复操作，老人中的小老师也可以互教，家属同步学，并发大字步骤图。结课时我会让每位老人用自己的手机独立完成一次挂号并复述步骤，三天后电话回访确认能独立操作，没学会的安排二次答疑；同时建微信群、设固定答疑日，提醒老人防诈骗，志愿者只教不代操作、不索要密码和验证码。",
+          "changes": [
+            {
+              "patchIds": [
+                "p1"
+              ],
+              "operation": "insert",
+              "revisedRange": [
+                11,
+                60
+              ],
+              "originalRange": [
+                11,
+                11
+              ]
+            },
+            {
+              "patchIds": [
+                "p1"
+              ],
+              "operation": "insert",
+              "revisedRange": [
+                62,
+                66
+              ],
+              "originalRange": [
+                13,
+                13
+              ]
+            },
+            {
+              "patchIds": [
+                "p1"
+              ],
+              "operation": "delete",
+              "revisedRange": [
+                70,
+                70
+              ],
+              "originalRange": [
+                17,
+                18
+              ]
+            },
+            {
+              "patchIds": [
+                "p2"
+              ],
+              "operation": "insert",
+              "revisedRange": [
+                74,
+                98
+              ],
+              "originalRange": [
+                22,
+                22
+              ]
+            },
+            {
+              "patchIds": [
+                "p2"
+              ],
+              "operation": "replace",
+              "revisedRange": [
+                107,
+                108
+              ],
+              "originalRange": [
+                31,
+                33
+              ]
+            },
+            {
+              "patchIds": [
+                "p2"
+              ],
+              "operation": "replace",
+              "revisedRange": [
+                109,
+                129
+              ],
+              "originalRange": [
+                34,
+                37
+              ]
+            },
+            {
+              "patchIds": [
+                "p2"
+              ],
+              "operation": "replace",
+              "revisedRange": [
+                130,
+                143
+              ],
+              "originalRange": [
+                38,
+                40
+              ]
+            },
+            {
+              "patchIds": [
+                "p2"
+              ],
+              "operation": "replace",
+              "revisedRange": [
+                144,
+                156
+              ],
+              "originalRange": [
+                41,
+                44
+              ]
+            },
+            {
+              "patchIds": [
+                "p3"
+              ],
+              "operation": "replace",
+              "revisedRange": [
+                157,
+                158
+              ],
+              "originalRange": [
+                45,
+                46
+              ]
+            },
+            {
+              "patchIds": [
+                "p3"
+              ],
+              "operation": "replace",
+              "revisedRange": [
+                162,
+                203
+              ],
+              "originalRange": [
+                50,
+                53
+              ]
+            },
+            {
+              "patchIds": [
+                "p3"
+              ],
+              "operation": "replace",
+              "revisedRange": [
+                205,
+                255
+              ],
+              "originalRange": [
+                55,
+                59
+              ]
+            }
+          ],
+          "patches": [
+            {
+              "id": "p1",
+              "reason": "把被动等报名改为主动摸排和邀请，补上服务对象。",
+              "actionIds": [
+                "a1"
+              ],
+              "sourceEnd": 21,
+              "sourceQuote": "邀请有兴趣的老人报名",
+              "sourceStart": 11,
+              "replacementText": "同时请社区工作者和楼栋长摸排高龄、独居、子女不在身边、不会用手机挂号和查公交的老人，逐一上门或电话邀请，不只等有兴趣的人报名"
+            },
+            {
+              "id": "p2",
+              "reason": "保留具体场景，补上分组、陪练、家属同步和步骤图，解决看会不等于会用。",
+              "actionIds": [
+                "a2"
+              ],
+              "sourceEnd": 44,
+              "sourceQuote": "老师在大屏幕上示范挂号，坐公交，让大家看一遍",
+              "sourceStart": 22,
+              "replacementText": "培训时按基础分成小组，先只教挂号和查公交两件事；老师在大屏幕上示范后，由志愿者一对一带老人用自己的手机反复操作，老人中的小老师也可以互教，家属同步学，并发大字步骤图"
+            },
+            {
+              "id": "p3",
+              "reason": "把口头询问改成可验证的结课标准和课后证据，并补持续答疑与安全底线。",
+              "actionIds": [
+                "a3"
+              ],
+              "sourceEnd": 59,
+              "sourceQuote": "下课时我会问大家学会了没有？",
+              "sourceStart": 45,
+              "replacementText": "结课时我会让每位老人用自己的手机独立完成一次挂号并复述步骤，三天后电话回访确认能独立操作，没学会的安排二次答疑；同时建微信群、设固定答疑日，提醒老人防诈骗，志愿者只教不代操作、不索要密码和验证码。"
+            }
+          ],
+          "sourceTranscriptVersionId": "1ba639c7-e8dd-47db-bca9-19cf0d92b0f1"
+        },
+        "strengths": [
+          {
+            "id": "s1",
+            "why": "社区培训需要先让老人知道并愿意来，贴通知是可行的基础宣传方式。",
+            "title": "有明确的招募入口",
+            "detail": "回答提出在社区门口贴通知并邀请老人报名，说明考生想到了培训首先要有参与者来源，方案有启动动作。",
+            "evidence": [
+              {
+                "end": 21,
+                "endMs": 11721,
+                "quote": "我会在社区门口贴通知，邀请有兴趣的老人报名",
+                "start": 0,
+                "timing": "segment",
+                "startMs": 288,
+                "transcriptVersionId": "1ba639c7-e8dd-47db-bca9-19cf0d92b0f1"
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "why": "题目要求帮助老人跨越数字障碍，用高频生活场景切入有助于老人理解培训价值。",
+            "title": "示范场景贴近老人实际困难",
+            "detail": "把教学内容落到“挂号”和“坐公交”两个具体使用场景，比笼统说教老人用手机更有针对性，老人能直接对应到日常需求。",
+            "evidence": [
+              {
+                "end": 44,
+                "endMs": 11721,
+                "quote": "老师在大屏幕上示范挂号，坐公交，让大家看一遍",
+                "start": 22,
+                "timing": "segment",
+                "startMs": 288,
+                "transcriptVersionId": "1ba639c7-e8dd-47db-bca9-19cf0d92b0f1"
+              }
+            ]
+          },
+          {
+            "id": "s3",
+            "why": "组织培训需要关注老人是否掌握，具备检查意识是确保实效的起点。",
+            "title": "有结课检查意识",
+            "detail": "回答安排在下课时询问大家是否学会，说明考生想到了培训结束时要确认效果，而不是讲完就结束。",
+            "evidence": [
+              {
+                "end": 59,
+                "endMs": 11721,
+                "quote": "下课时我会问大家学会了没有？",
+                "start": 45,
+                "timing": "segment",
+                "startMs": 288,
+                "transcriptVersionId": "1ba639c7-e8dd-47db-bca9-19cf0d92b0f1"
+              }
+            ]
+          }
+        ],
+        "provenance": {
+          "model": "deepseek-flash",
+          "scope": "complete",
+          "callId": "390caa36-057e-4e84-a60e-289d294931cd",
+          "rubric": true,
+          "promptVersion": "coaching.v2.1",
+          "previousCallId": "48ef1af2-d2a3-4829-84f8-c592fee2110d",
+          "questionVersion": 0,
+          "transcriptVersionId": "1ba639c7-e8dd-47db-bca9-19cf0d92b0f1"
+        },
+        "schemaVersion": "coaching.v2"
+      }
+    }
+  ],
+  "summary": null,
+  "boundaries": [
+    {
+      "itemId": null,
+      "kind": "recording_ready",
+      "positionMs": 0,
+      "at": "2026-12-06T05:31:26.957Z"
+    },
+    {
+      "itemId": "3ecf38a3-ea31-4856-97fc-842d019fec15",
+      "kind": "answer_start",
+      "positionMs": 0,
+      "at": "2026-12-06T05:31:26.973Z"
+    },
+    {
+      "itemId": "3ecf38a3-ea31-4856-97fc-842d019fec15",
+      "kind": "answer_end",
+      "positionMs": 11721,
+      "at": "2026-12-06T05:31:38.863Z"
+    }
+  ],
+  "processingEvents": [
+    {
+      "kind": "started",
+      "detail": {
+        "ruleVersion": "meeting.2026-12-06.1"
+      },
+      "at": "2026-12-06T05:31:26.832Z"
+    },
+    {
+      "kind": "awaiting_upload",
+      "detail": {
+        "reason": "submit"
+      },
+      "at": "2026-12-06T05:31:38.835Z"
+    },
+    {
+      "generation": 1,
+      "stage": "media",
+      "status": "queued",
+      "at": "2026-12-06T05:31:41.578Z"
+    },
+    {
+      "generation": 1,
+      "stage": "media",
+      "status": "running",
+      "at": "2026-12-06T05:31:42.318Z"
+    },
+    {
+      "generation": 1,
+      "stage": "upload",
+      "status": "accepted",
+      "at": "2026-12-06T05:31:46.794Z"
+    },
+    {
+      "generation": 1,
+      "stage": "asr",
+      "status": "queued",
+      "at": "2026-12-06T05:31:46.794Z"
+    },
+    {
+      "generation": 1,
+      "stage": "media",
+      "status": "ready",
+      "at": "2026-12-06T05:31:46.794Z"
+    },
+    {
+      "generation": 1,
+      "stage": "asr",
+      "status": "running",
+      "at": "2026-12-06T05:31:47.101Z"
+    },
+    {
+      "generation": 1,
+      "stage": "assessing",
+      "status": "queued",
+      "at": "2026-12-06T05:32:00.998Z"
+    },
+    {
+      "generation": 1,
+      "stage": "asr",
+      "status": "ready",
+      "at": "2026-12-06T05:32:00.998Z"
+    },
+    {
+      "generation": 1,
+      "stage": "assessing",
+      "status": "running",
+      "at": "2026-12-06T05:32:01.111Z"
+    },
+    {
+      "generation": 1,
+      "stage": "rewriting",
+      "status": "queued",
+      "at": "2026-12-06T05:32:28.937Z"
+    },
+    {
+      "generation": 1,
+      "stage": "assessing",
+      "status": "ready",
+      "at": "2026-12-06T05:32:28.937Z"
+    },
+    {
+      "generation": 1,
+      "stage": "rewriting",
+      "status": "running",
+      "at": "2026-12-06T05:32:29.110Z"
+    },
+    {
+      "generation": 1,
+      "stage": "rewriting",
+      "status": "ready",
+      "at": "2026-12-06T05:32:57.541Z"
+    }
+  ],
+  "settlements": [
+    {
+      "id": "b982035f-0da0-4de9-8ebb-b25cec651a65",
+      "kind": "consume",
+      "reference": "5382644c-339a-4719-ad9e-82c35af6fbcc",
+      "amount": -1,
+      "reason": "完整报告交付",
+      "createdAt": "2026-12-06T05:32:57.541Z"
+    }
+  ]
+}

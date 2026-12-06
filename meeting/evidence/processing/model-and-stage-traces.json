@@ -1,0 +1,466 @@
+{
+  "collectedAt": "2026-12-06T05:40:58.875Z",
+  "environment": "本机独立会议环境。输入为已标注模拟配音；识别、模型、队列和账本为本次实际运行。用量为供应商原字段。",
+  "cases": {
+    "single": {
+      "sessionId": "5382644c-339a-4719-ad9e-82c35af6fbcc",
+      "media": {
+        "bucket": "meeting-local",
+        "versionId": "28219309-b84e-43ad-86d2-fde8603b5e75",
+        "sha256": "276fe4684638af342797d4320440354b24c594e1b8e4fd8e6d38325721e03580",
+        "bytes": 375118,
+        "durationMs": 11721
+      },
+      "calls": [
+        {
+          "id": "48ef1af2-d2a3-4829-84f8-c592fee2110d",
+          "purpose": "assessing",
+          "generation": 1,
+          "priorCallId": null,
+          "promptVersion": "coaching.v2.1/assess",
+          "inputHash": "ce0965bf023e0042a6185aa8f06c4123c83fe9aaf4a226371aa0a462d785f825",
+          "requestedModel": "deepseek-flash",
+          "actualModel": "deepseek-flash",
+          "startedAt": "2026-12-06T05:32:01.157Z",
+          "endedAt": "2026-12-06T05:32:28.907Z",
+          "status": "success",
+          "durationMs": 27750,
+          "httpStatus": 200,
+          "usage": {
+            "total_tokens": 7399,
+            "prompt_tokens": 1225,
+            "completion_tokens": 6174,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 1225,
+            "completion_tokens_details": {
+              "reasoning_tokens": 4262
+            }
+          },
+          "requestObjectVersion": "6cfa47c4-e23f-44bf-ba4f-59449905ef0e",
+          "responseObjectVersion": "57ada1a2-6094-4154-b839-455e7577e7fb"
+        },
+        {
+          "id": "390caa36-057e-4e84-a60e-289d294931cd",
+          "purpose": "rewriting",
+          "generation": 1,
+          "priorCallId": null,
+          "promptVersion": "coaching.v2.1/review",
+          "inputHash": "2a79c6dad905129a73366e3ca42d458e2f02da742f1f7745b11d5eca9f5fdebb",
+          "requestedModel": "deepseek-flash",
+          "actualModel": "deepseek-flash",
+          "startedAt": "2026-12-06T05:32:29.180Z",
+          "endedAt": "2026-12-06T05:32:57.539Z",
+          "status": "success",
+          "durationMs": 28359,
+          "httpStatus": 200,
+          "usage": {
+            "total_tokens": 11172,
+            "prompt_tokens": 4006,
+            "completion_tokens": 7166,
+            "prompt_tokens_details": {
+              "cached_tokens": 1152
+            },
+            "prompt_cache_hit_tokens": 1152,
+            "prompt_cache_miss_tokens": 2854,
+            "completion_tokens_details": {
+              "reasoning_tokens": 5263
+            }
+          },
+          "requestObjectVersion": "433fedb4-a6b2-4d01-8131-6e3bab153737",
+          "responseObjectVersion": "5bebe24b-353a-4797-8f41-89bafa0bbb00"
+        }
+      ],
+      "stages": [
+        {
+          "runId": "a61afb4d-b947-4c78-af1d-3bde06150b2b",
+          "stage": "media",
+          "status": "ready",
+          "scopeId": "5d90135e-66fc-4466-aa47-b237d50fe3a8",
+          "jobId": "62b89396-625f-49e1-9d6d-757c6826a1bf",
+          "queueWaitMs": 739,
+          "executionMs": 4476
+        },
+        {
+          "runId": "df0281de-def8-4da3-8126-f06b5244ea5f",
+          "stage": "asr",
+          "status": "ready",
+          "scopeId": "f209488a-63e1-46ad-ac98-34844fc6f7e7",
+          "jobId": "80f829ba-c341-482a-a234-bc0153f6d9a7",
+          "queueWaitMs": 307,
+          "executionMs": 13897
+        },
+        {
+          "runId": "ae09c1e0-1566-4271-8f51-2e66b4d537c5",
+          "stage": "assessing",
+          "status": "ready",
+          "scopeId": "f209488a-63e1-46ad-ac98-34844fc6f7e7",
+          "jobId": "5379af12-e656-4021-babf-787752df457c",
+          "queueWaitMs": 113,
+          "executionMs": 27826
+        },
+        {
+          "runId": "c417a7a7-a6cf-49a0-a9a9-92b91b1fb833",
+          "stage": "rewriting",
+          "status": "ready",
+          "scopeId": "f209488a-63e1-46ad-ac98-34844fc6f7e7",
+          "jobId": "92e48098-d945-429e-b293-c21808bb0508",
+          "queueWaitMs": 173,
+          "executionMs": 28432
+        }
+      ]
+    },
+    "mock": {
+      "sessionId": "5272d8c1-2582-4a5a-9f33-84c2405ccca2",
+      "media": {
+        "bucket": "meeting-local",
+        "versionId": "3dfc3d58-c80b-451a-a867-f5f866d128b8",
+        "sha256": "c081173ea81e00443ddbfff77256d5c7cf5b4f822777090de9b52335f381e9a4",
+        "bytes": 1643086,
+        "durationMs": 51345
+      },
+      "calls": [
+        {
+          "id": "258ef158-1888-4133-8197-23841e1d4568",
+          "purpose": "assessing",
+          "generation": 1,
+          "priorCallId": null,
+          "promptVersion": "coaching.v2.1/assess",
+          "inputHash": "8473bf644d1ac1824cfa9416995d4b4ef1ac599023ce51c28d6c1656adb29315",
+          "requestedModel": "deepseek-flash",
+          "actualModel": "deepseek-flash",
+          "startedAt": "2026-12-06T05:33:25.794Z",
+          "endedAt": "2026-12-06T05:33:52.461Z",
+          "status": "success",
+          "durationMs": 26668,
+          "httpStatus": 200,
+          "usage": {
+            "total_tokens": 7125,
+            "prompt_tokens": 1070,
+            "completion_tokens": 6055,
+            "prompt_tokens_details": {
+              "cached_tokens": 256
+            },
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 814,
+            "completion_tokens_details": {
+              "reasoning_tokens": 4419
+            }
+          },
+          "requestObjectVersion": "6920dc16-0f12-417f-b676-127d651d1262",
+          "responseObjectVersion": "9d4059e9-23b0-43c9-8ab6-4227af0d4886"
+        },
+        {
+          "id": "fe741079-f3a0-4327-a0dd-5be91dc935ac",
+          "purpose": "assessing",
+          "generation": 1,
+          "priorCallId": null,
+          "promptVersion": "coaching.v2.1/assess",
+          "inputHash": "19e24c296762c25cdd60ae9e9d88b7f251dd6559309a465a99ea9f5a9c675249",
+          "requestedModel": "deepseek-flash",
+          "actualModel": "deepseek-flash",
+          "startedAt": "2026-12-06T05:33:26.048Z",
+          "endedAt": "2026-12-06T05:33:47.085Z",
+          "status": "success",
+          "durationMs": 21037,
+          "httpStatus": 200,
+          "usage": {
+            "total_tokens": 6628,
+            "prompt_tokens": 1142,
+            "completion_tokens": 5486,
+            "prompt_tokens_details": {
+              "cached_tokens": 256
+            },
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 886,
+            "completion_tokens_details": {
+              "reasoning_tokens": 3583
+            }
+          },
+          "requestObjectVersion": "f576cf24-35c8-47d0-a278-770fc72f1d12",
+          "responseObjectVersion": "4625486b-c9ab-4059-91ff-b98f692d1ffc"
+        },
+        {
+          "id": "561bbb87-7684-441d-ac6d-45ccc6cea69f",
+          "purpose": "assessing",
+          "generation": 1,
+          "priorCallId": null,
+          "promptVersion": "coaching.v2.1/assess",
+          "inputHash": "aa3ad6f973d5fd9e3fddf59b6aad76ef12357880f3a25d6e961392e27e01088f",
+          "requestedModel": "deepseek-flash",
+          "actualModel": "deepseek-flash",
+          "startedAt": "2026-12-06T05:33:47.108Z",
+          "endedAt": "2026-12-06T05:34:32.134Z",
+          "status": "success",
+          "durationMs": 45025,
+          "httpStatus": 200,
+          "usage": {
+            "total_tokens": 12001,
+            "prompt_tokens": 1245,
+            "completion_tokens": 10756,
+            "prompt_tokens_details": {
+              "cached_tokens": 1024
+            },
+            "prompt_cache_hit_tokens": 1024,
+            "prompt_cache_miss_tokens": 221,
+            "completion_tokens_details": {
+              "reasoning_tokens": 9040
+            }
+          },
+          "requestObjectVersion": "74f69fa6-8629-4527-b8f4-b6669c0b0851",
+          "responseObjectVersion": "ce74dbc5-c479-449c-8145-67fa93472c1b"
+        },
+        {
+          "id": "f7f3959e-7010-4989-b676-aa015f57db17",
+          "purpose": "rewriting",
+          "generation": 1,
+          "priorCallId": null,
+          "promptVersion": "coaching.v2.1/review",
+          "inputHash": "16aaaf60202accb19ce240a054011d63c4ec24c066a9380433a32894a9581070",
+          "requestedModel": "deepseek-flash",
+          "actualModel": "deepseek-flash",
+          "startedAt": "2026-12-06T05:33:52.501Z",
+          "endedAt": "2026-12-06T05:34:10.854Z",
+          "status": "success",
+          "durationMs": 18353,
+          "httpStatus": 200,
+          "usage": {
+            "total_tokens": 8606,
+            "prompt_tokens": 3717,
+            "completion_tokens": 4889,
+            "prompt_tokens_details": {
+              "cached_tokens": 1024
+            },
+            "prompt_cache_hit_tokens": 1024,
+            "prompt_cache_miss_tokens": 2693,
+            "completion_tokens_details": {
+              "reasoning_tokens": 3319
+            }
+          },
+          "requestObjectVersion": "071b5903-748d-4ba7-b13c-df0aa9153cd9",
+          "responseObjectVersion": "23a06db2-b952-46c9-bb83-fb476b5919ff"
+        },
+        {
+          "id": "707600cc-f329-4fb8-bebe-5455703ccdce",
+          "purpose": "rewriting",
+          "generation": 1,
+          "priorCallId": null,
+          "promptVersion": "coaching.v2.1/review",
+          "inputHash": "9eabf96aecf1c73675879e96d683109b1a40a32ff9a974275f70feaff603feeb",
+          "requestedModel": "deepseek-flash",
+          "actualModel": "deepseek-flash",
+          "startedAt": "2026-12-06T05:34:10.869Z",
+          "endedAt": "2026-12-06T05:34:39.985Z",
+          "status": "success",
+          "durationMs": 29116,
+          "httpStatus": 200,
+          "usage": {
+            "total_tokens": 11121,
+            "prompt_tokens": 3652,
+            "completion_tokens": 7469,
+            "prompt_tokens_details": {
+              "cached_tokens": 1024
+            },
+            "prompt_cache_hit_tokens": 1024,
+            "prompt_cache_miss_tokens": 2628,
+            "completion_tokens_details": {
+              "reasoning_tokens": 5738
+            }
+          },
+          "requestObjectVersion": "7430c5ed-d3d0-4ce9-b415-ceb644be3bc2",
+          "responseObjectVersion": "819efc50-8452-4bab-bc7b-b54d2dacc85c"
+        },
+        {
+          "id": "1cc8b2a2-1d38-40bd-981d-1cb0e2959ea9",
+          "purpose": "rewriting",
+          "generation": 1,
+          "priorCallId": null,
+          "promptVersion": "coaching.v2.1/review",
+          "inputHash": "fe6830b87523aaf435dbc90b50fadf68dbe7efb7ee2e7c91dbcde9eb961b7e0d",
+          "requestedModel": "deepseek-flash",
+          "actualModel": "deepseek-flash",
+          "startedAt": "2026-12-06T05:34:32.166Z",
+          "endedAt": "2026-12-06T05:35:00.733Z",
+          "status": "success",
+          "durationMs": 28567,
+          "httpStatus": 200,
+          "usage": {
+            "total_tokens": 11372,
+            "prompt_tokens": 3807,
+            "completion_tokens": 7565,
+            "prompt_tokens_details": {
+              "cached_tokens": 1152
+            },
+            "prompt_cache_hit_tokens": 1152,
+            "prompt_cache_miss_tokens": 2655,
+            "completion_tokens_details": {
+              "reasoning_tokens": 5728
+            }
+          },
+          "requestObjectVersion": "29b0a22f-3e51-4633-a7f2-cf52ddeedaee",
+          "responseObjectVersion": "23ab8c59-49b3-40fd-aab8-453f0805de93"
+        },
+        {
+          "id": "b9cfa412-0e51-47c4-852b-745dd168aecc",
+          "purpose": "mock_summary",
+          "generation": 1,
+          "priorCallId": null,
+          "promptVersion": "mock.v2.1",
+          "inputHash": "9375b1e481de4e18580b06a12d24abdc9986ecf77c231b85656a3ed3d476a14d",
+          "requestedModel": "deepseek-flash",
+          "actualModel": "deepseek-flash",
+          "startedAt": "2026-12-06T05:35:17.827Z",
+          "endedAt": "2026-12-06T05:35:38.580Z",
+          "status": "success",
+          "durationMs": 20753,
+          "httpStatus": 200,
+          "usage": {
+            "total_tokens": 14431,
+            "prompt_tokens": 9234,
+            "completion_tokens": 5197,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 9234,
+            "completion_tokens_details": {
+              "reasoning_tokens": 4019
+            }
+          },
+          "requestObjectVersion": "fd7a85f0-e961-4156-88fb-a27104586c37",
+          "responseObjectVersion": "753bd885-77e5-4c64-b03b-c5f827ba4d15"
+        }
+      ],
+      "stages": [
+        {
+          "runId": "b05cd36b-2638-413c-8451-0299bc7b1527",
+          "stage": "media",
+          "status": "ready",
+          "scopeId": "7d1479af-4bf8-434f-83cc-490540c38058",
+          "jobId": "186f34a3-5455-4411-88b3-8a5c820deca4",
+          "queueWaitMs": 513,
+          "executionMs": 2395
+        },
+        {
+          "runId": "f6956647-c95a-41e7-9527-7f73fc4cc010",
+          "stage": "asr",
+          "status": "ready",
+          "scopeId": "28deabd2-cab4-4eb4-bf62-dcb44e1f3b2f",
+          "jobId": "b0cb7b0c-e0a3-4906-8232-a9c1b950a331",
+          "queueWaitMs": 267,
+          "executionMs": 8150
+        },
+        {
+          "runId": "c86b0762-b693-482b-adc8-1e7432230caa",
+          "stage": "asr",
+          "status": "ready",
+          "scopeId": "652308fd-d157-44c5-825b-3195d8b3a06b",
+          "jobId": "bcbd2ff5-4cfc-468a-a6db-1071c6f7d3a2",
+          "queueWaitMs": 39551,
+          "executionMs": 3071
+        },
+        {
+          "runId": "bd3a74f1-2547-4584-9468-bbd01e2e371e",
+          "stage": "asr",
+          "status": "ready",
+          "scopeId": "272f100c-a2ed-469c-a95b-7aa21ad15fc1",
+          "jobId": "84a6dbad-29b2-455a-9950-5227c17bda78",
+          "queueWaitMs": 39551,
+          "executionMs": 3272
+        },
+        {
+          "runId": "1f4c3558-7a7a-47db-807c-cafacb72aa48",
+          "stage": "assessing",
+          "status": "ready",
+          "scopeId": "652308fd-d157-44c5-825b-3195d8b3a06b",
+          "jobId": "f1779a69-a506-441b-8b0b-7b612e1f0e55",
+          "queueWaitMs": 276,
+          "executionMs": 21042
+        },
+        {
+          "runId": "924dcea9-388e-426a-ae7a-03adbf15d3db",
+          "stage": "assessing",
+          "status": "ready",
+          "scopeId": "272f100c-a2ed-469c-a95b-7aa21ad15fc1",
+          "jobId": "6191d246-716f-49e3-a125-c30a3e70b33d",
+          "queueWaitMs": 21336,
+          "executionMs": 45029
+        },
+        {
+          "runId": "a2a4a7eb-69d6-4612-b2e1-149402d9fbc8",
+          "stage": "assessing",
+          "status": "ready",
+          "scopeId": "28deabd2-cab4-4eb4-bf62-dcb44e1f3b2f",
+          "jobId": "3270bb44-e203-4b45-bbeb-e35b6d65fc97",
+          "queueWaitMs": 13,
+          "executionMs": 26685
+        },
+        {
+          "runId": "a35010b7-53b4-43eb-99da-7ac46d024cf2",
+          "stage": "rewriting",
+          "status": "ready",
+          "scopeId": "652308fd-d157-44c5-825b-3195d8b3a06b",
+          "jobId": "f6d30417-d9bb-47b5-80eb-6515f532118f",
+          "queueWaitMs": 5409,
+          "executionMs": 18358
+        },
+        {
+          "runId": "6dcae9a6-cb7b-4647-84df-5491c15cb87e",
+          "stage": "rewriting",
+          "status": "ready",
+          "scopeId": "28deabd2-cab4-4eb4-bf62-dcb44e1f3b2f",
+          "jobId": "21dd5a63-afef-4669-bd02-aa7f359096dc",
+          "queueWaitMs": 18398,
+          "executionMs": 29120
+        },
+        {
+          "runId": "7fa8908b-7136-43e0-9636-53275a2e2c89",
+          "stage": "validating",
+          "status": "ready",
+          "scopeId": "652308fd-d157-44c5-825b-3195d8b3a06b",
+          "jobId": "933fd426-41a4-44c5-83ac-e571ed9243eb",
+          "queueWaitMs": 21296,
+          "executionMs": 4
+        },
+        {
+          "runId": "740bb494-1790-420d-80f8-4d618308c3bf",
+          "stage": "rewriting",
+          "status": "ready",
+          "scopeId": "272f100c-a2ed-469c-a95b-7aa21ad15fc1",
+          "jobId": "4c0f1788-6938-4cca-a2cf-c3f5ea078830",
+          "queueWaitMs": 28,
+          "executionMs": 28577
+        },
+        {
+          "runId": "2f8886b3-8c73-4484-9b5a-8096708bff86",
+          "stage": "validating",
+          "status": "ready",
+          "scopeId": "28deabd2-cab4-4eb4-bf62-dcb44e1f3b2f",
+          "jobId": "63bacb4d-cfdd-4b30-b593-f52f0202ea2a",
+          "queueWaitMs": 37818,
+          "executionMs": 3
+        },
+        {
+          "runId": "8fd470ef-8b14-49c6-9982-b01b27e1b271",
+          "stage": "validating",
+          "status": "ready",
+          "scopeId": "272f100c-a2ed-469c-a95b-7aa21ad15fc1",
+          "jobId": "f704079a-139a-447a-ab9a-b0dd9c2dcb34",
+          "queueWaitMs": 17071,
+          "executionMs": 2
+        },
+        {
+          "runId": "9793dafc-59dd-4955-bcfd-193e96a3f6a0",
+          "stage": "summary",
+          "status": "ready",
+          "scopeId": "5272d8c1-2582-4a5a-9f33-84c2405ccca2",
+          "jobId": "0a8796db-6d51-49d3-9b75-343309e41dd5",
+          "queueWaitMs": 6,
+          "executionMs": 20762
+        }
+      ]
+    }
+  }
+}

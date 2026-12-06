@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions":{"tsBuildInfoFile":".next-meeting/tsconfig.tsbuildinfo"},
+  "include":["next-env.d.ts","app/**/*.ts","app/**/*.tsx","components/**/*.ts","components/**/*.tsx","lib/**/*.ts",".next-meeting/types/**/*.ts"],
+  "exclude":["node_modules",".next",".next-meeting/dev"]
+}

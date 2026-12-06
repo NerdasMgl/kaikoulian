@@ -1,0 +1,46 @@
+name: kaikoulian-meeting
+services:
+  postgres:
+    image: postgres:17.10
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kkl_meeting
+      POSTGRES_USER: meeting
+      POSTGRES_PASSWORD: ${MEETING_PG_PASSWORD:?set a meeting-only database password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U meeting -d kkl_meeting"]
+      interval: 4s
+      timeout: 3s
+      retries: 20
+  api:
+    build: {context: .., dockerfile: infra/meeting.Dockerfile, target: service}
+    env_file: ${MEETING_ENV_FILE:?set the private env file}
+    environment: {API_LISTEN: 0.0.0.0, PORT: 4720}
+    depends_on: {postgres: {condition: service_healthy}}
+    restart: unless-stopped
+    command: ["node","dist/apps/api/src/main.js"]
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:4720/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    volumes: &private
+      - ${MEETING_MATERIALS_DIR:?set private object directory}:/private/objects
+      - ${MEETING_CONFIG_DIR:?set private config directory}:/private/config:ro
+      - ${MEETING_ASR_DIR:?set SenseVoice model directory}:/models:ro
+  worker:
+    build: {context: .., dockerfile: infra/meeting.Dockerfile, target: service}
+    env_file: ${MEETING_ENV_FILE}
+    depends_on: {postgres: {condition: service_healthy}, api: {condition: service_healthy}}
+    command: ["node","dist/apps/worker/src/main.js"]
+    volumes: *private
+    restart: unless-stopped
+  web:
+    build: {context: .., dockerfile: infra/meeting.Dockerfile, target: web}
+    depends_on: [api]
+    ports: ["127.0.0.1:4721:4721"]
+    restart: unless-stopped
+volumes:
+  pgdata: {}

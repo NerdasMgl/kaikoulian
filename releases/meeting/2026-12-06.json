@@ -1,0 +1,39 @@
+{
+  "environment": "meeting",
+  "appVersion": "0.2.0",
+  "nativeBuild": 1,
+  "publicPath": "/meeting-1206",
+  "branch": "meeting/2026-12-06",
+  "catalog": "releases/catalogs/meeting-2026-12-06.json",
+  "catalogSha256": "8bdf07940e31a277ed219225a749f5c228d28e0835a3b4184107ea8c25ca622f",
+  "edgeTemplateSha256": "704215e9bf5e58355844836afcfe73d083e13e4f595ebcb8448851709c30501a",
+  "webBuildId": "6wg1a5wZGuPSR0iWDunHf",
+  "webTreeSha256": "a61d4bdf54377e931dd17b2a79edf2627115104f858afa2cb353d66ffd16cae1",
+  "nativeArtifacts": [
+    {
+      "name": "开口练-0.2.0-android-arm64-development.apk",
+      "bytes": 58791116,
+      "sha256": "265db90a11d25387083b7520f277e5c849ace35307981e7f6dd9702323150b56"
+    },
+    {
+      "name": "开口练-0.2.0-android-arm64.apk",
+      "bytes": 38584165,
+      "sha256": "18f74340e0b76f1a00ebe39ceebe5e0161338631f61e623885c6d8ec7bbba0cc"
+    },
+    {
+      "name": "开口练-0.2.0-iPhone.ipa",
+      "bytes": 6639127,
+      "sha256": "24b49e3e293cd2349cd90a0c48ac10ddda6a17847545989ff62f91af8d668616"
+    },
+    {
+      "name": "开口练-0.2.0-ios-arm64-simulator.zip",
+      "bytes": 15218513,
+      "sha256": "06c72b42393d65b3bd8763ff65bfc39437927a1b39b5fb6bb7b828973f2c5e98"
+    },
+    {
+      "name": "开口练-0.2.0-ios-development.ipa",
+      "bytes": 15188014,
+      "sha256": "d30c786e6997850f3392041bfa91a363df85a7e696d501a300523a7f005eba1a"
+    }
+  ]
+}

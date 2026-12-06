@@ -1,0 +1,14 @@
+.git
+.meeting
+**/node_modules
+**/.next
+**/build
+dist
+outputs
+apps/mobile/android
+apps/mobile/ios
+.DS_Store
+**/.env
+**/.env.*
+**/.next-meeting
+**/Pods

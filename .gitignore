@@ -80,3 +80,16 @@ web-invite
 !/work/slipcase/qa-*.cjs
 !/work/slipcase/coaching/question-rubrics.json
 !/work/slipcase/coaching/village-run.json
+
+# Separate meeting deployment and device builds
+/dist/
+/.meeting/
+/apps/web/.next/
+/apps/mobile/.expo/
+/apps/mobile/ios/
+/apps/mobile/android/
+*.tsbuildinfo
+/apps/web/.next-meeting/
+
+/.playwright-cli/
+/apps/web/next-env.d.ts

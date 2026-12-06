@@ -1,0 +1,93 @@
+{
+  "test": "single",
+  "source": "Chromium with explicitly simulated microphone audio",
+  "events": [
+    {
+      "type": "catalog",
+      "elapsedMs": 3242,
+      "questions": 8
+    },
+    {
+      "type": "server-created",
+      "elapsedMs": 3775,
+      "mode": "single",
+      "thinking": "sequential",
+      "timeLimitMs": 240000
+    },
+    {
+      "type": "API events",
+      "elapsedMs": 4180,
+      "status": 201
+    },
+    {
+      "type": "API events",
+      "elapsedMs": 4189,
+      "status": 201
+    },
+    {
+      "type": "real recording",
+      "elapsedMs": 4196
+    },
+    {
+      "type": "API events",
+      "elapsedMs": 9781,
+      "status": 201
+    },
+    {
+      "type": "API finish",
+      "elapsedMs": 9814,
+      "status": 201
+    },
+    {
+      "type": "API finish",
+      "elapsedMs": 9837,
+      "status": 201
+    },
+    {
+      "type": "API confirm",
+      "elapsedMs": 9908,
+      "status": 201
+    },
+    {
+      "type": "review",
+      "elapsedMs": 10011
+    },
+    {
+      "type": "done",
+      "elapsedMs": 10038
+    }
+  ],
+  "exceptions": [],
+  "sessionId": "afd6250c-79a8-4418-af63-8f4183a220f1",
+  "result": {
+    "state": "awaiting_upload",
+    "items": [
+      {
+        "status": "unanswered",
+        "hasTranscript": false,
+        "hasReport": false
+      }
+    ],
+    "boundaries": [
+      {
+        "itemId": null,
+        "kind": "recording_ready",
+        "positionMs": 0,
+        "at": "2026-12-06T05:36:36.650Z"
+      },
+      {
+        "itemId": "25f32676-3645-4ff4-8b68-bb16a3334bbd",
+        "kind": "answer_start",
+        "positionMs": 12,
+        "at": "2026-12-06T05:36:36.660Z"
+      },
+      {
+        "itemId": "25f32676-3645-4ff4-8b68-bb16a3334bbd",
+        "kind": "answer_end",
+        "positionMs": 5565,
+        "at": "2026-12-06T05:36:42.235Z"
+      }
+    ]
+  },
+  "passedUI": true
+}

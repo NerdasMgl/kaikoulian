@@ -1,0 +1,11 @@
+apply plugin: 'com.android.library'
+apply plugin: 'expo-module-gradle-plugin'
+group = 'com.kaikoulian.recording'
+version = '0.2.0'
+android {
+  namespace 'com.kaikoulian.recording'
+  defaultConfig {
+    versionCode 1
+    versionName '0.2.0'
+  }
+}

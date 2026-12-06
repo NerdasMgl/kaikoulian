@@ -1,0 +1,39 @@
+{
+  "source": "同版 Next、独立 API、真实 Chromium MediaRecorder，合成中文音轨",
+  "observations": [
+    {
+      "scenario": "refresh-during-capture",
+      "sessionId": "b44971c4-ff1f-44a2-9615-933d0e44ef33",
+      "localPhase": "页面在录制中刷新",
+      "state": "interrupted",
+      "consumed": 0,
+      "reserved": 0,
+      "deadlineUnchanged": true,
+      "expected": true
+    },
+    {
+      "scenario": "disconnect",
+      "sessionId": "d96452b0-2901-4980-abcf-7d7a767487e7",
+      "localPhase": [
+        "interrupted"
+      ],
+      "state": "interrupted",
+      "consumed": 0,
+      "reserved": 0,
+      "deadlineUnchanged": true,
+      "expected": true
+    },
+    {
+      "scenario": "finished-before-upload",
+      "sessionId": "e639b9ca-dbf9-42ef-8b51-1f0b695a067e",
+      "localPhase": [
+        "finished"
+      ],
+      "state": "submitted",
+      "consumed": 0,
+      "reserved": 1,
+      "deadlineUnchanged": true,
+      "expected": true
+    }
+  ]
+}

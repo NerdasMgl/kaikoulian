@@ -1,0 +1,33 @@
+# Dedicated meeting virtual path. All origin processes listen on loopback only.
+location = /meeting-1206/join-__ENROLMENT__ {
+    access_log off;
+    add_header Set-Cookie "kkl_meeting_enrol=__ENROLMENT__; Path=/meeting-1206/; Secure; HttpOnly; SameSite=Strict" always;
+    add_header Cache-Control "no-store" always;
+    add_header Referrer-Policy "no-referrer" always;
+    return 303 /meeting-1206/;
+}
+location = /meeting-1206/api/auth/register {
+    default_type application/json;
+    charset utf-8;
+    if ($cookie_kkl_meeting_enrol != "__ENROLMENT__") { return 403 '{"message":"请从会议注册链接进入，已有账号可以直接登录。"}'; }
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_cookie_path / /meeting-1206/;
+    proxy_cookie_flags kkl_meeting secure httponly samesite=strict;
+    proxy_pass http://127.0.0.1:44720/api/auth/register;
+}
+location ^~ /meeting-1206/api/ {
+    client_max_body_size 130m;
+    proxy_read_timeout 150s;
+    proxy_request_buffering off;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_cookie_path / /meeting-1206/;
+    proxy_cookie_flags kkl_meeting secure httponly samesite=strict;
+    proxy_pass http://127.0.0.1:44720/api/;
+}
+location ~ ^/meeting-1206(?:/|$) {
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_pass http://127.0.0.1:44721;
+}

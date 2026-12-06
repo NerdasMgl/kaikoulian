@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-12-06T05:43:09.128Z",
+  "environment": "独立会议环境，本机 Nest/PG/Worker，macOS TTS 模拟课堂；非真人、非 App 自主作答",
+  "case": "SIM-AUDIO-CLASS-QA",
+  "answerSource": "class_recording",
+  "stage": "initial",
+  "registeredMedia": 1,
+  "sha256": "c37f66caf70b2bd9df6c7d348fb3776acfb186c67de557ede48ed71955de82b6",
+  "clip": [
+    300,
+    7200
+  ],
+  "releasedWavSeconds": 6.9,
+  "run": {
+    "kind": "asr",
+    "status": "ready"
+  },
+  "rawAsr": "最先问老人平时最想学什么，再请志愿者一对一给他们演示，最后让他。",
+  "transcriptSource": "staff"
+}

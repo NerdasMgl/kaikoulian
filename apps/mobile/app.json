@@ -1,0 +1,7 @@
+{
+ "expo":{"name":"开口练·会议版","slug":"kaikoulian-meeting","version":"0.2.0","orientation":"portrait","scheme":"kaikoulian-meeting",
+ "ios":{"bundleIdentifier":"com.brason.kaikoulian.meeting","buildNumber":"1","supportsTablet":false,"infoPlist":{"NSLocalNetworkUsageDescription":"连接同一局域网的会议环境进行练习。","NSAppTransportSecurity":{"NSAllowsLocalNetworking":true}}},
+ "android":{"package":"com.brason.kaikoulian.meeting","versionCode":1,"permissions":["RECORD_AUDIO"]},
+ "plugins":[["expo-audio",{"microphonePermission":"开口练需要使用麦克风录制你提交的面试回答。"}],"expo-secure-store","expo-dev-client"],
+ "newArchEnabled":true}
+}

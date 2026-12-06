@@ -1,0 +1,182 @@
+{
+  "recordedAt": "2026-12-06T05:51:18.726Z",
+  "environment": "独立会议库，复用 011 故事脚本与原配音，DeepSeek 实际请求",
+  "runs": [
+    {
+      "id": "c82c16ca-cbe0-4ef7-9fd6-a1c499c82824",
+      "kind": "blind",
+      "state": "ready",
+      "question_id": "xj0489",
+      "version": 0,
+      "source_hash": "e25b1399550401b539d5997d6e240b958ebcfacde0677edb46b049968f9582cf",
+      "question_hash": "0f411c1ab87b1bd0afda3143eb4dac8640a03299b8eb80833659be840fd16666",
+      "transcript_sha": "e25b1399550401b539d5997d6e240b958ebcfacde0677edb46b049968f9582cf",
+      "rubric_model": "deepseek-flash",
+      "independent_model": "deepseek-flash"
+    },
+    {
+      "id": "7c6f286f-d3ca-410d-8e44-7a273c48534c",
+      "kind": "trial",
+      "state": "ready",
+      "question_id": "xj0489",
+      "version": 0,
+      "source_hash": "e25b1399550401b539d5997d6e240b958ebcfacde0677edb46b049968f9582cf",
+      "question_hash": "0f411c1ab87b1bd0afda3143eb4dac8640a03299b8eb80833659be840fd16666",
+      "transcript_sha": "e25b1399550401b539d5997d6e240b958ebcfacde0677edb46b049968f9582cf",
+      "rubric_model": "deepseek-flash",
+      "independent_model": null
+    }
+  ],
+  "calls": [
+    {
+      "run_id": "7c6f286f-d3ca-410d-8e44-7a273c48534c",
+      "purpose": "research_trial",
+      "prompt_version": "coaching.v2.1/assess",
+      "requested_model": "deepseek-flash",
+      "actual_model": "deepseek-flash",
+      "status": "success",
+      "http_status": 200,
+      "usage": {
+        "total_tokens": 7572,
+        "prompt_tokens": 1134,
+        "completion_tokens": 6438,
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 878,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4663
+        }
+      },
+      "started_at": "2026-12-06T05:34:40.000Z",
+      "ended_at": "2026-12-06T05:35:05.092Z"
+    },
+    {
+      "run_id": "c82c16ca-cbe0-4ef7-9fd6-a1c499c82824",
+      "purpose": "research_blind",
+      "prompt_version": "coaching.v2.1/assess",
+      "requested_model": "deepseek-flash",
+      "actual_model": "deepseek-flash",
+      "status": "success",
+      "http_status": 200,
+      "usage": {
+        "total_tokens": 6481,
+        "prompt_tokens": 1134,
+        "completion_tokens": 5347,
+        "prompt_tokens_details": {
+          "cached_tokens": 896
+        },
+        "prompt_cache_hit_tokens": 896,
+        "prompt_cache_miss_tokens": 238,
+        "completion_tokens_details": {
+          "reasoning_tokens": 3655
+        }
+      },
+      "started_at": "2026-12-06T05:35:00.769Z",
+      "ended_at": "2026-12-06T05:35:23.062Z"
+    },
+    {
+      "run_id": "7c6f286f-d3ca-410d-8e44-7a273c48534c",
+      "purpose": "research_trial",
+      "prompt_version": "coaching.v2.1/review",
+      "requested_model": "deepseek-flash",
+      "actual_model": "deepseek-flash",
+      "status": "success",
+      "http_status": 200,
+      "usage": {
+        "total_tokens": 7409,
+        "prompt_tokens": 3810,
+        "completion_tokens": 3599,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "prompt_cache_hit_tokens": 1024,
+        "prompt_cache_miss_tokens": 2786,
+        "completion_tokens_details": {
+          "reasoning_tokens": 1788
+        }
+      },
+      "started_at": "2026-12-06T05:35:05.096Z",
+      "ended_at": "2026-12-06T05:35:17.794Z"
+    },
+    {
+      "run_id": "c82c16ca-cbe0-4ef7-9fd6-a1c499c82824",
+      "purpose": "research_blind",
+      "prompt_version": "coaching.v2.1/review",
+      "requested_model": "deepseek-flash",
+      "actual_model": "deepseek-flash",
+      "status": "success",
+      "http_status": 200,
+      "usage": {
+        "total_tokens": 7716,
+        "prompt_tokens": 3681,
+        "completion_tokens": 4035,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "prompt_cache_hit_tokens": 1024,
+        "prompt_cache_miss_tokens": 2657,
+        "completion_tokens_details": {
+          "reasoning_tokens": 2133
+        }
+      },
+      "started_at": "2026-12-06T05:35:23.063Z",
+      "ended_at": "2026-12-06T05:35:38.320Z"
+    },
+    {
+      "run_id": "c82c16ca-cbe0-4ef7-9fd6-a1c499c82824",
+      "purpose": "research_blind_no_rubric",
+      "prompt_version": "coaching.v2.1/assess",
+      "requested_model": "deepseek-flash",
+      "actual_model": "deepseek-flash",
+      "status": "success",
+      "http_status": 200,
+      "usage": {
+        "total_tokens": 3594,
+        "prompt_tokens": 565,
+        "completion_tokens": 3029,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "prompt_cache_hit_tokens": 384,
+        "prompt_cache_miss_tokens": 181,
+        "completion_tokens_details": {
+          "reasoning_tokens": 1796
+        }
+      },
+      "started_at": "2026-12-06T05:35:38.332Z",
+      "ended_at": "2026-12-06T05:35:52.642Z"
+    },
+    {
+      "run_id": "c82c16ca-cbe0-4ef7-9fd6-a1c499c82824",
+      "purpose": "research_blind_no_rubric",
+      "prompt_version": "coaching.v2.1/review",
+      "requested_model": "deepseek-flash",
+      "actual_model": "deepseek-flash",
+      "status": "success",
+      "http_status": 200,
+      "usage": {
+        "total_tokens": 5988,
+        "prompt_tokens": 2621,
+        "completion_tokens": 3367,
+        "prompt_tokens_details": {
+          "cached_tokens": 512
+        },
+        "prompt_cache_hit_tokens": 512,
+        "prompt_cache_miss_tokens": 2109,
+        "completion_tokens_details": {
+          "reasoning_tokens": 2118
+        }
+      },
+      "started_at": "2026-12-06T05:35:52.653Z",
+      "ended_at": "2026-12-06T05:36:05.765Z"
+    }
+  ],
+  "counters": {
+    "simulated_signed": 2,
+    "registered_actual_cases": 0,
+    "legacy_issues": 5,
+    "blind_votes": 2
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "desk": {
+    "counts": {
+      "questions": 4,
+      "answers": 3,
+      "reviews": 0,
+      "original_reviews": 0,
+      "app_attempts": 2,
+      "question_releases": 1,
+      "editorial_books": 3,
+      "editorial_revisions": 5,
+      "editorial_trials": 5,
+      "editorial_simulations": 0,
+      "editorial_opinions": 3,
+      "editorial_verdicts": 3,
+      "editorial_experts": 1,
+      "round_decisions": 0,
+      "candidate_feedback": 2,
+      "feedback_entries": 0,
+      "rubric_versions": 1,
+      "rubric_suggestions": 0,
+      "rubric_settings": 1,
+      "rubric_rounds": 0,
+      "round_revisions": 0,
+      "round_samples": 0,
+      "model_runs": 0,
+      "editorial_inbox": 69,
+      "editorial_classification_versions": 1,
+      "editorial_receipt_aliases": 0,
+      "editorial_feedback_basis": 0,
+      "editorial_videos": 1,
+      "review_drafts": 0,
+      "withdrawn_reviews": 0
+    },
+    "hash": "6a2f15083c9eba7da0b0279c26a57cd4f5b612ce268493a72dcbc76e974c08bb"
+  },
+  "workflow": {
+    "counts": {
+      "versions": 8,
+      "reports": 17,
+      "report_editions": 34,
+      "opinions": 0,
+      "approvals": 0
+    },
+    "hash": "755bc395cc3bc66510c80c1c18cc868e8983d1f2e89491f1e15d3828e2d30f17"
+  },
+  "mode": "只读盘点"
+}

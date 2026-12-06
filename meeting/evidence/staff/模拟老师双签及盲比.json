@@ -1,0 +1,82 @@
+{
+  "timestamp": "2026-12-06T05:49:43.419Z",
+  "environment": "独立会议数据库；所有教师与 PM 身份均为模拟账号；以下是实际执行的模拟操作",
+  "questionId": "xj0489",
+  "archive": "SIM-011",
+  "version": 0,
+  "versionDigest": "0f411c1ab87b1bd0afda3143eb4dac8640a03299b8eb80833659be840fd16666",
+  "trialRunId": "7c6f286f-d3ca-410d-8e44-7a273c48534c",
+  "blindRunId": "c82c16ca-cbe0-4ef7-9fd6-a1c499c82824",
+  "visibleQuestions": [
+    {
+      "question_id": "libhours",
+      "state": "trial"
+    },
+    {
+      "question_id": "opening",
+      "state": "trial"
+    },
+    {
+      "question_id": "q1",
+      "state": "trial"
+    },
+    {
+      "question_id": "q2",
+      "state": "trial"
+    },
+    {
+      "question_id": "xj0489",
+      "state": "trial"
+    },
+    {
+      "question_id": "xj0726",
+      "state": "trial"
+    },
+    {
+      "question_id": "xj0872",
+      "state": "trial"
+    },
+    {
+      "question_id": "xj0901",
+      "state": "trial"
+    }
+  ],
+  "judgments": [
+    {
+      "seat": "teacher1",
+      "simulated": true,
+      "submitted": true,
+      "decision": "approve",
+      "recordedAt": "2026-12-06T05:49:43.392Z"
+    },
+    {
+      "seat": "teacher2",
+      "simulated": true,
+      "submitted": true,
+      "decision": "approve",
+      "recordedAt": "2026-12-06T05:49:43.392Z"
+    }
+  ],
+  "revealed": true,
+  "choices": [
+    {
+      "seat": "teacher1",
+      "choice": "A",
+      "seenBefore": true
+    },
+    {
+      "seat": "teacher2",
+      "choice": "tie",
+      "seenBefore": true
+    }
+  ],
+  "publishes": [
+    {
+      "action": "publish",
+      "version_id": "07a94399-2eac-459f-8af4-e15483071a67",
+      "simulated": true,
+      "reason": "独立会议试练目录的模拟发布演练。",
+      "created_at": "2026-12-06T05:49:43.392Z"
+    }
+  ]
+}

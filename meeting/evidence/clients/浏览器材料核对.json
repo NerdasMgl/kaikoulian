@@ -1,0 +1,84 @@
+{
+  "source": "独立会议 PostgreSQL；仅按上述浏览器测试回执定位这些确切场次的账号，并核对后标记 simulated=true。声源均为模拟音轨。",
+  "checkedAt": "2026-12-06T05:53:15.811Z",
+  "cases": [
+    {
+      "kind": "新账号单题合成语音",
+      "id": "afd6250c-79a8-4418-af63-8f4183a220f1",
+      "state": "input_insufficient",
+      "upload_status": "accepted",
+      "receipt": "a6f6002b-9716-4ddc-be25-e5c63f8c05c2",
+      "simulated": true,
+      "duration_ms": 5580,
+      "byte_length": "45519",
+      "sha256": "c739691dd908608987b044f5b0aaea7759c9d004e2daab435e566f9f7f13ac12",
+      "attempts": 1,
+      "credit_reservation": "released"
+    },
+    {
+      "kind": "refresh-during-capture",
+      "id": "b44971c4-ff1f-44a2-9615-933d0e44ef33",
+      "state": "interrupted",
+      "upload_status": "accepted",
+      "receipt": "5ea01af0-9dd8-48d7-9820-414f21fcec2b",
+      "simulated": true,
+      "duration_ms": 3300,
+      "byte_length": "26988",
+      "sha256": "3539e37efbc62c7646617499c711d6c57a40f79943a285a28ddc13bb94a35936",
+      "attempts": 0,
+      "credit_reservation": "released"
+    },
+    {
+      "kind": "disconnect",
+      "id": "d96452b0-2901-4980-abcf-7d7a767487e7",
+      "state": "interrupted",
+      "upload_status": "accepted",
+      "receipt": "6d1ca752-aaac-4020-973e-bb54b3ffbdb0",
+      "simulated": true,
+      "duration_ms": 4920,
+      "byte_length": "40157",
+      "sha256": "378149ba603cfa946fa5a59ff4d264dcff963e5fe9316a0c79ff71d898dc97d5",
+      "attempts": 1,
+      "credit_reservation": "released"
+    },
+    {
+      "kind": "finished-before-upload",
+      "id": "e639b9ca-dbf9-42ef-8b51-1f0b695a067e",
+      "state": "input_insufficient",
+      "upload_status": "accepted",
+      "receipt": "d920a7b8-cd11-4064-b316-3ea021fca81d",
+      "simulated": true,
+      "duration_ms": 3660,
+      "byte_length": "29903",
+      "sha256": "0acd360c1037ea06fc02789bdf0c006ee5b510fd283eb52f4b5104fe1aee338d",
+      "attempts": 1,
+      "credit_reservation": "released"
+    },
+    {
+      "kind": "开发页热更新导致采集终止",
+      "id": "fa529055-fd11-4fa1-b8fc-f026c4d48632",
+      "state": "interrupted",
+      "upload_status": "accepted",
+      "receipt": "4afd6c80-7c95-498b-8ee6-404d829ec2b0",
+      "simulated": true,
+      "duration_ms": 246180,
+      "byte_length": "2001834",
+      "sha256": "c6887caccb540e76ca17814e539571c1a754378fc0f987aff240eae3c4e6e55e",
+      "attempts": 0,
+      "credit_reservation": "released"
+    },
+    {
+      "kind": "集中思考两分钟后连续录制",
+      "id": "6e18d69f-a10f-4189-84ff-0b89ce75c6ab",
+      "state": "running",
+      "upload_status": null,
+      "receipt": null,
+      "simulated": true,
+      "duration_ms": null,
+      "byte_length": null,
+      "sha256": null,
+      "attempts": 0,
+      "credit_reservation": "held"
+    }
+  ]
+}

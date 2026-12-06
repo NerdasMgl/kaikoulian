@@ -1,0 +1,37 @@
+{
+  "name": "kaikoulian-meeting",
+  "private": true,
+  "version": "0.2.0",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build:server": "tsc -p tsconfig.server.json",
+    "api": "node dist/apps/api/src/main.js",
+    "worker": "node dist/apps/worker/src/main.js",
+    "db:migrate": "tsx packages/db/src/migrate.ts",
+    "seed": "tsx infra/seed.ts",
+    "test:core": "node infra/check-isolated.mjs meeting/tests/core.test.ts",
+    "test:migration": "node infra/check-isolated.mjs meeting/tests/migration.test.ts"
+  },
+  "dependencies": {
+    "@nestjs/common": "11.1.17",
+    "@nestjs/core": "11.1.17",
+    "@nestjs/platform-express": "11.1.17",
+    "ali-oss": "6.23.0",
+    "diff": "8.0.4",
+    "pg": "8.16.3",
+    "pg-boss": "12.41.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@types/ali-oss": "6.23.5",
+    "@types/express": "5.0.5",
+    "@types/node": "24.10.1",
+    "@types/pg": "8.16.0",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3"
+  }
+}
