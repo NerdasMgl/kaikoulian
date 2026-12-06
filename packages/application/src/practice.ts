@@ -7,9 +7,11 @@ const eligibility = "(cat.state='published' or (cat.state='trial' and $1::boolea
 export async function catalog(user: User) {
   const { rows } = await pool.query(
     `select v.question_id id,v.title,v.body,v.category,v.source,v.version,cat.state status,
-    ((select count(*) from attempts a where a.account_id=$2 and a.question_id=v.question_id and a.source in ('practice','interrupted')) +
+    ((select count(*) from attempts a join practice_sessions s on s.id=a.session_id
+      where a.account_id=$2 and a.question_id=v.question_id and a.source in ('practice','interrupted') and s.meeting_archived_at IS NULL) +
      (select count(*) from active_legacy_attempts a join legacy_devices d using(device_hash) where d.bound_account_id=$2 and a.question_key=v.question_id and (a.media_ref is not null or length(a.transcript)>0)))::int attempts
-    from question_catalog cat join question_versions v on v.id=cat.current_version_id where ${eligibility}
+    from question_catalog cat join question_versions v on v.id=cat.current_version_id join questions q on q.id=v.question_id
+    where q.meeting_archived_at IS NULL and ${eligibility}
     order by v.question_id`,
     [process.env.MEETING_ENV === 'meeting', user.id],
   );
