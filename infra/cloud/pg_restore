@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+count=$#
+(( count>1 ))
+archive="${!count}"
+exec docker exec -i kkl-meeting-cloud-db pg_restore -p 54721 -U kkl_cloud "${@:1:count-1}" < "$archive"

@@ -9,7 +9,11 @@ line='include /etc/cosmos-nginx/kkl-meeting-1206-location.conf;'
 nginx=['/usr/sbin/nginx','-p','/var/lib/cosmos-nginx/','-e','/var/log/cosmos-nginx/error.log']
 if os.geteuid()!=0:sys.exit('This isolated edge config requires nginx administrative access')
 body=sys.stdin.buffer.read(32768)
-if b'__ANDROID_SHA__' in body or b'__ENROLMENT__' in body or b'/meeting-1206/api/' not in body or b'127.0.0.1:44720' not in body:sys.exit('Incomplete staging edge material')
+known_origins = ((b'127.0.0.1:44720', b'127.0.0.1:44721'), (b'127.0.0.1:4720', b'127.0.0.1:4722'))
+if (b'__ANDROID_SHA__' in body or b'__ENROLMENT__' in body or
+    b'/meeting-1206/api/' not in body or
+    not any(api in body and web in body for api,web in known_origins)):
+    sys.exit('Incomplete staging edge material')
 def unlink_if_present(file):
     try:
         file.unlink()

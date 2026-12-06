@@ -14,7 +14,7 @@ location = /meeting-1206/api/auth/register {
     proxy_set_header X-Real-IP $remote_addr;
     proxy_cookie_path / /meeting-1206/;
     proxy_cookie_flags kkl_meeting secure httponly samesite=strict;
-    proxy_pass http://127.0.0.1:44720/api/auth/register;
+    proxy_pass http://127.0.0.1:__MEETING_API_PORT__/api/auth/register;
 }
 location ^~ /meeting-1206/api/ {
     client_max_body_size 130m;
@@ -24,7 +24,7 @@ location ^~ /meeting-1206/api/ {
     proxy_set_header X-Real-IP $remote_addr;
     proxy_cookie_path / /meeting-1206/;
     proxy_cookie_flags kkl_meeting secure httponly samesite=strict;
-    proxy_pass http://127.0.0.1:44720/api/;
+    proxy_pass http://127.0.0.1:__MEETING_API_PORT__/api/;
 }
 location = /meeting-1206/download/android {
     auth_request /meeting-1206/_download-session;
@@ -40,7 +40,7 @@ location = /meeting-1206/_download-session {
     proxy_pass_request_body off;
     proxy_set_header Content-Length "";
     proxy_set_header Host $host;
-    proxy_pass http://127.0.0.1:44720/api/me;
+    proxy_pass http://127.0.0.1:__MEETING_API_PORT__/api/me;
 }
 location @kkl_meeting_apk_login {
     return 303 /meeting-1206;
@@ -48,5 +48,5 @@ location @kkl_meeting_apk_login {
 location ~ ^/meeting-1206(?:/|$) {
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto https;
-    proxy_pass http://127.0.0.1:44721;
+    proxy_pass http://127.0.0.1:__MEETING_WEB_PORT__;
 }
