@@ -29,5 +29,11 @@
     "sourceCommit": "9c1abf6fcadc04cb08d38891ec05c43b36d8cf5d",
     "bytes": 91964,
     "sha256": "84cc8b790a0903d55d8e06ed14047267d14d60aaac47fcba332c9ac9c56db5e7"
+  },
+  "serverArtifact": {
+    "name": "meeting-server-device-asr.tar.gz",
+    "sourceCommit": "baf890612f3ffac39ae8cab3965af9b95e355056",
+    "bytes": 116228,
+    "sha256": "9d9253b30dbb08b614d053385529be7b47d75053bc70e7be73842ce757d66977"
   }
 }
