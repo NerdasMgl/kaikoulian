@@ -1,5 +1,5 @@
 'use client';
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useId,useRef,useState} from 'react';
 export type Row=Record<string,any>;
 export type Choice=[string,string];
 export type Field={key:string;title:string;type?:'textarea'|'date'|'datetime-local'|'number'|'check'|'select'|'text';options?:Choice[];required?:boolean;value?:any;wide?:boolean;placeholder?:string};
@@ -10,7 +10,7 @@ export const options=(rows:Row[],value:string,label:string):Choice[]=>rows.map(r
 export const f=(key:string,title:string,type:Field['type']='text',required=true):Field=>({key,title,type,required});
 export const sel=(key:string,title:string,items:Choice[],required=true):Field=>({key,title,type:'select',options:items,required});
 export const enumOpts=(xs:string[]):Choice[]=>xs.map(x=>[x,print(x)]);
-export const areas=[['editorial','教研与发布'],['study','样本与班测'],['work','问题与协作'],['run','运行与排错'],['money','额度与经营']] as const;
+export const areas=[['editorial','教研与发布'],['study','作答与课堂记录'],['work','反馈与任务'],['run','处理进度与故障'],['money','练习额度与费用']] as const;
 export const studioPath=(path:string)=>(process.env.NEXT_PUBLIC_MEETING_BASE_PATH||'')+path;
 export async function api(url:string,data?:any){
   const isFile=typeof FormData!=='undefined'&&data instanceof FormData;
@@ -25,6 +25,30 @@ export function useLoad<T=any>(path:string|null,tick:number=0){
 export function Alert({text}:{text?:string}){return text?<p role="alert" className="ks-alert">{text}</p>:null;}
 export function Empty({children}:{children:React.ReactNode}){return <p className="ks-empty">{children}</p>;}
 export function Tag({children}:{children:React.ReactNode}){return <span className="ks-tag">{children}</span>;}
+export function DetailPanel({title,viewKey,onClose,onBack,loading,error,children}:{
+  title:string;viewKey:string;onClose:()=>void;onBack?:()=>void;loading?:boolean;error?:string;children:React.ReactNode;
+}){
+  const label=useId(),dialog=useRef<HTMLDialogElement>(null),body=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const element=dialog.current;
+    element?.showModal();
+    return ()=>element?.close();
+  },[]);
+  useEffect(()=>{if(body.current)body.current.scrollTop=0;},[viewKey]);
+  const close=()=>{dialog.current?.close();onClose();};
+  return <dialog ref={dialog} className="ks-detail" aria-labelledby={label}
+    onCancel={e=>{e.preventDefault();close();}}>
+    <div className="ks-detail-head">
+      <h2 id={label}>{title}</h2>
+      <button type="button" className="ks-secondary" autoFocus onClick={close}>关闭详情</button>
+    </div>
+    <div ref={body} className="ks-detail-body">
+      {onBack&&<button type="button" className="ks-secondary ks-detail-back" onClick={onBack}>← 返回上一层</button>}
+      <Alert text={error}/>
+      {loading&&!error?<p role="status">正在读取详情…</p>:children}
+    </div>
+  </dialog>;
+}
 export function Form({title,fields,submit='保存',onSend,open=false,help}:{title:string;fields:Field[];submit?:string;onSend:(data:Row)=>Promise<unknown>;open?:boolean;help?:string}){
   const [s,set]=useState(''),[busy,setBusy]=useState(false);
   return <details className="ks-form" open={open||undefined}><summary>{title}</summary>{help&&<p>{help}</p>}<form onSubmit={async e=>{e.preventDefault();if(busy)return;const elm=e.currentTarget,d=new FormData(elm),data:Row={};fields.forEach(x=>{if(x.type==='check')data[x.key]=d.has(x.key);else{const v=d.get(x.key);if(v!==''&&v!==null)data[x.key]=x.type==='number'?Number(v):v;}});setBusy(true);set('');try{await onSend(data);set('已保存。');}catch(ex){set((ex as Error).message||'未成功保存。');}finally{setBusy(false);}}}>

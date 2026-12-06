@@ -15,6 +15,7 @@ export interface User {
   id: string;
   deviceId: string;
   username: string;
+  nickname?: string | null;
   role: Role;
   simulated: boolean;
 }
@@ -68,6 +69,10 @@ export async function accountLogin(payload: any, register: boolean) {
         [id, rulesId],
       );
     }
+    if (!register && !(await c.query(
+      'select 1 from users where id=$1 and password_hash=$2 for update',
+      [id, existing.password_hash],
+    )).rowCount) throw new HttpError(401, '账号或密码不正确');
     const dev = (
       await c.query(
         'insert into devices(account_id,client_key,platform) values($1,$2,$3) on conflict(account_id,client_key) do update set platform=excluded.platform returning id',
@@ -79,19 +84,61 @@ export async function accountLogin(payload: any, register: boolean) {
       "insert into auth_sessions(token_hash,account_id,device_id,expires_at) values($1,$2,$3,now()+interval '30 days')",
       [hash(token), id, dev],
     );
-    const u = (await c.query('select id,username,role,simulated from users where id=$1', [id])).rows[0];
+    const u = (await c.query('select id,username,nickname,role,simulated from users where id=$1', [id])).rows[0];
     return { token, user: { ...u, deviceId: dev, credits: await balance(c, id) } };
   });
 }
 export async function authenticate(token?: string): Promise<User> {
   if (!token || token.length !== 43) throw new HttpError(401, '请先登录');
   const { rows } = await pool.query(
-    'select u.id,u.username,u.role,u.simulated,a.device_id as "deviceId" from auth_sessions a join users u on u.id=a.account_id where token_hash=$1 and expires_at>now()',
+    'select u.id,u.username,u.nickname,u.role,u.simulated,a.device_id as "deviceId" from auth_sessions a join users u on u.id=a.account_id where token_hash=$1 and expires_at>now()',
     [hash(token)],
   );
   if (!rows.length) throw new HttpError(401, '登录已到期，请重新登录');
   return rows[0];
 }
+export async function changeNickname(accountId: string, value: unknown) {
+  const nickname = typeof value === 'string' ? value.trim().normalize('NFC') : '';
+  if (!nickname || Array.from(nickname).length > 32 || /[\p{Cc}\p{Bidi_Control}]/u.test(nickname))
+    throw new HttpError(400, '昵称需为 1 至 32 个字符');
+  await pool.query('update users set nickname=$2 where id=$1', [accountId, nickname]);
+  return { nickname };
+}
+
+export async function changePassword(
+  accountId: string,
+  token: string,
+  current: unknown,
+  next: unknown,
+) {
+  if (typeof current !== 'string' || current.length < 8 || current.length > 256)
+    throw new HttpError(400, '请输入正确的当前密码');
+  if (typeof next !== 'string' || next.length < 8 || next.length > 256)
+    throw new HttpError(400, '新密码需为 8 至 256 个字符');
+  if (current === next) throw new HttpError(400, '新密码需要与当前密码不同');
+
+  const stored = (await pool.query('select password_hash from users where id=$1', [accountId])).rows[0];
+  if (!(await verifyPassword(current, stored?.password_hash)))
+    throw new HttpError(400, '当前密码不正确');
+  const encoded = await encodePassword(next);
+  const tokenHash = hash(token);
+
+  return tx(async (c) => {
+    const updated = await c.query(
+      'update users set password_hash=$3 where id=$1 and password_hash=$2',
+      [accountId, stored.password_hash, encoded],
+    );
+    if (!updated.rowCount) throw new HttpError(409, '密码已变更，请重新登录');
+    const session = await c.query(
+      'select 1 from auth_sessions where token_hash=$1 and account_id=$2 and expires_at>now() for update',
+      [tokenHash, accountId],
+    );
+    if (!session.rowCount) throw new HttpError(401, '登录已到期，请重新登录');
+    await c.query('delete from auth_sessions where account_id=$1 and token_hash<>$2', [accountId, tokenHash]);
+    return { ok: true };
+  });
+}
+
 export async function balance(c: Pick<PoolClient, 'query'>, accountId: string) {
   const { rows } = await c.query(
     `select coalesce((select sum(amount) from credit_ledger where account_id=$1),0)::int net,

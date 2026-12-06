@@ -3,7 +3,7 @@ export type Mode = 'single' | 'mock';
 export type Thinking = 'sequential' | 'concentrated';
 export type Role = 'candidate'|'pm'|'cto'|'ops'|'teacher1'|'teacher2';
 export interface Credits {available:number;reserved:number;consumed:number;entries?:Array<{id?:string;kind?:string;amount?:number;reason?:string;createdAt?:string;created_at?:string}>}
-export interface Learner {id:string;username:string;role:Role;simulated:boolean;credits:Credits}
+export interface Learner {id:string;username:string;nickname?:string|null;role:Role;simulated:boolean;credits:Credits}
 export interface Question {id:string;title:string;body:string;category:string;source:unknown;status:string;version:number|string;attempts:number}
 export interface Evidence {transcriptVersionId:string;start:number;end:number;quote:string;startMs?:number|null;endMs?:number|null;timing?:string}
 export interface Finding {id:string;title:string;detail:string;why?:string;evidence:Evidence[];absenceBasis?:string}

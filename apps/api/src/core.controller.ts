@@ -5,6 +5,8 @@ import { pool, tx } from '../../../packages/db/src/index';
 import {
   accountLogin,
   balance,
+  changeNickname,
+  changePassword,
   hash,
   HttpError,
   rulesId,
@@ -87,6 +89,13 @@ export class CoreController {
   }
   @Get('me') async me(@Req() req: any) {
     return { ...req.user, credits: await balance(pool, req.user.id) };
+  }
+  @Post('me/nickname') nickname(@Req() req: any, @Body() body: any) {
+    return changeNickname(req.user.id, body?.nickname);
+  }
+  @Post('me/password') password(@Req() req: any, @Body() body: any) {
+    limitLogin('account-password:' + req.user.id);
+    return changePassword(req.user.id, req.meetingToken, body?.currentPassword, body?.newPassword);
   }
   @Get('credits') credits(@Req() req: any) {
     return tx(async (c) => ({

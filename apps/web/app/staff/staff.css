@@ -12,3 +12,40 @@
   box-shadow: none;
 }
 .ks-pane > header h1 { color: var(--fg); }
+
+html:has(.ks-detail[open]) { overflow: hidden; }
+.ks-header-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+dialog.ks-detail[open] {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(820px, 100%);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--fg);
+  box-shadow: -12px 0 42px #142f241c;
+}
+dialog.ks-detail[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.ks-detail::backdrop { background: #162e26a3; }
+.ks-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--sage);
+  border-bottom: 1px solid var(--line);
+  padding: 17px clamp(14px, 4vw, 32px);
+}
+.ks-detail-head h2 { margin: 4px 0 0; overflow-wrap: anywhere; }
+.ks-detail-head button { flex: none; }
+.ks-detail-body { overflow: auto; overscroll-behavior: contain; padding: 14px clamp(14px, 4vw, 32px) 44px; }
+.ks-detail-back { margin-bottom: 12px; }
+.ks-detail .ks-detail-content { margin: 0; border: 0; padding: 0; }
+.ks-detail p.ks-question-text { margin: 12px 0 18px; padding: 16px; border: 1px solid var(--line); border-radius: 7px; line-height: 1.85; }
+.ks-detail audio { width: 100%; max-width: 430px; }

@@ -120,7 +120,7 @@ async function main() {
     await login(staff,secret('meeting-accounts.json').find(a=>a.role==='pm'));
     const meta=await read(staff,'ops/meta');assert.equal(meta.role,'pm');
     const staffPage=await staff.newPage();await staffPage.goto(base+'/staff');
-    await staffPage.getByRole('button',{name:'运行与排错',exact:true}).waitFor();
+    await staffPage.getByRole('button',{name:'处理进度与故障',exact:true}).waitFor();
     checks.staff={role:'pm',http:200,navigationRendered:true};
     const old=await ctx.request.get(host+'/kaikoulian-try-1126/review/');
     assert.equal(old.status(),200);checks.previousReleaseEntry=old.status();

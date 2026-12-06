@@ -3,7 +3,7 @@ import test from 'node:test';
 import { randomUUID } from 'node:crypto';
 import { seed } from '../../infra/seed';
 import { pool, tx, startQueue } from '../../packages/db/src';
-import { accountLogin, balance, release, settle } from '../../packages/application/src/core';
+import { accountLogin, authenticate, balance, changeNickname, changePassword, release, settle } from '../../packages/application/src/core';
 import {
   catalog,
   command,
@@ -56,6 +56,29 @@ test('meeting core on PostgreSQL', async (t) => {
     assert.equal((await history(otherDevice)).items.length, 1);
     assert.deepEqual(await history(stranger), { items: [] });
     await end(s.id, 'cancel');
+  });
+  await t.test('an account can change its nickname and password without losing its history', async () => {
+    const first = await accountLogin({ ...identity, username: 'settings-check' }, true);
+    const second = await accountLogin({ ...identity, username: 'settings-check', deviceId: randomUUID() }, false);
+    const originalName = first.user.username;
+    await assert.rejects(changeNickname(first.user.id, '   '), { status: 400 });
+    await assert.rejects(changeNickname(first.user.id, '好'.repeat(33)), { status: 400 });
+    await changeNickname(first.user.id, '  练习同学  ');
+    assert.equal((await authenticate(second.token)).nickname, '练习同学');
+    assert.equal((await authenticate(first.token)).username, originalName);
+    assert.equal((await history(first.user)).items.length, 0);
+    await assert.rejects(changePassword(first.user.id, first.token, 'wrong-password', randomUUID()), {
+      status: 400,
+      message: '当前密码不正确',
+    });
+    const next = randomUUID();
+    await changePassword(first.user.id, first.token, identity.password, next);
+    await assert.rejects(authenticate(second.token), { status: 401 });
+    assert.equal((await authenticate(first.token)).id, first.user.id);
+    await assert.rejects(accountLogin({ ...identity, username: originalName }, false), { status: 401 });
+    const signedIn = await accountLogin({ ...identity, username: originalName, password: next }, false);
+    assert.equal(signedIn.user.nickname, '练习同学');
+    assert.equal(signedIn.user.credits.available, 10);
   });
   await t.test(
     'B05/B06 one 900-second clock across thinking and switching; continuous audio origin',
