@@ -5,13 +5,13 @@
   "publicPath": "/meeting-1206",
   "branch": "meeting/2026-12-06",
   "catalog": "releases/catalogs/meeting-2026-12-06.json",
-  "webDistDir": ".next-meeting-dec06-sidebar",
+  "webDistDir": ".next-meeting-dec06-workbench",
   "nativeSourceCommit": "c3bd2fcff2e823c22860197f5a52982eb604ffb4",
-  "webSourceCommit": "41b51a23406d9a537b3d91766863dea81cb70d3e",
-  "catalogSha256": "8bdf07940e31a277ed219225a749f5c228d28e0835a3b4184107ea8c25ca622f",
+  "webSourceCommit": "63952f737a10672d02a659921811483bea8d723e",
+  "catalogSha256": "0853c8805b65deef5fc205a7d944fd345b8b44c14202e920b3ac05c94bb9772f",
   "edgeTemplateSha256": "9e28b4452c97e918b00b8fca3e19521cd8dcf0bbf17c4710a4730287a83aa43a",
-  "webBuildId": "0e-WWFvWT0G_Dl56IQEuO",
-  "webTreeSha256": "06ed1251cb7ee4526e5baecfeeb75f5678477789286410439df5d52747800d20",
+  "webBuildId": "Y5uOUzgpFceKkOkO1uWRm",
+  "webTreeSha256": "1bd847ab41b8640c96b945bbb0ce4cce101e13b8b712e2a246cd193531942f22",
   "nativeArtifacts": [
     {
       "name": "开口练-0.2.0-android-arm64.apk",
@@ -31,9 +31,9 @@
     "sha256": "84cc8b790a0903d55d8e06ed14047267d14d60aaac47fcba332c9ac9c56db5e7"
   },
   "serverArtifact": {
-    "name": "meeting-server-device-asr.tar.gz",
-    "sourceCommit": "baf890612f3ffac39ae8cab3965af9b95e355056",
-    "bytes": 116228,
-    "sha256": "9d9253b30dbb08b614d053385529be7b47d75053bc70e7be73842ce757d66977"
+    "name": "meeting-server-and-workbench.tar.gz",
+    "sourceCommit": "63952f737a10672d02a659921811483bea8d723e",
+    "bytes": 733408,
+    "sha256": "62dda5d7a161944f3217912020cdabdf1e277e2874ba9302be1fc02d580b6f46"
   }
 }
