@@ -1,42 +1,27 @@
 {
   "environment": "meeting",
   "appVersion": "0.2.0",
-  "nativeBuild": 1,
+  "nativeBuild": 2,
   "publicPath": "/meeting-1206",
   "branch": "meeting/2026-12-06",
   "catalog": "releases/catalogs/meeting-2026-12-06.json",
-  "webDistDir": ".next-meeting-dec06-details",
-  "nativeSourceCommit": "24100ce12c3a2459a7f70ac858d5cc0b3756baf2",
-  "webSourceCommit": "49edf329e812ccf7708f02da51859efb6041ef8b",
+  "webDistDir": ".next-meeting-dec06-profile",
+  "nativeSourceCommit": "49edf329e812ccf7708f02da51859efb6041ef8b",
+  "webSourceCommit": "0afe10ea25e458fbec8d05d365c1adfba8a19824",
   "catalogSha256": "8bdf07940e31a277ed219225a749f5c228d28e0835a3b4184107ea8c25ca622f",
   "edgeTemplateSha256": "233efd034774448ce380c68287c286f5eac4274c126e08618fc8c63c44892303",
-  "webBuildId": "IdD413nPpSYdRRtiknqSW",
-  "webTreeSha256": "a4c8f24ae5b36261f686753ed0feee49d579432fa11c85f1c7132aef1019b932",
+  "webBuildId": "02zcMgZsFiSmeQI4v49AN",
+  "webTreeSha256": "67c7cd44c1f6a083f74f43d500085395026c2cda36c8bb272798a5cb468584fd",
   "nativeArtifacts": [
     {
-      "name": "开口练-0.2.0-android-arm64-development.apk",
-      "bytes": 58791116,
-      "sha256": "265db90a11d25387083b7520f277e5c849ace35307981e7f6dd9702323150b56"
-    },
-    {
       "name": "开口练-0.2.0-android-arm64.apk",
-      "bytes": 38581253,
-      "sha256": "d7183d15351a0efe4a4ab8e3c13876a1f44358fb1bb08e573563c2057eb8eadd"
+      "bytes": 38588113,
+      "sha256": "efb967fa7ba2dd33ad9621a3501ae55e8e09802c71964fa27680c15f8782fdb7"
     },
     {
       "name": "开口练-0.2.0-iPhone.ipa",
-      "bytes": 6639321,
-      "sha256": "e4125e8d85eaf3fda2ffcc1fdb53181c92f6462270cc91998e26ee0c9106af30"
-    },
-    {
-      "name": "开口练-0.2.0-ios-arm64-simulator.zip",
-      "bytes": 15128938,
-      "sha256": "78d5d6e0af0e96de3a4ea792d0d01a78945caa4a8d918f80cf028b6e1efff26e"
-    },
-    {
-      "name": "开口练-0.2.0-ios-development.ipa",
-      "bytes": 15188014,
-      "sha256": "d30c786e6997850f3392041bfa91a363df85a7e696d501a300523a7f005eba1a"
+      "bytes": 6642252,
+      "sha256": "385abe6a7d11e3707630fa95c4722cc8ec09c641d769aa624521e4d09ee120db"
     }
   ]
 }
