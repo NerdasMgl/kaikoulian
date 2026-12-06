@@ -5,13 +5,13 @@
   "publicPath": "/meeting-1206",
   "branch": "meeting/2026-12-06",
   "catalog": "releases/catalogs/meeting-2026-12-06.json",
-  "webDistDir": ".next-meeting-dec06-profile",
+  "webDistDir": ".next-meeting-dec06-records",
   "nativeSourceCommit": "49edf329e812ccf7708f02da51859efb6041ef8b",
-  "webSourceCommit": "0afe10ea25e458fbec8d05d365c1adfba8a19824",
+  "webSourceCommit": "2a715801c48531242f569229572b714543ec8a03",
   "catalogSha256": "8bdf07940e31a277ed219225a749f5c228d28e0835a3b4184107ea8c25ca622f",
   "edgeTemplateSha256": "233efd034774448ce380c68287c286f5eac4274c126e08618fc8c63c44892303",
-  "webBuildId": "02zcMgZsFiSmeQI4v49AN",
-  "webTreeSha256": "67c7cd44c1f6a083f74f43d500085395026c2cda36c8bb272798a5cb468584fd",
+  "webBuildId": "Fw-xB5LU4A33qBYrAee_j",
+  "webTreeSha256": "4ff22692bdfb4a585085a7427d722f875f4ac6e2f8d721e671e19d858b87ed7b",
   "nativeArtifacts": [
     {
       "name": "开口练-0.2.0-android-arm64.apk",
