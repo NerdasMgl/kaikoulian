@@ -1,0 +1,54 @@
+{
+  "recordedAt": "2026-12-06T05:57:11.890126+00:00",
+  "source": "同一模拟账号的历史、题架、前后对照接口与额度账本。重答用原工程模拟配音 phone-b，与原答 phone-a 不同。",
+  "questionId": "xj0489",
+  "previousSessionId": "5382644c-339a-4719-ad9e-82c35af6fbcc",
+  "previousReportId": "9ddff30d-35aa-4954-89c8-5d0a32c1441f",
+  "currentSessionId": "19370398-cddf-4f0d-a4b4-cacc2345a718",
+  "currentReportId": "d0b20cef-fdff-4dc8-9873-3a39c81c0741",
+  "before": {
+    "attempts": 2,
+    "balance": {
+      "available": 6,
+      "reserved": 0,
+      "consumed": 4
+    }
+  },
+  "after": {
+    "attempts": 3,
+    "balance": {
+      "available": 5,
+      "reserved": 0,
+      "consumed": 5
+    }
+  },
+  "compare": {
+    "current": {
+      "id": "5834b2f7-4930-402d-a8d0-670b1e21546a",
+      "questionId": "xj0489",
+      "rubricHash": "0f411c1ab87b1bd0afda3143eb4dac8640a03299b8eb80833659be840fd16666",
+      "parentAttemptId": "f209488a-63e1-46ad-ac98-34844fc6f7e7",
+      "transcriptId": "e7fea700-b8a2-42ce-987f-05a8a48be2f3",
+      "text": "报名时，我先问每位老人最想自己办了件事，按需要分小组，老师示范你一次，再请老人利用练习账户亲手操作志愿者只在旁边提示，下周让院意对老人再来读一试一次，看还有哪个步骤困难。"
+    },
+    "previous": {
+      "id": "f209488a-63e1-46ad-ac98-34844fc6f7e7",
+      "questionId": "xj0489",
+      "rubricHash": "0f411c1ab87b1bd0afda3143eb4dac8640a03299b8eb80833659be840fd16666",
+      "parentAttemptId": null,
+      "transcriptId": "1ba639c7-e8dd-47db-bca9-19cf0d92b0f1",
+      "text": "我会在社区门口贴通知，邀请有兴趣的老人报名，老师在大屏幕上示范挂号，坐公交，让大家看一遍。下课时我会问大家学会了没有？"
+    },
+    "sameRubric": true
+  },
+  "settlements": [
+    {
+      "id": "d36ebf67-1956-4702-9bb6-f2537ebffad7",
+      "kind": "consume",
+      "reference": "19370398-cddf-4f0d-a4b4-cacc2345a718",
+      "amount": -1,
+      "reason": "完整报告交付",
+      "createdAt": "2026-12-06T05:57:11.459Z"
+    }
+  ]
+}

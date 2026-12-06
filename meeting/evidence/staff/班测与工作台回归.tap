@@ -2,25 +2,25 @@ TAP version 13
 # Subtest: B18/B19/B20 草稿直接保存，双签绑定准确版本，发布撤回只改变新目录
 ok 1 - B18/B19/B20 草稿直接保存，双签绑定准确版本，发布撤回只改变新目录
   ---
-  duration_ms: 40.648833
+  duration_ms: 225.1965
   type: 'test'
   ...
 # Subtest: B21/B22 真实六次研究调用对应旧模拟 011；老师独立盲比投票防重复、双方提交才揭示
 ok 2 - B21/B22 真实六次研究调用对应旧模拟 011；老师独立盲比投票防重复、双方提交才揭示
   ---
-  duration_ms: 31.028458
+  duration_ms: 183.663541
   type: 'test'
   ...
 # Subtest: B21/B23 问题到关闭、越权拦截、赠送幂等且来源是测试
 ok 3 - B21/B23 问题到关闭、越权拦截、赠送幂等且来源是测试
   ---
-  duration_ms: 23.700209
+  duration_ms: 107.402083
   type: 'test'
   ...
 # Subtest: B24 无研究授权、错误参与者、撤回即时隔离
 ok 4 - B24 无研究授权、错误参与者、撤回即时隔离
   ---
-  duration_ms: 6.923125
+  duration_ms: 49.046833
   type: 'test'
   ...
 1..4
@@ -31,4 +31,4 @@ ok 4 - B24 无研究授权、错误参与者、撤回即时隔离
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 321.962083
+# duration_ms 1578.587625

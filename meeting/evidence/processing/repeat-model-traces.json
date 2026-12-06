@@ -1,0 +1,125 @@
+{
+  "collectedAt": "2026-12-06T05:57:22.324Z",
+  "environment": "本机独立会议环境。输入为已标注模拟配音；识别、模型、队列和账本为本次实际运行。用量为供应商原字段。",
+  "cases": {
+    "repeat": {
+      "sessionId": "19370398-cddf-4f0d-a4b4-cacc2345a718",
+      "media": {
+        "bucket": "meeting-local",
+        "versionId": "33189ee6-e0d8-42df-be97-6488acfe5be8",
+        "sha256": "076483a78cd0dcd257d7c42c6dd381a2da7d37c4a210b54ed00e6b1f1821a084",
+        "bytes": 560612,
+        "durationMs": 17518
+      },
+      "calls": [
+        {
+          "id": "6a62307f-3359-410a-8235-14ea36237b0c",
+          "purpose": "assessing",
+          "generation": 1,
+          "priorCallId": null,
+          "promptVersion": "coaching.v2.2/assess",
+          "inputHash": "d15fb05df12c6c31f68e5f830e56b531434f5b8e01f21d38fd51767559966141",
+          "requestedModel": "deepseek-flash",
+          "actualModel": "deepseek-flash",
+          "startedAt": "2026-12-06T05:56:07.627Z",
+          "endedAt": "2026-12-06T05:56:46.184Z",
+          "status": "success",
+          "durationMs": 38558,
+          "httpStatus": 200,
+          "usage": {
+            "total_tokens": 9094,
+            "prompt_tokens": 1308,
+            "completion_tokens": 7786,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 924,
+            "completion_tokens_details": {
+              "reasoning_tokens": 6216
+            }
+          },
+          "requestObjectVersion": "cea917df-33dc-465c-9a65-bce71b0f89bc",
+          "responseObjectVersion": "51c968d1-0e70-41aa-8179-51d67fdf7029"
+        },
+        {
+          "id": "f6d2b1dd-c266-41e5-acbd-80653abc40eb",
+          "purpose": "rewriting",
+          "generation": 1,
+          "priorCallId": null,
+          "promptVersion": "coaching.v2.2/review",
+          "inputHash": "9e4f470a6f6eacad8d93c2b4e82a5f2846cde99c122835b972cdf8f0602d60c0",
+          "requestedModel": "deepseek-flash",
+          "actualModel": "deepseek-flash",
+          "startedAt": "2026-12-06T05:56:46.483Z",
+          "endedAt": "2026-12-06T05:57:11.382Z",
+          "status": "success",
+          "durationMs": 24899,
+          "httpStatus": 200,
+          "usage": {
+            "total_tokens": 10141,
+            "prompt_tokens": 4014,
+            "completion_tokens": 6127,
+            "prompt_tokens_details": {
+              "cached_tokens": 1280
+            },
+            "prompt_cache_hit_tokens": 1280,
+            "prompt_cache_miss_tokens": 2734,
+            "completion_tokens_details": {
+              "reasoning_tokens": 4508
+            }
+          },
+          "requestObjectVersion": "46f8ca23-ee53-4958-8d93-a5f1abe31792",
+          "responseObjectVersion": "196a14fb-0da2-4e5d-8726-74d41b29d058"
+        }
+      ],
+      "stages": [
+        {
+          "runId": "2c582db5-8da8-4c70-8b35-cff31d54e949",
+          "stage": "media",
+          "status": "ready",
+          "scopeId": "78db7f2a-996e-42fe-882c-1a009d6e6d05",
+          "jobId": "72883e23-214b-4fb9-8ae5-74831467977f",
+          "queueWaitMs": 278,
+          "executionMs": 1107
+        },
+        {
+          "runId": "f3156ff8-feab-4620-87e2-6f323630d193",
+          "stage": "asr",
+          "status": "ready",
+          "scopeId": "5834b2f7-4930-402d-a8d0-670b1e21546a",
+          "jobId": "1b2933e4-ccaa-4e51-81ec-23bc2594b5aa",
+          "queueWaitMs": 111,
+          "executionMs": 8576
+        },
+        {
+          "runId": "94de02a6-fa4e-47c1-bf17-ed9645bf28f1",
+          "stage": "assessing",
+          "status": "ready",
+          "scopeId": "5834b2f7-4930-402d-a8d0-670b1e21546a",
+          "jobId": "f33d3891-f21e-4dbe-96ac-6d14a0f13dbf",
+          "queueWaitMs": 57,
+          "executionMs": 38623
+        },
+        {
+          "runId": "cffcbc4c-f991-4e6e-bb68-b3f4cc6638de",
+          "stage": "rewriting",
+          "status": "ready",
+          "scopeId": "5834b2f7-4930-402d-a8d0-670b1e21546a",
+          "jobId": "d7237792-6c09-4521-ac86-e14a811da229",
+          "queueWaitMs": 238,
+          "executionMs": 24926
+        },
+        {
+          "runId": "441fa42d-930a-418f-9cc2-92568bff3e22",
+          "stage": "validating",
+          "status": "ready",
+          "scopeId": "5834b2f7-4930-402d-a8d0-670b1e21546a",
+          "jobId": "4da0e8fb-ec2a-4be5-bf8f-db8f35362a0d",
+          "queueWaitMs": 60,
+          "executionMs": 12
+        }
+      ]
+    }
+  }
+}

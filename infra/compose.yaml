@@ -27,6 +27,7 @@ services:
       timeout: 4s
       retries: 20
     volumes: &private
+      - meeting-accounts:/private/meeting-accounts
       - ${MEETING_MATERIALS_DIR:?set private object directory}:/private/objects
       - ${MEETING_CONFIG_DIR:?set private config directory}:/private/config:ro
       - ${MEETING_ASR_DIR:?set SenseVoice model directory}:/models:ro
@@ -44,3 +45,4 @@ services:
     restart: unless-stopped
 volumes:
   pgdata: {}
+  meeting-accounts: {}

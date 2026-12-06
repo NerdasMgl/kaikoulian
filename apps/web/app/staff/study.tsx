@@ -1,5 +1,5 @@
 'use client';
-import React,{useState} from 'react';
+import React,{useState,useEffect} from 'react';
 import type {Props} from './editorial';
 import {studioPath,Alert,Empty,Form,Row,Select,Table,Tag,TextReport,api,enumOpts,f,options,print,sel,useLoad} from './ui';
 const stageOptions=enumOpts(['initial','repeat','new_question','trial']);
@@ -9,9 +9,12 @@ function Archived({id}:{id:string}){
 }
 export function Study({me,meta,tick,refresh}:Props){
  const [id,set]=useState(''),[answer,setAnswer]=useState(''),[run,setRun]=useState('');
+ const [poll,setPoll]=useState(0);
  const [file,setFile]=useState<File|null>(null);
- const info=useLoad('ops/study',tick),detail=useLoad(id?'ops/cases/'+id:null,tick),report=useLoad(run?'ops/research-runs/'+run:null,tick);
+ const info=useLoad('ops/study',tick),detail=useLoad(id?'ops/cases/'+id:null,tick+poll),report=useLoad(run?'ops/research-runs/'+run:null,tick+poll);
  const data=info.data,caseData=detail.data,rep=report.data,teacher=me.role.startsWith('teacher'),manager=['ops','pm'].includes(me.role);
+ const pending=caseData?.runs?.some((j:Row)=>['queued','running','retryable_failed'].includes(j.state));
+ useEffect(()=>{if(!pending)return;const timer=setInterval(()=>setPoll(n=>n+1),6000);return()=>clearInterval(timer);},[pending]);
  const send=async(path:string,b:Row)=>{const result=await api(path,b);refresh();return result;};
  if(!data)return <Alert text={info.error||'正在读取班测记录…'}/>;
  const subjects=options(data.cases,'id','code'), versions=options(meta.questions.map((q:Row)=>({...q,label:q.title+' · V'+q.version})),'version_id','label');
@@ -30,7 +33,7 @@ export function Study({me,meta,tick,refresh}:Props){
  <Form title="显式开始试评或盲比" fields={[sel('versionId','同题版本',versions.filter(([v])=>meta.questions.some((q:Row)=>q.version_id===v&&q.question_id===a.question_id))),sel('kind','任务',[['trial','按细则试评'],['blind','有无细则盲比']])]} onSend={async b=>{const r=await send('ops/research-runs',{...b,answerId:answer});setRun(r.id);}}/></section>)}
  {manager&&<><Form title="关联作答或录入明确的模拟原答" fields={[sel('versionId','题目版本',versions),sel('source','来源',[['app','关联该账号实际提交'],['synthetic','预写的模拟回答']]),sel('stage','环节',stageOptions),sel('parentId','前次样本',options(caseData.answers,'id','title'),false),f('attemptId','已提交作答编号（App）','text',false),f('text','预写原答（模拟）','textarea',false)]} onSend={b=>send('ops/cases/'+id+'/answers',b)}/>
  <details className="ks-form"><summary>导入有授权的课堂原音</summary><input type="file" accept="audio/*" aria-label="选择课堂录音" onChange={e=>setFile(e.target.files?.[0]||null)}/>
- <Form title="登记原件" help="多人同一段录音时登记全部已授权个案。录音入库后由内部人员指定题目和区间。" open fields={[{...f('caseIds','涉及的全部个案编号（逗号分隔）'),value:id},f('recordedAt','实际录制时间','datetime-local'),f('origin','资料来历及受控依据')]} onSend={async b=>{if(!file)throw Error('请选择录音文件。');const body=new FormData();body.append('audio',file);for(const [k,v] of Object.entries(b))body.append(k,String(v));await api('ops/class-recordings',body);refresh();}}/></details>
+ <Form title="登记原件" help="多人同一段录音时登记全部已授权个案。录音入库后由内部人员指定题目和区间。" open fields={[{...f('caseIds','涉及的全部个案编号（逗号分隔）'),value:id},f('recordedAt','实际录制时间','datetime-local'),f('origin','资料来历及受控依据')]} onSend={async b=>{if(!file)throw Error('请选择录音文件。');const body=new FormData();body.append('audio',file);for(const [k,v] of Object.entries(b))body.append(k,k==='recordedAt'?new Date(String(v)).toISOString():String(v));await api('ops/class-recordings',body);refresh();}}/></details>
  <Form title="标明原音中的一份回答并识别" fields={[sel('mediaId','已收原件',options(caseData.media,'id','origin')),sel('versionId','确切题目',versions),sel('stage','环节',stageOptions),sel('parentId','前次回答',options(caseData.answers,'id','title'),false),f('startMs','起始毫秒','number'),f('endMs','结束毫秒','number')]} onSend={async b=>{const r=await send('ops/cases/'+id+'/segments',b);setRun(r.id);}}/></>}
  <Form title={teacher?'独立记录老师判断':'登记实际帮助与学习观察'} fields={[sel('kind','类型',teacher?[['teacher_judgment','老师判断']]:[['intervention','教学干预'],['learner_words','考生理解原话'],['comparison','实际前后变化'],['outcome','结果与待验证项']]),sel('answerId','样本',options(caseData.answers,'id','title'),teacher),...(teacher?[sel('target','判断对象',[['answer','考生原答'],['ai_report','AI 报告']]),sel('acceptable','可接受程度',[['acceptable','可接受'],['needs_revision','需修订'],['uncertain','无法判断']]),sel('substantiveChoice','是否需要实质修订',[['no','无需'],['yes','需要']]),sel('seen','此前是否已看到 AI',[['no','尚未看 AI'],['yes','已先看 AI']])]:[]),f('details','实际观察与判断','textarea'),f('evidence','依据或原话','textarea'),f('reportOrigin','考生所见反馈版本（如有）','text',false),f('condition','实际帮助或教学条件','text',false),f('conclusionScope','这项结论适用于哪些材料','text',false)]} onSend={b=>send('ops/cases/'+id+'/observations',{...b,sawAi:teacher?b.seen==='yes':undefined,substantive:teacher?b.substantiveChoice==='yes':undefined})}/>
  <Table rows={caseData.observations} cols={[['kind','观察类型'],['details','实际记录'],['evidence','依据'],['acceptable','可接受程度'],['username','记录人']]}/>

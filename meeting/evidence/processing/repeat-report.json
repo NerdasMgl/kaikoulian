@@ -1,0 +1,625 @@
+{
+  "recordedAt": "2026-12-06T05:57:11.890126+00:00",
+  "source": "合成录音、真实 ASR 和真实模型 / 本地独立会议环境",
+  "state": "ready",
+  "sessionId": "19370398-cddf-4f0d-a4b4-cacc2345a718",
+  "mode": "single",
+  "items": [
+    {
+      "id": "13a00e23-4f6b-4dc6-8179-57b340eba801",
+      "ordinal": 1,
+      "questionId": "xj0489",
+      "snapshot": {
+        "body": "社区要开展老年人智能手机使用公益培训，帮助老人跨越数字障碍，你怎么组织确保实效？",
+        "title": "教老人用智能手机",
+        "digest": "0f411c1ab87b1bd0afda3143eb4dac8640a03299b8eb80833659be840fd16666",
+        "rubric": "1. **服务对象和“数字障碍”落到具体场景** 看考生是否说清服务的是社区里哪一群老人，例如高龄、独居、子女不在身边、基础参差，并把“不会用手机”落到挂号、缴费、扫码、视频通话这类具体事情上。只笼统说“老年人不会用智能手机”就直接排课程表，说明需求没摸清，这是本题第一处要扣的缺口。\n\n2. **“确保实效”要有一句可验证的学会标准** 在作答里找一句能当场检验的话，例如“结课时每位老人独立完成一次挂号并复述步骤”“回家能自己给子女发一次视频”。只说“提高使用能力”“让老人会用”而说不出怎么算学会，等于没回应设问；把“参加人数”“满意度打分”当成学会的证据，依据不足。\n\n3. **关键动作落到具体的人** 核对摸底、授课、陪练、答疑各由谁承担：社区工作者入户摸排、志愿者一对一结对、老人中的“小老师”互教、家属同步辅导，这些答法都成立，重点看分工是否交代清楚。只写“邀请专家办讲座”“组织多场活动”而不说谁陪老人反复练，环节再多也换不来实效。\n\n4. **在资源和限制中做取舍** 看是否处理了本题真实的难处：老人怕点错、怕被骗、记不住、到场时段受限、师资与人数比紧张。有一处具体应对即可，例如小班分组、按基础分班、先只教最常用的一两个功能、发大字步骤图；不必求全，不同取舍都能讲通。\n\n5. **效果检查要有培训之后的证据** 看是否安排了课后验证：现场实操过关、几天后电话回访、老人回家独立完成一次、家属或结对志愿者反馈、设二次答疑课。这些是关键要求；只统计到场人数或发问卷打勾，证明不了老人真的会用。\n\n6. **持续可问的渠道与安全底线** 培训结束后老人遇到问题找谁，有没有微信群、社区咨询点、固定答疑日，这是“确保实效”的关键一环；防诈骗提醒、不代替老人操作、不索要密码和验证码属于值得肯定的做法，缺了要点出但不算致命。点评时据此说明哪处值得保留、最影响结果的一处遗漏是什么，并给一个下次能照做的小练习，例如把“学会的标准”改写成一句可当场验证的话；只凭文字作答，不评价语速和语音，若要给练习预估分，写明依据哪几条表现、哪里还不确定。",
+        "source": {
+          "type": "legacy_trial",
+          "topic": "events",
+          "number": "0489",
+          "verified": false,
+          "reference": "release 1.12.0",
+          "statement": "开口练磨题工作台"
+        },
+        "status": "trial",
+        "version": 0,
+        "category": "计划组织"
+      },
+      "attemptId": "5834b2f7-4930-402d-a8d0-670b1e21546a",
+      "status": "ready",
+      "transcript": {
+        "id": "e7fea700-b8a2-42ce-987f-05a8a48be2f3",
+        "text": "报名时，我先问每位老人最想自己办了件事，按需要分小组，老师示范你一次，再请老人利用练习账户亲手操作志愿者只在旁边提示，下周让院意对老人再来读一试一次，看还有哪个步骤困难。",
+        "source": "asr",
+        "reliability": "complete",
+        "segments": [
+          {
+            "text": "报名时，我先问每位老人最想自己办了件事，按需要分小组，老师示范你一次，再请老人利用练习账户亲手操作志愿者只在旁边提示，下周让院意对老人再来读一试一次，看还有哪个步骤困难。",
+            "endMs": 17518,
+            "startMs": 288
+          }
+        ]
+      },
+      "report": {
+        "id": "d0b20cef-fdff-4dc8-9873-3a39c81c0741",
+        "gaps": [
+          {
+            "id": "g1",
+            "why": "需求没具体化，分班和内容就难以对准真正不会的事，影响培训实效。",
+            "title": "需求摸底停在“最想办的事”，未落到具体场景和基础差异",
+            "detail": "已有逐人询问和按需分组，但“最想自己办了件事”没有落到挂号、缴费、扫码、视频通话等具体场景，也没说记录老人现有基础；后续课程内容仍可能凭感觉安排。",
+            "evidence": [
+              {
+                "end": 19,
+                "endMs": 17518,
+                "quote": "报名时，我先问每位老人最想自己办了件事",
+                "start": 0,
+                "timing": "segment",
+                "startMs": 288,
+                "transcriptVersionId": "e7fea700-b8a2-42ce-987f-05a8a48be2f3"
+              }
+            ]
+          },
+          {
+            "id": "g2",
+            "why": "没有学会标准，就无法判断培训是否真的让老人跨越了数字障碍，容易用到场或感觉代替效果。",
+            "title": "没有一句可验证的“学会标准”",
+            "detail": "回答只安排看还剩哪些步骤困难，没有写出“结课时老人独立完成一次什么并复述步骤”或“回家能自己发一次视频”这类可检验标准。",
+            "evidence": [
+              {
+                "end": 85,
+                "endMs": 17518,
+                "quote": "看还有哪个步骤困难。",
+                "start": 75,
+                "timing": "segment",
+                "startMs": 288,
+                "transcriptVersionId": "e7fea700-b8a2-42ce-987f-05a8a48be2f3"
+              }
+            ]
+          },
+          {
+            "id": "g3",
+            "why": "课后检查缺少独立完成和回家迁移的证据，无法证明老人真的会用。",
+            "title": "课后检查缺少独立完成和回家迁移的证据",
+            "detail": "虽然安排了下周再来，但没有说明这次检查是让老人独立操作、谁记录、未通过怎么办，也没有几天后电话回访或家属、结对志愿者反馈。",
+            "evidence": [
+              {
+                "end": 74,
+                "endMs": 17518,
+                "quote": "下周让院意对老人再来读一试一次",
+                "start": 59,
+                "timing": "segment",
+                "startMs": 288,
+                "transcriptVersionId": "e7fea700-b8a2-42ce-987f-05a8a48be2f3"
+              }
+            ]
+          },
+          {
+            "id": "g4",
+            "why": "如果老人多、志愿者少，部分老人可能轮不到亲手练，实效无法保证。",
+            "title": "陪练分工与人数比例没有交代，难以保证每位老人练到手",
+            "detail": "写了志愿者只提示、不代操作，这是好做法；但没交代志愿者人数、如何结对，也没提老人小老师或家属同步辅导。",
+            "evidence": [
+              {
+                "end": 58,
+                "endMs": 17518,
+                "quote": "志愿者只在旁边提示",
+                "start": 49,
+                "timing": "segment",
+                "startMs": 288,
+                "transcriptVersionId": "e7fea700-b8a2-42ce-987f-05a8a48be2f3"
+              }
+            ]
+          },
+          {
+            "id": "g5",
+            "why": "缺持续可问的渠道，老人回家一卡住就可能放弃；缺安全底线也增加受骗风险。",
+            "title": "缺少培训后的持续咨询渠道和安全底线",
+            "detail": "全程只出现一次“下周再来”的复查，没有说明培训结束后老人遇到问题找谁，也没有防诈骗提醒、不索要密码验证码的边界。",
+            "evidence": [
+              {
+                "end": 85,
+                "endMs": 17518,
+                "quote": "下周让院意对老人再来读一试一次，看还有哪个步骤困难。",
+                "start": 59,
+                "timing": "segment",
+                "startMs": 288,
+                "transcriptVersionId": "e7fea700-b8a2-42ce-987f-05a8a48be2f3"
+              }
+            ]
+          }
+        ],
+        "status": "ready",
+        "actions": [
+          {
+            "id": "a1",
+            "text": "保留报名时逐人询问和按需分组；把每个人要办的具体事、现有基础记下来，课程只围绕最常用的一两件事设计，按基础分层。",
+            "findingIds": [
+              "g1"
+            ]
+          },
+          {
+            "id": "a2",
+            "text": "保留老师示范、练习账户实操、志愿者只提示不代点；按老人人数配足志愿者并一对一结对，给每位老人设一个当场可验证标准——独立完成报名时选的那件事一遍，才算过关。",
+            "findingIds": [
+              "g2",
+              "g4"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "保留下周再来的复查安排；改成一周后独立操作同一件事并记录卡点，未通过者一对一补练，电话回访确认回家能独立完成，同时留下微信群或社区咨询点和防骗提醒。",
+            "findingIds": [
+              "g3",
+              "g5"
+            ]
+          }
+        ],
+        "overall": "回答已抓住报名时逐人询问、按需分组、老师示范后用练习账户实操、志愿者只提示、下周复看困难步骤这些有效动作。但全文没有一句可当场验证的“学会标准”，课后检查也未说明如何证明老人能独立完成；陪练分工、持续咨询渠道和防骗安全底线也未交代，所以“确保实效”的证据链仍不完整。",
+        "rewrite": {
+          "text": "报名时，我先问每位老人最想自己办了件事，按需要分小组并记录每位老人具体要办的事和现有基础，老师先完整示范一次，再请老人用练习账户亲手操作，志愿者只在旁边提示、不代点；每位老人至少独立完成一遍自己报名时说的那件事，一周后请老人再来现场独立操作一次同一件事，志愿者记录卡在哪一步；没通过的安排一对一补练，并电话回访确认回家能自己完成。同时告知老人以后有问题可在社区咨询点或微信群里问，并提醒不把密码和验证码告诉陌生人。",
+          "changes": [
+            {
+              "patchIds": [
+                "p1"
+              ],
+              "operation": "insert",
+              "revisedRange": [
+                26,
+                44
+              ],
+              "originalRange": [
+                26,
+                26
+              ]
+            },
+            {
+              "patchIds": [
+                "p2"
+              ],
+              "operation": "insert",
+              "revisedRange": [
+                47,
+                50
+              ],
+              "originalRange": [
+                29,
+                29
+              ]
+            },
+            {
+              "patchIds": [
+                "p2"
+              ],
+              "operation": "delete",
+              "revisedRange": [
+                52,
+                52
+              ],
+              "originalRange": [
+                31,
+                32
+              ]
+            },
+            {
+              "patchIds": [
+                "p2"
+              ],
+              "operation": "delete",
+              "revisedRange": [
+                59,
+                59
+              ],
+              "originalRange": [
+                39,
+                40
+              ]
+            },
+            {
+              "patchIds": [
+                "p2"
+              ],
+              "operation": "insert",
+              "revisedRange": [
+                68,
+                69
+              ],
+              "originalRange": [
+                49,
+                49
+              ]
+            },
+            {
+              "patchIds": [
+                "p2"
+              ],
+              "operation": "insert",
+              "revisedRange": [
+                78,
+                105
+              ],
+              "originalRange": [
+                58,
+                58
+              ]
+            },
+            {
+              "patchIds": [
+                "p3"
+              ],
+              "operation": "replace",
+              "revisedRange": [
+                106,
+                107
+              ],
+              "originalRange": [
+                59,
+                60
+              ]
+            },
+            {
+              "patchIds": [
+                "p3"
+              ],
+              "operation": "replace",
+              "revisedRange": [
+                108,
+                110
+              ],
+              "originalRange": [
+                61,
+                65
+              ]
+            },
+            {
+              "patchIds": [
+                "p3"
+              ],
+              "operation": "replace",
+              "revisedRange": [
+                114,
+                120
+              ],
+              "originalRange": [
+                69,
+                70
+              ]
+            },
+            {
+              "patchIds": [
+                "p3"
+              ],
+              "operation": "delete",
+              "revisedRange": [
+                121,
+                121
+              ],
+              "originalRange": [
+                71,
+                73
+              ]
+            },
+            {
+              "patchIds": [
+                "p3"
+              ],
+              "operation": "insert",
+              "revisedRange": [
+                122,
+                126
+              ],
+              "originalRange": [
+                74,
+                74
+              ]
+            },
+            {
+              "patchIds": [
+                "p3"
+              ],
+              "operation": "replace",
+              "revisedRange": [
+                127,
+                134
+              ],
+              "originalRange": [
+                75,
+                78
+              ]
+            },
+            {
+              "patchIds": [
+                "p3"
+              ],
+              "operation": "replace",
+              "revisedRange": [
+                135,
+                136
+              ],
+              "originalRange": [
+                79,
+                80
+              ]
+            },
+            {
+              "patchIds": [
+                "p3"
+              ],
+              "operation": "replace",
+              "revisedRange": [
+                137,
+                164
+              ],
+              "originalRange": [
+                81,
+                84
+              ]
+            },
+            {
+              "patchIds": [
+                "p3"
+              ],
+              "operation": "insert",
+              "revisedRange": [
+                165,
+                207
+              ],
+              "originalRange": [
+                85,
+                85
+              ]
+            }
+          ],
+          "patches": [
+            {
+              "id": "p1",
+              "reason": "把按需分组落到可记录的具体场景和基础差异，便于确定教哪些功能和怎么分层。",
+              "actionIds": [
+                "a1"
+              ],
+              "sourceEnd": 26,
+              "sourceQuote": "按需要分小组",
+              "sourceStart": 20,
+              "replacementText": "按需要分小组并记录每位老人具体要办的事和现有基础"
+            },
+            {
+              "id": "p2",
+              "reason": "保留示范、实操和志愿者只提示，补上可当场检验的独立完成标准，避免只看老师操作。",
+              "actionIds": [
+                "a2"
+              ],
+              "sourceEnd": 58,
+              "sourceQuote": "老师示范你一次，再请老人利用练习账户亲手操作志愿者只在旁边提示",
+              "sourceStart": 27,
+              "replacementText": "老师先完整示范一次，再请老人用练习账户亲手操作，志愿者只在旁边提示、不代点；每位老人至少独立完成一遍自己报名时说的那件事"
+            },
+            {
+              "id": "p3",
+              "reason": "把复看改成有独立完成证据的复查，并补上未通过处理和持续咨询、防骗底线。",
+              "actionIds": [
+                "a3"
+              ],
+              "sourceEnd": 85,
+              "sourceQuote": "下周让院意对老人再来读一试一次，看还有哪个步骤困难。",
+              "sourceStart": 59,
+              "replacementText": "一周后请老人再来现场独立操作一次同一件事，志愿者记录卡在哪一步；没通过的安排一对一补练，并电话回访确认回家能自己完成。同时告知老人以后有问题可在社区咨询点或微信群里问，并提醒不把密码和验证码告诉陌生人。"
+            }
+          ],
+          "sourceTranscriptVersionId": "e7fea700-b8a2-42ce-987f-05a8a48be2f3"
+        },
+        "strengths": [
+          {
+            "id": "s1",
+            "why": "能把课程和分组对准老人自己的使用目标，比统一讲座更可能让老人愿意学、用得上。",
+            "title": "报名时逐人问目标并按需分组",
+            "detail": "不是笼统排课，而是先问每位老人最想自己办的事，再按需要分小组，需求起点落到个人。",
+            "evidence": [
+              {
+                "end": 26,
+                "endMs": 17518,
+                "quote": "报名时，我先问每位老人最想自己办了件事，按需要分小组",
+                "start": 0,
+                "timing": "segment",
+                "startMs": 288,
+                "transcriptVersionId": "e7fea700-b8a2-42ce-987f-05a8a48be2f3"
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "why": "能减少只听不练和被代操作，让老人在低风险环境里形成操作记忆。",
+            "title": "示范后用练习账户实操，志愿者只提示",
+            "detail": "安排老师示范一次，再让老人用练习账户亲手操作，志愿者只在旁边提示，保留了老人自己动手的环节。",
+            "evidence": [
+              {
+                "end": 58,
+                "endMs": 17518,
+                "quote": "老师示范你一次，再请老人利用练习账户亲手操作志愿者只在旁边提示",
+                "start": 27,
+                "timing": "segment",
+                "startMs": 288,
+                "transcriptVersionId": "e7fea700-b8a2-42ce-987f-05a8a48be2f3"
+              }
+            ]
+          },
+          {
+            "id": "s3",
+            "why": "有复训和复查意识，能为后续补练提供入口；但检查标准还需具体化。",
+            "title": "已有下周复看困难步骤的安排",
+            "detail": "回答提出下周让老人再来一次，查看还有哪个步骤困难，说明不是培训结束就撒手。",
+            "evidence": [
+              {
+                "end": 85,
+                "endMs": 17518,
+                "quote": "下周让院意对老人再来读一试一次，看还有哪个步骤困难。",
+                "start": 59,
+                "timing": "segment",
+                "startMs": 288,
+                "transcriptVersionId": "e7fea700-b8a2-42ce-987f-05a8a48be2f3"
+              }
+            ]
+          }
+        ],
+        "provenance": {
+          "model": "deepseek-flash",
+          "scope": "complete",
+          "callId": "f6d2b1dd-c266-41e5-acbd-80653abc40eb",
+          "rubric": true,
+          "questionId": "xj0489",
+          "rubricDigest": "0f411c1ab87b1bd0afda3143eb4dac8640a03299b8eb80833659be840fd16666",
+          "promptVersion": "coaching.v2.2",
+          "previousCallId": "6a62307f-3359-410a-8235-14ea36237b0c",
+          "questionVersion": 0,
+          "questionVersionId": "07a94399-2eac-459f-8af4-e15483071a67",
+          "transcriptVersionId": "e7fea700-b8a2-42ce-987f-05a8a48be2f3"
+        },
+        "schemaVersion": "coaching.v2"
+      }
+    }
+  ],
+  "summary": null,
+  "boundaries": [
+    {
+      "itemId": null,
+      "kind": "recording_ready",
+      "positionMs": 0,
+      "at": "2026-12-06T05:55:39.735Z"
+    },
+    {
+      "itemId": "13a00e23-4f6b-4dc6-8179-57b340eba801",
+      "kind": "answer_start",
+      "positionMs": 0,
+      "at": "2026-12-06T05:55:39.754Z"
+    },
+    {
+      "itemId": "13a00e23-4f6b-4dc6-8179-57b340eba801",
+      "kind": "answer_end",
+      "positionMs": 17518,
+      "at": "2026-12-06T05:55:57.333Z"
+    }
+  ],
+  "processingEvents": [
+    {
+      "kind": "started",
+      "detail": {
+        "ruleVersion": "meeting.2026-12-06.1"
+      },
+      "at": "2026-12-06T05:55:39.611Z"
+    },
+    {
+      "kind": "awaiting_upload",
+      "detail": {
+        "reason": "submit"
+      },
+      "at": "2026-12-06T05:55:57.315Z"
+    },
+    {
+      "generation": 1,
+      "stage": "media",
+      "status": "queued",
+      "at": "2026-12-06T05:55:57.471Z"
+    },
+    {
+      "generation": 1,
+      "stage": "media",
+      "status": "running",
+      "at": "2026-12-06T05:55:57.750Z"
+    },
+    {
+      "generation": 1,
+      "stage": "upload",
+      "status": "accepted",
+      "at": "2026-12-06T05:55:58.857Z"
+    },
+    {
+      "generation": 1,
+      "stage": "asr",
+      "status": "queued",
+      "at": "2026-12-06T05:55:58.857Z"
+    },
+    {
+      "generation": 1,
+      "stage": "media",
+      "status": "ready",
+      "at": "2026-12-06T05:55:58.857Z"
+    },
+    {
+      "generation": 1,
+      "stage": "asr",
+      "status": "running",
+      "at": "2026-12-06T05:55:58.967Z"
+    },
+    {
+      "generation": 1,
+      "stage": "assessing",
+      "status": "queued",
+      "at": "2026-12-06T05:56:07.544Z"
+    },
+    {
+      "generation": 1,
+      "stage": "asr",
+      "status": "ready",
+      "at": "2026-12-06T05:56:07.544Z"
+    },
+    {
+      "generation": 1,
+      "stage": "assessing",
+      "status": "running",
+      "at": "2026-12-06T05:56:07.601Z"
+    },
+    {
+      "generation": 1,
+      "stage": "rewriting",
+      "status": "queued",
+      "at": "2026-12-06T05:56:46.223Z"
+    },
+    {
+      "generation": 1,
+      "stage": "assessing",
+      "status": "ready",
+      "at": "2026-12-06T05:56:46.223Z"
+    },
+    {
+      "generation": 1,
+      "stage": "rewriting",
+      "status": "running",
+      "at": "2026-12-06T05:56:46.461Z"
+    },
+    {
+      "generation": 1,
+      "stage": "validating",
+      "status": "queued",
+      "at": "2026-12-06T05:57:11.387Z"
+    },
+    {
+      "generation": 1,
+      "stage": "rewriting",
+      "status": "ready",
+      "at": "2026-12-06T05:57:11.387Z"
+    },
+    {
+      "generation": 1,
+      "stage": "validating",
+      "status": "running",
+      "at": "2026-12-06T05:57:11.447Z"
+    },
+    {
+      "generation": 1,
+      "stage": "validating",
+      "status": "ready",
+      "at": "2026-12-06T05:57:11.459Z"
+    }
+  ],
+  "settlements": [
+    {
+      "id": "d36ebf67-1956-4702-9bb6-f2537ebffad7",
+      "kind": "consume",
+      "reference": "19370398-cddf-4f0d-a4b4-cacc2345a718",
+      "amount": -1,
+      "reason": "完整报告交付",
+      "createdAt": "2026-12-06T05:57:11.459Z"
+    }
+  ],
+  "parentAttemptId": "f209488a-63e1-46ad-ac98-34844fc6f7e7"
+}

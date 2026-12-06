@@ -1,0 +1,15 @@
+{
+  "environment": "本机独立会议环境 / NestJS HTTP、PostgreSQL、pg-boss、版本化私有本地材料目录",
+  "data": "项目已标注模拟的合成配音，照实际时长提交。程序回放，不是真机麦克风测量。",
+  "clips": [
+    "phone-b"
+  ],
+  "sha256": "076483a78cd0dcd257d7c42c6dd381a2da7d37c4a210b54ed00e6b1f1821a084",
+  "durationMs": 17518,
+  "sessionId": "19370398-cddf-4f0d-a4b4-cacc2345a718",
+  "uploadId": "78db7f2a-996e-42fe-882c-1a009d6e6d05",
+  "receipt": "92871ae5-0651-4e78-b164-88eb2776fd3a",
+  "arrivedAt": "2026-12-06T05:55:57.440Z",
+  "callback": "客户端主动确认",
+  "parentAttemptId": "f209488a-63e1-46ad-ac98-34844fc6f7e7"
+}

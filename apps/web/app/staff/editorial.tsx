@@ -1,12 +1,15 @@
 'use client';
-import React,{useState} from 'react';
+import React,{useState,useEffect} from 'react';
 import {Alert,Empty,Form,Row,Select,Table,Tag,api,f,options,print,sel,useLoad} from './ui';
 export type Props={me:Row;meta:Row;tick:number;refresh:()=>void};
 const rubricKeys=[['focus','主要考察什么'],['evidence','用哪些原话支持判断'],['alternatives','可接受的不同思路'],['limits','常见问题和判断边界'],['examples','示例与必需项的区别'],['rewrite','应保留什么、不得虚构什么']];
 export function Editorial({me,meta,tick,refresh}:Props){
  const [id,set]=useState(''),[filter,search]=useState('');
  const detail=useLoad(id?'ops/versions/'+id:null,tick),r=detail.data,v=r?.version;
- const proposals=useLoad(id?'ops/versions/'+id+'/proposals':null,tick);
+ const [poll,setPoll]=useState(0);
+ const proposals=useLoad(id?'ops/versions/'+id+'/proposals':null,tick+poll);
+ const generating=proposals.data?.some((p:Row)=>['queued','running','retryable_failed'].includes(p.state));
+ useEffect(()=>{if(!generating)return;const timer=setInterval(()=>setPoll(n=>n+1),6000);return()=>clearInterval(timer);},[generating]);
  const [caseId,setCase]=useState('');const study=useLoad('ops/study',tick),caseDetail=useLoad(caseId?'ops/cases/'+caseId:null,tick);
  const visible=meta.questions.filter((x:Row)=>!filter||(x.title+' '+x.question_id+' '+x.category).includes(filter));
  const editor=['pm','ops'].includes(me.role),teacher=['teacher1','teacher2'].includes(me.role);

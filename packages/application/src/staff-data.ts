@@ -43,7 +43,8 @@ export async function claimRequest(c:Db,u:Actor,id:string){
 export async function scopeCounts(c:Db,u:Actor,id:string){
   role(u,['ops','cto','pm']);const r=await one(c,'SELECT * FROM data_requests WHERE id=$1',[uuid(id)]);
   const x=r.account_id;
-  return {scope:r.scope,practice:r.scope!=='research_copies'?await one(c,`SELECT (SELECT count(*) FROM media_assets m JOIN practice_sessions s ON s.id=m.session_id WHERE s.account_id=$1)::int AS media,
+  const legacy=r.scope==='research_copies'?null:await one(c,'SELECT count(*)::int records FROM active_legacy_attempts a JOIN legacy_devices d USING(device_hash) WHERE d.bound_account_id=$1',[x]);
+  return {scope:r.scope,legacy,practice:r.scope!=='research_copies'?await one(c,`SELECT (SELECT count(*) FROM media_assets m JOIN practice_sessions s ON s.id=m.session_id WHERE s.account_id=$1)::int AS media,
     (SELECT count(*) FROM transcript_versions t JOIN attempts a ON a.id=t.attempt_id WHERE a.account_id=$1)::int transcripts,
     (SELECT count(*) FROM reports t JOIN attempts a ON a.id=t.attempt_id WHERE a.account_id=$1)::int reports`,[x]):null,
     research:r.scope!=='practice_materials'?await one(c,`SELECT count(DISTINCT c.id)::int cases,count(DISTINCT a.id)::int answers,count(DISTINCT r.id)::int runs
@@ -57,7 +58,7 @@ async function detach(c:Db,u:Actor,id:string,signature:string){
   const r=await one(c,'SELECT * FROM data_requests WHERE id=$1 FOR UPDATE',[uuid(id)]);
   if(r.kind!=='delete'||signature!==r.id)bad('删除需要对应申请号确认。');
   if(!r.handler_id)conflict('请先认领并查看范围。');
-  if(['done','shared_review','erasing_objects'].includes(r.state))return;
+  if(['done','shared_review','legacy_review','erasing_objects'].includes(r.state))return;
   await one(c,'SELECT id FROM users WHERE id=$1 FOR UPDATE',[r.account_id]);
   const before=await scopeCounts(c,u,id);let shared=0;
   const cases=(await list(c,'SELECT id FROM research_cases WHERE account_id=$1 FOR UPDATE',[r.account_id])).map(i=>i.id);
@@ -73,6 +74,7 @@ async function detach(c:Db,u:Actor,id:string,signature:string){
     const media=await list(c,'SELECT object_ref FROM media_assets WHERE session_id=ANY($1::uuid[]) UNION SELECT object_ref FROM upload_sessions WHERE session_id=ANY($1::uuid[])',[sessionIds]);
     await retainJobs(c,id,media.map(x=>x.object_ref));
     await c.query('DELETE FROM mock_summaries WHERE session_id=ANY($1::uuid[])',[sessionIds]);
+    await c.query('DELETE FROM report_review_notes n USING reports r,attempts a WHERE n.report_id=r.id AND r.attempt_id=a.id AND a.account_id=$1',[r.account_id]);
     await c.query('DELETE FROM reports USING attempts a WHERE reports.attempt_id=a.id AND a.account_id=$1',[r.account_id]);
     await c.query('DELETE FROM transcript_versions USING attempts a WHERE transcript_versions.attempt_id=a.id AND a.account_id=$1',[r.account_id]);
     await c.query('DELETE FROM attempt_media USING attempts a WHERE attempt_media.attempt_id=a.id AND a.account_id=$1',[r.account_id]);
@@ -97,7 +99,7 @@ async function detach(c:Db,u:Actor,id:string,signature:string){
     await c.query('DELETE FROM research_cases WHERE id=ANY($1::uuid[])',[cases]);
     await c.query("UPDATE consent_records SET revoked_at=now(),revoked_by=$2 WHERE account_id=$1 AND purpose IN('research','public_case') AND revoked_at IS NULL",[r.account_id,u.id]);
   }
-  const result={before,sharedMediaAwaitingReview:shared,backups:'历史备份未同步删除，待对应恢复点过期或专门处理。',preserved:['共享题目及版本','额度及操作凭据']};
+  const result={before,sharedMediaAwaitingReview:shared,legacyAwaitingReview:before.legacy?.records||0,backups:'历史备份未同步删除，待对应恢复点过期或专门处理。',preserved:['共享题目及版本','额度及操作凭据']};
   await c.query("UPDATE data_requests SET state='erasing_objects',result=$2,updated_at=now() WHERE id=$1",[id,json(result)]);
   await audit(c,u,'data.detached',id,{scope:r.scope,shared});
 }
@@ -116,7 +118,7 @@ export async function executeData(u:Actor,id:string,b:Body){
   return tx(async c=>{
     const remain=await one(c,'SELECT count(*)::int pending FROM data_object_jobs WHERE request_id=$1 AND done_at IS NULL',[id]);
     const row=await one(c,'SELECT result FROM data_requests WHERE id=$1 FOR UPDATE',[id]);
-    const state=remain.pending?'erasing_objects':row.result?.sharedMediaAwaitingReview?'shared_review':'done';
+    const state=remain.pending?'erasing_objects':row.result?.sharedMediaAwaitingReview?'shared_review':row.result?.legacyAwaitingReview?'legacy_review':'done';
     await c.query('UPDATE data_requests SET state=$2,updated_at=now() WHERE id=$1',[id,state]);return {id,state,remainingObjects:remain.pending,result:row.result};
   });
 }

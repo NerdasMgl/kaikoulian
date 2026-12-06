@@ -35,7 +35,12 @@ export class BrowserRecorder implements CapturePort {
     const m=this.media;if(!m)throw Error('麦克风未就绪。');let sequence=0;
     m.ondataavailable=event=>{if(!event.data.size)return;const index=sequence++;this.pending=this.pending.then(()=>this.storage.append(draft,index,event.data)).catch(e=>{this.persistenceError=e;if(!this.closing)onInterrupt()})};
     m.onerror=()=>{if(!this.closing)onInterrupt()};if(this.stream)for(const track of this.stream.getAudioTracks())track.onended=()=>{if(!this.closing)onInterrupt()};
-    await new Promise<void>((ok,no)=>{m.onstart=()=>{this.started=performance.now();ok()};try{m.start(500)}catch(e){no(e)}});
+    await new Promise<void>((ok,no)=>{
+      const timeout=setTimeout(()=>no(Error('浏览器未确认麦克风开始录音。')),3500);
+      m.onstart=()=>{clearTimeout(timeout);this.started=performance.now();m.onerror=()=>{if(!this.closing)onInterrupt()};ok()};
+      m.onerror=()=>{clearTimeout(timeout);no(Error('浏览器启动录音失败。'))};
+      try{m.start(500)}catch(e){clearTimeout(timeout);no(e)}
+    });
     if(m.state!=='recording')throw Error('浏览器没有确认开始录音。');
   }
   position(){return this.started?Math.max(0,Math.round((this.ended??performance.now())-this.started)):0}

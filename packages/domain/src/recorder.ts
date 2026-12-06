@@ -17,13 +17,19 @@ export class CaptureSession {
   async event(type:CaptureEvent,itemId?:string,positionMs=this.recorder.position()){
     return this.api.post('/sessions/'+this.session.id+'/events',{requestId:this.uid(),type,itemId,positionMs:Math.max(0,Math.round(positionMs))});
   }
+  private starting?:Promise<void>;
   async respond(){
     if(this.busy||this.closed||this.answering)return;
     if(this.remaining()<=0){await this.end('timeout');return}
     this.busy=true;this.onChange();
     try{
-      if(!this.recording){await this.recorder.start(this.draft,()=>{void this.end('interrupt').catch(()=>{})});this.recording=true;await this.event('recording_ready',undefined,0);}
-      await this.event('answer_start',this.session.items[this.current].id); this.answering=true;
+      if(!this.recording){
+        this.starting=this.recorder.start(this.draft,()=>{void this.end('interrupt').catch(()=>{})});
+        await this.starting; this.recording=true;if(this.closed)return;
+        await this.event('recording_ready',undefined,0);
+      }
+      if(this.closed)return;
+      await this.event('answer_start',this.session.items[this.current].id); if(!this.closed)this.answering=true;
     }catch(e){await this.end('interrupt').catch(()=>{});throw e}
     finally{this.busy=false;this.onChange()}
   }
@@ -32,7 +38,7 @@ export class CaptureSession {
     if(this.remaining()<=0){await this.end('timeout');return}
     if(this.current===this.session.items.length-1){await this.end('submit');return}
     this.busy=true;this.onChange();const mark=this.recorder.position();
-    try{await this.event('answer_end',this.session.items[this.current].id,mark); this.answering=false;this.current++;
+    try{await this.event('answer_end',this.session.items[this.current].id,mark); this.answering=false;if(this.closed)return;this.current++;
       if(this.session.thinking==='concentrated'){await this.event('answer_start',this.session.items[this.current].id,mark);this.answering=true}
     }catch(e){await this.end('interrupt').catch(()=>{});throw e}
     finally{this.busy=false;this.onChange()}
@@ -42,7 +48,8 @@ export class CaptureSession {
   end(reason:Reason):Promise<void>{return this.ending??=this.finalize(reason)}
   private async finalize(reason:Reason){
     this.closed=true;this.draft.positionMs=Math.max(0,Math.round(this.recorder.position()));this.draft.reason=reason;this.onChange();
-    if(this.recording){try{await this.recorder.stop(this.draft)}catch{reason='interrupt';this.draft.reason=reason}}
+    if(this.starting)await this.starting.catch(()=>{});
+    if(this.recording||this.starting){try{await this.recorder.stop(this.draft)}catch{reason='interrupt';this.draft.reason=reason}}
     this.recorder.dispose(); this.draft.phase=reason==='interrupt'?'interrupted':'finished';this.draft.finishedAt=Date.now();
     await this.store.save(this.draft);
     if(this.answering){await this.event('answer_end',this.session.items[this.current].id,this.draft.positionMs).catch(()=>{});this.answering=false}

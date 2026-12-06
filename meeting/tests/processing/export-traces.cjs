@@ -8,15 +8,16 @@ async function run() {
     throw Error('Requires local meeting environment');
   const dir = 'meeting/evidence/processing',
     cases = {};
+  const repeat = process.argv[2] === '--repeat';
   const p = new Pool({ connectionString: process.env.DATABASE_URL });
   try {
-    for (const mode of ['single', 'mock']) {
+    for (const mode of repeat ? ['repeat'] : ['single', 'mock']) {
       const { sessionId } = JSON.parse(await readFile(dir + '/' + mode + '-delivery.json', 'utf8'));
       const verified = await p.query(
         'select u.simulated,s.mode from practice_sessions s join users u on u.id=s.account_id where s.id=$1',
         [sessionId],
       );
-      if (!verified.rows[0]?.simulated || verified.rows[0].mode !== mode)
+      if (!verified.rows[0]?.simulated || verified.rows[0].mode !== (repeat ? 'single' : mode))
         throw Error('Source identity is not the declared simulation');
       const calls = (
         await p.query(
@@ -28,6 +29,12 @@ async function run() {
           [sessionId],
         )
       ).rows;
+      if (repeat) {
+        for (const version of ['coaching.v2.2/assess', 'coaching.v2.2/review']) {
+          if (!calls.some(c => c.promptVersion === version && c.httpStatus === 200 && c.actualModel && c.usage && c.responseObjectVersion))
+            throw Error('Missing completed frozen prompt call: ' + version);
+        }
+      }
       const stages = (
         await p.query(
           `select p.id as "runId", p.stage,p.status,p.scope_id as "scopeId",p.job_id as "jobId",
@@ -46,7 +53,7 @@ async function run() {
       cases[mode] = { sessionId, media, calls, stages };
     }
     await writeFile(
-      dir + '/model-and-stage-traces.json',
+      dir + (repeat ? '/repeat-model-traces.json' : '/model-and-stage-traces.json'),
       JSON.stringify(
         {
           collectedAt: new Date().toISOString(),
