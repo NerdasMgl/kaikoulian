@@ -1,5 +1,6 @@
 'use client';
 import React,{useState,useEffect} from 'react';
+import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import type {Props} from './editorial';
 import {studioPath,Alert,RecordPage,Empty,Form,Row,Select,Table,Tag,TextReport,api,enumOpts,f,options,print,sel,useLoad} from './ui';
@@ -25,7 +26,7 @@ export function Study({me,meta,tick,refresh,route}:Props){
  if(!id){
  if(!data)return info.error?<Alert text={info.error}/>:<p role="status">正在读取课堂记录…</p>;
  const cases=data.cases.filter((c:Row)=>!c.simulated);
- return <><p className="ks-note">{cases.length?'有权限查看的真实考生记录 '+cases.length+' 份。':'还没有真实课堂测试记录。'} 模拟考生记录 {data.cases.length-cases.length} 份。</p>
+ return <><Link className="ks-back" href="/staff/editorial">← 返回题目列表</Link><p className="ks-note">{cases.length?'有权限查看的真实考生记录 '+cases.length+' 份。':'还没有真实课堂测试记录。'} 模拟考生记录 {data.cases.length-cases.length} 份。</p>
  <details><summary>查看参加人数和作答情况</summary><Table rows={data.participants} cols={[[ 'simulated','来源'],['setting','使用条件'],['participants','可识别参与者'],['initial','初答'],['repeat','重答'],['new_question','新题'],['missing_initial','缺初答的个案'],['missing_repeat','缺重答的个案'],['missing_new','缺新题的个案']]}/><p>这里只统计已获同意、且你有权限查看的考生。没有账号的考生用考生编号登记。</p></details>
  <Table rows={data.cases} cols={[['code','考生编号'],['label','班次'],['device','设备'],['answers','作答数'],['simulated','来源']]} href={row=>listPath+'/'+row.id}/>
  {manager&&<><Form title="新建课堂测试" fields={[f('label','班次名称'),f('date','日期','date'),f('build','测试版本'),f('questionScope','题目范围'),f('conditions','测试条件'),f('simulated','模拟演练','check',false)]} onSend={b=>send('ops/batches',b)}/>
@@ -37,7 +38,7 @@ export function Study({me,meta,tick,refresh,route}:Props){
  const selectedAnswer=answer&&caseData?.answers.find((a:Row)=>a.id===answer);
  const invalidChild=caseData&&((answer&&!selectedAnswer)||(run&&!caseData.runs.some((r:Row)=>r.id===run)));
  return <RecordPage title={run?'转写或点评详情':answer?(selectedAnswer?.title||'作答详情'):caseData?'考生记录 '+caseData.item.code:'考生记录'}
-   back={run||answer?casePath:listPath} backLabel={run||answer?'返回考生记录':'返回作答与课堂记录'}
+   back={run||answer?casePath:listPath} backLabel={run||answer?'返回考生记录':'返回历史课堂记录'}
    loading={!caseData||!!run&&!rep&&!invalidChild}
    error={detail.error||(invalidChild?'没有找到这条考生记录下的作答或点评。':report.error)}>
  {caseData&&!invalidChild&&(run?<>{rep&&

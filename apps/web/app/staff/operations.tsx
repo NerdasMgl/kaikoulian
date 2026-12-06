@@ -64,7 +64,7 @@ export function Runtime(props:Props){
  const overview=r.data;
  if(!overview)return r.error?<Alert text={r.error}/>:<p role="status">正在读取场次与事件…</p>;
  return <>
- <h2>场次与事件</h2><Table rows={overview.sessions} cols={[['started_at','开始'],['mode','模式'],['state','状态'],['attempts','已受理作答'],['generation','处理轮次']]} href={item=>'/staff/run/sessions/'+item.id}/>
+ <Table rows={overview.sessions} cols={[['started_at','开始'],['mode','模式'],['state','状态'],['attempts','已受理作答'],['generation','处理轮次']]} href={item=>'/staff/run/sessions/'+item.id}/>
  <h2>处理任务</h2><Table rows={overview.stages} cols={[['stage','阶段'],['status','状态'],['platform','端'],['audio_range','音频长度'],['count','数量'],['elapsed_seconds','平均已知阶段秒数']]}/>
  <details><summary>环境、受理量与队列</summary><p>当前环境 {overview.environment}</p><Table rows={overview.accepted} cols={[[ 'status','材料状态'],['n','数量']]}/><Table rows={overview.queue} cols={[[ 'state','队列状态'],['n','数量']]}/></details>
  <details><summary>使用、复核与恢复记录</summary><Table rows={overview.channel} cols={[[ 'simulated','账号来源'],['source','作答来源'],['initial','初答'],['repeat','重答']]}/><Table rows={overview.quality} cols={[[ 'simulated','判断来源'],['decision','复核结论'],['reviewed_answers','对应作答数']]}/><Table rows={overview.recovery} cols={[[ 'created_at','恢复点'],['schema_version','结构版本'],['object_count','备份文件数']]}/></details>

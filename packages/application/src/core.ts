@@ -238,7 +238,7 @@ export async function release(c: PoolClient, sessionId: string, generation: numb
 export async function assertOwner(c: PoolClient, user: User, id: string, write = false) {
   const r = (
     await c.query(
-      'select * from practice_sessions where account_id=$1 and id=$2' + (write ? ' for update' : ''),
+      'select * from practice_sessions where account_id=$1 and id=$2 and meeting_archived_at IS NULL' + (write ? ' for update' : ''),
       [user.id, uuid(id)],
     )
   ).rows[0];

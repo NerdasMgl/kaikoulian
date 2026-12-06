@@ -104,3 +104,22 @@ export function normalizeTranscriptPunctuation(segments: TranscriptSegment[]) {
   if (corrected.every((part, i) => part.text === segments[i].text)) return null;
   return { text: corrected.map((row) => row.text).join(''), segments: corrected };
 }
+
+export async function clipRecording(bytes: Buffer, interval: Interval) {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'kkl-staff-clip-'));
+  try {
+    const source = path.join(temp, 'source');
+    const output = path.join(temp, 'answer.mp3');
+    const script = path.resolve('services/processing-python/staff_clip.py');
+    await fs.writeFile(source, bytes, { mode: 0o600 });
+    await new Promise<void>((resolve, reject) => {
+      const args = [script, source, output, String(interval.startMs), String(interval.endMs)];
+      const child = spawn(process.env.MEETING_PYTHON || 'python3', args, { stdio: 'ignore', timeout: 45000 });
+      child.once('error', reject);
+      child.once('close', code => code === 0 ? resolve() : reject(Error('未能准备这道题的录音片段')));
+    });
+    return await fs.readFile(output);
+  } finally {
+    await fs.rm(temp, { recursive: true, force: true });
+  }
+}

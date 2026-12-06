@@ -54,9 +54,11 @@ async function fingerprint(c: PoolClient) {
   return tables;
 }
 async function references(c: PoolClient) {
+  const hasReferences = (await c.query("select to_regclass('public.question_reference_submissions') is not null as present")).rows[0].present;
   const result = await c.query(`select object_ref ref, sha256 hash from media_assets
     union all select object_ref,sha256 from legacy_media union all select object_ref,sha256 from class_media
     union all select object_ref,sha256 from staff_archive_media
+    ${hasReferences ? 'union all select object_ref,sha256 from question_reference_submissions' : ''}
     union all select media_ref,media_sha from legacy_attempts where media_ref is not null
     union all select object_ref,null from upload_sessions where object_ref is not null
     union all select request_object,null from model_calls where request_object->>'redacted' is distinct from 'true' union all select response_object,null from model_calls where response_object is not null`);

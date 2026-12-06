@@ -170,9 +170,9 @@ export async function runtime(c:Db,u:Actor){
   const stages=await list(c,`SELECT r.stage,r.status,count(*)::int AS count, d.platform,s.rule_version,
     CASE WHEN m.duration_ms IS NULL THEN 'unknown' WHEN m.duration_ms>=600000 THEN '600s+' WHEN m.duration_ms>=60000 THEN '60–600s' ELSE '<60s' END AS audio_range,
     avg(extract(epoch FROM r.updated_at-r.created_at)) FILTER(WHERE r.status IN('ready','done','failed','final_failed')) AS elapsed_seconds
-    FROM processing_runs r JOIN practice_sessions s ON s.id=r.session_id JOIN devices d ON d.id=s.device_id LEFT JOIN media_assets m ON m.session_id=s.id GROUP BY 1,2,4,5,6 ORDER BY 1,2`);
+    FROM processing_runs r JOIN practice_sessions s ON s.id=r.session_id JOIN devices d ON d.id=s.device_id LEFT JOIN media_assets m ON m.session_id=s.id WHERE s.meeting_archived_at IS NULL GROUP BY 1,2,4,5,6 ORDER BY 1,2`);
   const calls=await list(c,'SELECT id,purpose,prompt_version,requested_model,actual_model,status,http_status,usage,started_at,ended_at,prior_call_id FROM model_calls ORDER BY started_at DESC LIMIT 150');
-  const sessions=await list(c,'SELECT id,mode,state,rule_version,generation,started_at,(SELECT count(*)::int FROM attempts a WHERE a.session_id=s.id) attempts FROM practice_sessions s ORDER BY started_at DESC LIMIT 120');
+  const sessions=await list(c,'SELECT id,mode,state,rule_version,generation,started_at,(SELECT count(*)::int FROM attempts a WHERE a.session_id=s.id) attempts FROM practice_sessions s WHERE s.meeting_archived_at IS NULL ORDER BY started_at DESC LIMIT 120');
   const events=technical?await list(c,'SELECT session_id,stage,status,detail,created_at FROM processing_events ORDER BY id DESC LIMIT 150'):[];
   const research=await list(c,`SELECT c.simulated,count(DISTINCT c.id)::int cases,count(DISTINCT r.assignment_id)::int reviews FROM research_cases c
     LEFT JOIN research_answers a ON a.case_id=c.id LEFT JOIN research_runs u ON u.answer_id=a.id LEFT JOIN review_decisions r ON r.run_id=u.id
@@ -182,7 +182,7 @@ export async function runtime(c:Db,u:Actor){
   const accepted=await list(c,'SELECT status,count(*)::int n FROM upload_sessions GROUP BY status');
   const faults=await list(c,'SELECT l.label,l.recorded_day,l.duration_seconds,l.media_confirmed,l.transcript_stage,l.description,l.origin,w.work_id FROM legacy_anomalies l LEFT JOIN legacy_issue_work w ON w.label=l.label ORDER BY l.label');
   const channel=await list(c,`SELECT u.simulated,coalesce(a.source,'unknown') source,count(*) FILTER(WHERE s.parent_attempt_id IS NULL)::int initial,count(*) FILTER(WHERE s.parent_attempt_id IS NOT NULL)::int repeat
-    FROM attempts a JOIN practice_sessions s ON s.id=a.session_id JOIN users u ON u.id=a.account_id GROUP BY 1,2`);
+    FROM attempts a JOIN practice_sessions s ON s.id=a.session_id JOIN users u ON u.id=a.account_id WHERE s.meeting_archived_at IS NULL GROUP BY 1,2`);
   const quality=await list(c,`SELECT d.simulated,d.decision,count(*)::int decisions,count(DISTINCT r.answer_id)::int reviewed_answers FROM review_decisions d
     JOIN research_runs r ON r.id=d.run_id GROUP BY d.simulated,d.decision`);
   const severity=await list(c,'SELECT severity,category,state,simulation,count(*)::int count FROM work_items WHERE severity IS NOT NULL GROUP BY 1,2,3,4');
@@ -192,7 +192,7 @@ export async function runtimeSession(c:Db,u:Actor,id:string) {
   role(u,deskRoles);
   const session=await one(c,`SELECT id,mode,state,rule_version,generation,started_at,
     (SELECT count(*)::int FROM attempts a WHERE a.session_id=s.id) attempts
-    FROM practice_sessions s WHERE id=$1`,[uuid(id)]);
+    FROM practice_sessions s WHERE id=$1 AND s.meeting_archived_at IS NULL`,[uuid(id)]);
   const events=await list(c,`SELECT id,stage,status,created_at,${u.role==='cto'?'detail':'NULL AS detail'}
     FROM processing_events WHERE session_id=$1 ORDER BY id`,[id]);
   const recording=await list(c,`SELECT id,kind,position_ms,at FROM recording_boundaries

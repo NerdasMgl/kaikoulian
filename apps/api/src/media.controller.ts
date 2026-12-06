@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, Post, Put, Query, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { sendAudio } from './audio-response';
 import { pool } from '../../../packages/db/src';
 import { type User, HttpError, uuid } from '../../../packages/application/src/core';
 import { authorizeUpload, confirmUpload, getUpload } from '../../../packages/application/src/processing';
@@ -66,7 +67,7 @@ export class MediaController {
   async audio(@Req() req: Request & { user: User }, @Param('id') id: string, @Res() res: Response) {
     const r = (
       await pool.query(
-        'SELECT m.object_ref,m.content_type,m.sha256 FROM attempts a JOIN attempt_media l ON l.attempt_id=a.id JOIN media_assets m ON m.id=l.asset_id WHERE a.id=$1 AND a.account_id=$2',
+        'SELECT m.object_ref,m.content_type,m.sha256 FROM attempts a JOIN practice_sessions s ON s.id=a.session_id JOIN attempt_media l ON l.attempt_id=a.id JOIN media_assets m ON m.id=l.asset_id WHERE a.id=$1 AND a.account_id=$2 AND s.meeting_archived_at IS NULL',
         [uuid(id), req.user.id],
       )
     ).rows[0];
@@ -79,42 +80,6 @@ export class MediaController {
     }
     const bytes = await backend.get(r.object_ref);
     if (digest(bytes) !== r.sha256) throw new HttpError(409, '该录音版本校验未通过');
-    res.set({
-      'Content-Type': r.content_type,
-      'Cache-Control': 'private, no-store',
-      'Accept-Ranges': 'bytes',
-      'X-Content-Type-Options': 'nosniff',
-    });
-    const header = req.headers.range;
-    if (!header) {
-      res.status(200).send(bytes);
-      return;
-    }
-    const m = /^bytes=(\d*)-(\d*)$/.exec(header);
-    if (!m || (!m[1] && !m[2])) {
-      res
-        .status(416)
-        .set('Content-Range', 'bytes */' + bytes.length)
-        .end();
-      return;
-    }
-    const start = m[1] ? Number(m[1]) : Math.max(0, bytes.length - Number(m[2]));
-    const end = m[1] && m[2] ? Math.min(bytes.length - 1, Number(m[2])) : bytes.length - 1;
-    if (
-      start > end ||
-      start >= bytes.length ||
-      !Number.isSafeInteger(start) ||
-      !Number.isSafeInteger(end)
-    ) {
-      res
-        .status(416)
-        .set('Content-Range', 'bytes */' + bytes.length)
-        .end();
-      return;
-    }
-    res
-      .set('Content-Range', `bytes ${start}-${end}/${bytes.length}`)
-      .status(206)
-      .send(bytes.subarray(start, end + 1));
+    sendAudio(res, bytes, r.content_type, req.headers.range);
   }
 }

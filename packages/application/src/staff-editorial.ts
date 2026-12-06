@@ -8,12 +8,12 @@ export async function drafts(c:Db,u:Actor) {
     (SELECT count(*)::int FROM review_assignments a JOIN review_decisions j ON j.assignment_id=a.id WHERE a.version_id=v.id) judged
     FROM questions q JOIN LATERAL (SELECT v.* FROM question_versions v WHERE v.question_id=q.id ORDER BY version DESC LIMIT 1) v ON TRUE
     LEFT JOIN editorial_drafts d ON d.question_id=q.id LEFT JOIN question_catalog ec ON ec.question_id=q.id
-    WHERE ($1=ANY(ARRAY['pm','cto','ops']) OR EXISTS (SELECT 1 FROM review_assignments a WHERE a.version_id=v.id AND a.teacher_id=$2))
+    WHERE q.meeting_archived_at IS NULL AND ($1=ANY(ARRAY['pm','cto','ops']) OR EXISTS (SELECT 1 FROM review_assignments a WHERE a.version_id=v.id AND a.teacher_id=$2))
     ORDER BY v.created_at DESC`,[u.role,u.id]);
 }
 async function accessVersion(c:Db,u:Actor,id:string) {
   role(u);
-  return one(c,`SELECT v.* FROM question_versions v WHERE v.id=$1 AND ($2=ANY(ARRAY['pm','cto','ops']) OR EXISTS(SELECT 1 FROM review_assignments a WHERE a.version_id=v.id AND a.teacher_id=$3))`,[uuid(id),u.role,u.id]);
+  return one(c,`SELECT v.* FROM question_versions v JOIN questions q ON q.id=v.question_id WHERE v.id=$1 AND q.meeting_archived_at IS NULL AND ($2=ANY(ARRAY['pm','cto','ops']) OR EXISTS(SELECT 1 FROM review_assignments a WHERE a.version_id=v.id AND a.teacher_id=$3))`,[uuid(id),u.role,u.id]);
 }
 export async function editorialDetail(c:Db,u:Actor,id:string) {
   const version=await accessVersion(c,u,id);
@@ -56,7 +56,7 @@ export async function saveDraft(c:Db,u:Actor,b:Body) {
   await audit(c,u,'draft.saved',v.id,{origin,digest,parentId});return v;
 }
 async function latest(c:Db,id:string) {
-  const v=await one(c,'SELECT v.* FROM question_versions v JOIN questions q ON q.id=v.question_id WHERE v.id=$1 FOR UPDATE OF q',[uuid(id)]);
+  const v=await one(c,'SELECT v.* FROM question_versions v JOIN questions q ON q.id=v.question_id WHERE v.id=$1 AND q.meeting_archived_at IS NULL FOR UPDATE OF q',[uuid(id)]);
   const current=await one(c,'SELECT id FROM question_versions WHERE question_id=$1 ORDER BY version DESC LIMIT 1',[v.question_id]);
   if(current.id!==id) conflict('此稿已经有新版本。');return v;
 }
@@ -86,7 +86,7 @@ export async function judge(c:Db,u:Actor,id:string,b:Body) {
 }
 export async function publication(c:Db,u:Actor,id:string,b:Body) {
   role(u,['pm']);const action=option(b.action,['publish','withdraw'],'操作'),reason=val(b.reason,'操作原因',3000);
-  const v=action==='publish'?await latest(c,id):await one(c,'SELECT v.* FROM question_versions v JOIN questions q ON q.id=v.question_id WHERE v.id=$1 FOR UPDATE OF q',[uuid(id)]);
+  const v=action==='publish'?await latest(c,id):await one(c,'SELECT v.* FROM question_versions v JOIN questions q ON q.id=v.question_id WHERE v.id=$1 AND q.meeting_archived_at IS NULL FOR UPDATE OF q',[uuid(id)]);
   let simulated=u.simulated;
   if(action==='publish') {
     const decisions=await list(c,`SELECT a.teacher_id,j.simulated,j.decision FROM review_assignments a JOIN review_decisions j ON j.assignment_id=a.id

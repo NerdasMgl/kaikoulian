@@ -72,5 +72,33 @@ export function Form({title,fields,submit='保存',onSend,open=false,help}:{titl
 export function Table({rows=[],cols,onPick,href,selected}:{rows:Row[];cols:[string,string][];onPick?:(r:Row)=>void;href?:(r:Row)=>string;selected?:string}){if(!rows.length)return <Empty>暂无相关记录。</Empty>;
   return <div className="ks-table"><table><thead><tr>{cols.map(([k,l])=><th key={k}>{l}</th>)}{(onPick||href)&&<th scope="col"><span className="ks-sr-only">操作</span></th>}</tr></thead><tbody>{rows.map((r,i)=><tr key={r.id||r.question_id||i} data-selected={selected&&(r.id===selected||r.version_id===selected)}>{cols.map(([k])=><td key={k} data-account={['username','owner_name','verifier_name','name'].includes(k)?true:undefined}>{k==='simulated'||k==='simulation'?(r[k]?'模拟':'实际记录'):print(r[k])}</td>)}{href?<td><Link href={href(r)} className="ks-link">查看</Link></td>:onPick&&<td><button type="button" className="ks-link" onClick={()=>onPick(r)}>查看</button></td>}</tr>)}</tbody></table></div>;}
 export function Select({value,onChange,choices,label}:{value:string;onChange:(v:string)=>void;choices:Choice[];label:string}){return <label className="ks-inline"><span>{label}</span><select value={value} onChange={e=>onChange(e.target.value)}><option value="">请选择</option>{choices.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>;}
-export function TextReport({report}:{report:Row|null}){if(!report)return <Empty>暂无已完成的报告。</Empty>;
-  return <article className="ks-report">{report.overall&&<p>{report.overall}</p>}{report.reason&&<p>{report.reason}</p>}{[['strengths','答得好的地方'],['gaps','欠缺之处'],['actions','下次怎么答']].map(([k,t])=><section key={k}><h4>{t}</h4>{(report[k]||[]).map((v:Row,i:number)=><div key={i}><strong>{v.title||v.label||''}</strong><p>{v.detail||v.text||v.explanation||v.advice}</p>{v.why&&<p>{v.why}</p>}{v.absenceBasis&&<p>{v.absenceBasis}</p>}{(v.evidence||v.refs||[]).map((z:Row,j:number)=><blockquote key={j}>{z.quote}</blockquote>)}</div>)}</section>)}{report.rewrite?.text&&<section><h4>完整修改稿</h4><p>{report.rewrite.text}</p>{(report.rewrite.patches||[]).map((x:Row,i:number)=><div key={i}><del>{x.quote||x.sourceQuote}</del> <ins>{x.replacementText}</ins><small>{x.reason}</small></div>)}</section>}</article>;}
+export function TextReport({report}:{report:Row|null}){
+  if(!report)return <Empty>暂无已完成的报告。</Empty>;
+  const findings=[...(report.strengths||[]),...(report.gaps||[])];
+  const groups=[['findings','历史点评'],['strengths','答得好的地方'],['gaps','欠缺之处'],['actions','下次怎么答']];
+  return <article className="ks-report">
+    {report.overall&&<p>{report.overall}</p>}
+    {report.reason&&<p>{report.reason}</p>}
+    {report.nextStep&&<p>{report.nextStep}</p>}
+    {groups.map(([key,title])=>Array.isArray(report[key])&&report[key].length>0&&<section key={key}>
+      <h3>{title}</h3>
+      {report[key].map((entry:Row|string,i:number)=>typeof entry==='string'?<p key={i}>{entry}</p>:<div className="ks-report-entry" key={entry.id||i}>
+        {(entry.title||entry.label)&&<strong>{entry.title||entry.label}</strong>}
+        <p>{entry.detail||entry.text||entry.explanation||entry.advice}</p>
+        {entry.why&&<p>{entry.why}</p>}
+        {entry.absenceBasis&&<p>{entry.absenceBasis}</p>}
+        {(entry.evidence||entry.refs||[]).map((evidence:Row,j:number)=><blockquote key={j}>{evidence.quote}</blockquote>)}
+        {entry.findingIds?.length>0&&<small>依据：{findings.filter((finding:Row)=>entry.findingIds.includes(finding.id)).map((finding:Row)=>finding.title).join('、')}</small>}
+      </div>)}
+    </section>)}
+    {report.rewrite?.text&&<section>
+      <h3>完整修改稿</h3><p>{report.rewrite.text}</p>
+      {!!report.rewrite.patches?.length&&<details>
+        <summary>查看修改对照</summary>
+        {report.rewrite.patches.map((patch:Row,i:number)=><div className="ks-report-entry" key={patch.id||i}>
+          <del>{patch.quote||patch.sourceQuote}</del> <ins>{patch.replacementText}</ins><small>{patch.reason}</small>
+        </div>)}
+      </details>}
+    </section>}
+  </article>;
+}

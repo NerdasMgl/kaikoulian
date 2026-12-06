@@ -161,7 +161,7 @@ export class CoreController {
       `select a.id,a.question_id as "questionId",i.snapshot->>'digest' as "rubricHash",s.parent_attempt_id as "parentAttemptId",
       t.id as "transcriptId",t.text from attempts a join session_items i on i.id=a.item_id join practice_sessions s on s.id=a.session_id
       left join lateral (select id,text from transcript_versions where attempt_id=a.id order by created_at desc limit 1) t on true
-      where a.account_id=$1 and (a.id=$2 or a.id=(select x.parent_attempt_id from practice_sessions x join attempts y on y.session_id=x.id where y.id=$2 and y.account_id=$1))`,
+      where a.account_id=$1 and s.meeting_archived_at IS NULL and (a.id=$2 or a.id=(select x.parent_attempt_id from practice_sessions x join attempts y on y.session_id=x.id where y.id=$2 and y.account_id=$1))`,
       [req.user.id, uuid(id)],
     );
     const current = rows.find((r) => r.id === id);

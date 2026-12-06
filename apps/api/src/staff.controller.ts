@@ -1,9 +1,11 @@
 import { Body, Controller, Get, Param, Post, Query, Req, Res, StreamableFile, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import type {Response} from 'express';
+import type {Request as ExpressRequest,Response} from 'express';
 import { tx } from '../../../packages/db/src';
 import { audit,bad,one,list,role,uuid, type Actor } from '../../../packages/application/src/staff-base';
 import {propose,listProposals} from '../../../packages/application/src/staff-rubric';
+import {sendAudio} from './audio-response';
+import * as submissions from '../../../packages/application/src/staff-submissions';
 import * as editorial from '../../../packages/application/src/staff-editorial';
 import * as study from '../../../packages/application/src/staff-research';
 import {studyAudio, archivedReport} from '../../../packages/application/src/staff-audio';
@@ -16,6 +18,19 @@ type Data=Record<string,any>;
 export class StaffController {
   @Get('ops/meta') meta(@Req() q:Request){return tx(async c=>({people:await ops.roster(c,q.user),questions:await editorial.drafts(c,q.user),role:q.user.role}));}
   @Get('ops/questions') drafts(@Req() q:Request){return tx(c=>editorial.drafts(c,q.user));}
+  @Get('ops/questions/:question/submissions') questionSubmissions(
+    @Req() q:Request,@Param('question') question:string,@Query('page') page?:string,@Query('pageSize') size?:string,
+  ) {return tx(c=>submissions.questionSubmissions(c,q.user,question,page,size));}
+  @Get('ops/questions/:question/submissions/:id') questionSubmission(
+    @Req() q:Request,@Param('question') question:string,@Param('id') id:string,
+  ) {return tx(c=>submissions.questionSubmission(c,q.user,question,id));}
+  @Get('ops/questions/:question/submissions/:id/audio') async questionAudio(
+    @Req() q:Request & ExpressRequest,@Param('question') question:string,@Param('id') id:string,@Res() res:Response,
+  ) {
+    const locator=await tx(c=>submissions.questionAudioLocator(c,q.user,question,id));
+    const {bytes,type}=await submissions.readQuestionAudio(locator);
+    sendAudio(res,bytes,type,q.headers.range);
+  }
   @Get('ops/versions/:id') detail(@Req() q:Request,@Param('id') id:string){return tx(c=>editorial.editorialDetail(c,q.user,id));}
   @Post('ops/drafts') save(@Req() q:Request,@Body() b:Data){return tx(c=>editorial.saveDraft(c,q.user,b));}
   @Post('ops/versions/:id/proposals') propose(@Req() q:Request,@Param('id') id:string,@Body() b:Data){return tx(c=>propose(c,q.user,id,b));}

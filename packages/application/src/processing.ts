@@ -171,6 +171,7 @@ async function discover(row: any) {
       await c.query('SELECT * FROM practice_sessions WHERE id=$1 FOR UPDATE', [row.session_id])
     ).rows[0];
     const u = (await c.query('SELECT * FROM upload_sessions WHERE id=$1 FOR UPDATE', [row.id])).rows[0];
+    if (ps.meeting_archived_at) return u;
     if (u.status === 'uploaded_unverified') {
       await enqueuePinned(c, ps, u);
       return u;

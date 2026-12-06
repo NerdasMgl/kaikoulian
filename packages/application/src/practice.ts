@@ -86,13 +86,14 @@ export async function createSession(user: User, body: any) {
       await c.query('select * from practice_sessions where account_id=$1 and start_key=$2', [user.id, key])
     ).rows[0];
     if (existing) {
+      if (existing.meeting_archived_at) throw new HttpError(409, '这条作答已归档，请重新开始练习');
       if (existing.start_digest !== digest) throw new HttpError(409, '同一开场编号已用于不同内容');
       return sessionView(c, existing);
     }
     if (
       (
         await c.query(
-          "select 1 from practice_sessions where account_id=$1 and state in ('running','awaiting_upload')",
+          "select 1 from practice_sessions where account_id=$1 and meeting_archived_at IS NULL and state in ('running','awaiting_upload')",
           [user.id],
         )
       ).rowCount
@@ -102,7 +103,7 @@ export async function createSession(user: User, body: any) {
       parent &&
       (mode !== 'single' ||
         !(
-          await c.query('select 1 from attempts where id=$1 and account_id=$2 and question_id=$3', [
+          await c.query('select 1 from attempts a join practice_sessions s on s.id=a.session_id where a.id=$1 and a.account_id=$2 and a.question_id=$3 and s.meeting_archived_at IS NULL', [
             parent,
             user.id,
             questionIds[0],
@@ -111,8 +112,8 @@ export async function createSession(user: User, body: any) {
     )
       throw new HttpError(400, '重答必须关联本人同一道题的原作答');
     const versions = await c.query(
-      `select v.*,cat.state from question_catalog cat join question_versions v on v.id=cat.current_version_id
-       where ${eligibility} and v.question_id=any($2::text[]) for share of cat,v`,
+      `select v.*,cat.state from question_catalog cat join question_versions v on v.id=cat.current_version_id join questions q on q.id=v.question_id
+       where q.meeting_archived_at IS NULL and ${eligibility} and v.question_id=any($2::text[]) for share of cat,v,q`,
       [process.env.MEETING_ENV === 'meeting', questionIds],
     );
     if (versions.rowCount !== questionIds.length)
@@ -157,7 +158,7 @@ export async function view(user: User, id: string) {
 export async function history(user: User) {
   return tx(async (c) => {
     const { rows } = await c.query(
-      'select * from practice_sessions where account_id=$1 order by started_at desc',
+      'select * from practice_sessions where account_id=$1 and meeting_archived_at IS NULL order by started_at desc',
       [user.id],
     );
     return { items: await Promise.all(rows.map((s) => sessionView(c, s, false))) };
@@ -330,10 +331,10 @@ export async function retry(c: PoolClient, s: any) {
 }
 export async function reconcileSessions() {
   await tx(async (c) => {
-    const due = await c.query(`select s.* from practice_sessions s where
+    const due = await c.query(`select s.* from practice_sessions s where meeting_archived_at IS NULL AND (
      (state='running' and (deadline_at<=now() or last_seen_at<now()-interval '30 seconds'))
      or (state='awaiting_upload' and upload_until<now() and not exists(select 1 from upload_sessions u where u.session_id=s.id and u.status in ('upload_authorized','uploaded_unverified','accepted')))
-     order by started_at limit 50 for update skip locked`);
+     ) order by started_at limit 50 for update skip locked`);
     for (const s of due.rows) {
       if (s.state === 'awaiting_upload') {
         await c.query("update practice_sessions set state='receive_failed' where id=$1", [s.id]);
