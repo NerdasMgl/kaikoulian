@@ -10,13 +10,19 @@ nginx=['/usr/sbin/nginx','-p','/var/lib/cosmos-nginx/','-e','/var/log/cosmos-ngi
 if os.geteuid()!=0:sys.exit('This isolated edge config requires nginx administrative access')
 body=sys.stdin.buffer.read(32768)
 if b'__ENROLMENT__' in body or b'/meeting-1206/api/' not in body or b'127.0.0.1:44720' not in body:sys.exit('Incomplete staging edge material')
+def unlink_if_present(file):
+    try:
+        file.unlink()
+    except FileNotFoundError:
+        pass
+
 def install(file,data,mode):
     fd,name=tempfile.mkstemp(dir=root,prefix='.meeting-stage-')
     try:
         with os.fdopen(fd,'wb') as stream: stream.write(data)
         os.chmod(name,mode);os.replace(name,file)
     finally:
-        Path(name).unlink(missing_ok=True)
+        unlink_if_present(Path(name))
 before=main.read_bytes()
 if before.decode().count(marker)!=1:sys.exit('Existing entry changed; no nginx configuration written')
 previous=include.read_bytes() if include.is_file() else None
@@ -30,7 +36,7 @@ try:
     subprocess.run(nginx+['-t','-c',str(main)],check=True)
     subprocess.run(['systemctl','reload','cosmos-nginx'],check=True)
 except BaseException:
-    if previous is None:include.unlink(missing_ok=True)
+    if previous is None:unlink_if_present(include)
     else:install(include,previous,0o600)
     install(main,before,0o644)
     subprocess.run(nginx+['-t','-c',str(main)],check=True)

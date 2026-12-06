@@ -20,4 +20,5 @@ if not key.isascii() or len(key)<40 or not all(c.isalnum() or c in '_-' for c in
 payload=template.read_text().replace('__ENROLMENT__',key)
 # Only the installer source travels in argv. The private invitation travels on encrypted stdin.
 code=script.read_bytes().hex()
-subprocess.run(['ssh','-o','BatchMode=yes','kkl-aliyun','sudo -n python3 -c '+repr('exec(bytes.fromhex("'+code+'"))')],input=payload.encode(),check=True)
+result=subprocess.run(['ssh','-o','BatchMode=yes','kkl-aliyun','sudo -n python3 -c '+repr('exec(bytes.fromhex("'+code+'"))')],input=payload.encode())
+if result.returncode:sys.exit('服务器没有完成会议入口配置，退出码 '+str(result.returncode))
