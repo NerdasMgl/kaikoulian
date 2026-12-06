@@ -1,0 +1,1230 @@
+{
+  "startedAt": "2026-12-06T06:10:04.876Z",
+  "endedAt": "2026-12-06T06:10:12.495Z",
+  "scope": "10 个独立模拟考生集中提交单题。回放真实合成音频，真实 Nest HTTP、私有版本材料本地目录、pg-boss、FFmpeg、SenseVoice 和 PostgreSQL。两个点评阶段均由本机固定响应夹具完成。",
+  "build": {
+    "sourceCommit": "8032b389913e8114e448df67235031040a316696",
+    "executedFileSetSha256": "339a8b56817f45e555d5e2fbf1d074bf154582134424c779d3296f30c7688885",
+    "files": [
+      "dist/apps/api/src/main.js",
+      "dist/apps/api/src/core.controller.js",
+      "dist/apps/api/src/media.controller.js",
+      "dist/apps/worker/src/main.js",
+      "dist/apps/worker/src/stages.js",
+      "dist/apps/worker/src/runner.js",
+      "dist/packages/application/src/practice.js",
+      "dist/packages/application/src/processing.js",
+      "dist/packages/application/src/media-tools.js",
+      "dist/packages/application/src/model.js",
+      "dist/packages/db/src/index.js",
+      "dist/packages/storage/src/index.js",
+      "services/processing-python/consume.py"
+    ]
+  },
+  "host": {
+    "os": "darwin",
+    "kernel": "24.6.0",
+    "arch": "arm64",
+    "cpu": "Apple M1",
+    "logicalCpus": 8,
+    "physicalMemoryGiB": 8,
+    "node": "v24.13.0",
+    "postgresql": "17.10",
+    "sharedBuffers": "128MB",
+    "fsync": "on",
+    "pgBoss": "12.41.0",
+    "workerProcesses": 1,
+    "workerConcurrentJobs": 2,
+    "asrThreadsPerJob": 2
+  },
+  "isolation": "全新 initdb 数据目录、独立 PostgreSQL 进程和端口、独立 API 和 Worker、独立临时对象目录。模型只能连接本机回环夹具，未读取会议库或旧库。成功结束后回收本轮进程与文件。",
+  "input": {
+    "participants": 10,
+    "network": "同机 HTTP 回环",
+    "storage": "meeting-local 版本化私有目录",
+    "sources": [
+      {
+        "clip": "phone-a",
+        "accounts": 5,
+        "bytes": 79975,
+        "durationMs": 11721,
+        "sha256": "45014f19c6e0fa5eea65cbf6e35c4286d1b3c5a8dcf901e8ee68b43d04787bd7"
+      },
+      {
+        "clip": "phone-b",
+        "accounts": 5,
+        "bytes": 111136,
+        "durationMs": 17518,
+        "sha256": "278b7ad9d24a8a533510dc0594c7d377604939c08e0c1fc1d3df605048a0d2d4"
+      }
+    ],
+    "audioSecondsTotal": 146.2
+  },
+  "results": {
+    "accepted": 10,
+    "originalTranscripts": 10,
+    "privateObjectHashesMatched": 10,
+    "simulatedReports": 10,
+    "inferenceCallsOverInternet": 0,
+    "fixedLocalModelCalls": 20,
+    "queueRetries": 0,
+    "maxArrivalSpreadMs": 1.32,
+    "httpMs": {
+      "authorize": {
+        "min": 11.05,
+        "median": 12.49,
+        "p95NearestRank": 14.23,
+        "max": 14.23
+      },
+      "put": {
+        "min": 5.19,
+        "median": 10.16,
+        "p95NearestRank": 12.45,
+        "max": 12.45
+      },
+      "confirm": {
+        "min": 9.71,
+        "median": 12.52,
+        "p95NearestRank": 14.55,
+        "max": 14.55
+      },
+      "registerThroughConfirm": {
+        "min": 29.47,
+        "median": 35.42,
+        "p95NearestRank": 36.17,
+        "max": 36.17
+      },
+      "registerThroughObservedReceipt": {
+        "min": 237.24,
+        "median": 551.04,
+        "p95NearestRank": 864.29,
+        "max": 864.29
+      }
+    },
+    "queue": {
+      "allStagesJobs": 50,
+      "observedPeak": {
+        "waiting": 8,
+        "active": 2,
+        "mediaWaiting": 8,
+        "asrWaiting": 8
+      },
+      "stageDetails": {
+        "media": {
+          "completed": 10,
+          "queuedPeak": 10,
+          "queueWaitMs": {
+            "min": 35,
+            "median": 345.13,
+            "p95NearestRank": 679.59,
+            "max": 679.59
+          },
+          "executionMs": {
+            "min": 134.52,
+            "median": 140.86,
+            "p95NearestRank": 189.72,
+            "max": 189.72
+          }
+        },
+        "asr": {
+          "completed": 10,
+          "queuedPeak": 10,
+          "queueWaitMs": {
+            "min": 629.06,
+            "median": 3187.79,
+            "p95NearestRank": 5632.43,
+            "max": 5632.43
+          },
+          "executionMs": {
+            "min": 1068.89,
+            "median": 1284.27,
+            "p95NearestRank": 1701,
+            "max": 1701
+          }
+        },
+        "assessing": {
+          "completed": 10,
+          "queuedPeak": 9,
+          "queueWaitMs": {
+            "min": 3.58,
+            "median": 2111.87,
+            "p95NearestRank": 4622.54,
+            "max": 4622.54
+          },
+          "executionMs": {
+            "min": 4.22,
+            "median": 5.34,
+            "p95NearestRank": 53.05,
+            "max": 53.05
+          }
+        },
+        "rewriting": {
+          "completed": 10,
+          "queuedPeak": 9,
+          "queueWaitMs": {
+            "min": 2.01,
+            "median": 67.29,
+            "p95NearestRank": 69.95,
+            "max": 69.95
+          },
+          "executionMs": {
+            "min": 4.22,
+            "median": 4.93,
+            "p95NearestRank": 9.51,
+            "max": 9.51
+          }
+        },
+        "validating": {
+          "completed": 10,
+          "queuedPeak": 9,
+          "queueWaitMs": {
+            "min": 2.04,
+            "median": 44.24,
+            "p95NearestRank": 64.25,
+            "max": 64.25
+          },
+          "executionMs": {
+            "min": 1.36,
+            "median": 1.5,
+            "p95NearestRank": 1.76,
+            "max": 1.76
+          }
+        }
+      },
+      "waitingPeakFromPgBossIntervals": 10,
+      "timeSource": "pgboss.job.created_on、started_on、completed_on。排队按入队至领取区间重建，执行耗时按领取至完成记录计算。HTTP 受理回执由客户端每 100 毫秒查询一次。"
+    },
+    "drain": {
+      "firstMediaEnqueueToLastMediaCommitSeconds": 0.82,
+      "mediaValidatedPerMinute": 729.28,
+      "firstAsrClaimToLastAsrCommitSeconds": 6.7,
+      "transcriptsPerMinuteFromFirstAsrClaim": 89.6,
+      "firstMediaEnqueueToAllTranscriptsSeconds": 7.52,
+      "transcriptsPerMinuteFromFirstMediaEnqueue": 79.74,
+      "allIncludingLocalFixtureObservedSeconds": 7.59
+    },
+    "rssMiB": {
+      "sampleMethod": "ps RSS KiB 转 MiB，聚合每棵独立进程树，监测间隔约 200 毫秒加查询耗时。进程共享页可能重复计入，瞬时峰值可能在采样间隙。排除客户端、监测器及本地模型夹具。",
+      "sampleCount": 35,
+      "maxIntervalMs": 263.47,
+      "baseline": {
+        "apiMiB": 177.7,
+        "apiProcesses": 1,
+        "workerMiB": 77.59,
+        "workerProcesses": 1,
+        "workerNodeMiB": 77.59,
+        "postgresMiB": 269.67,
+        "postgresProcesses": 20,
+        "combinedMiB": 524.96
+      },
+      "sampledPeaks": {
+        "apiMiB": 180.55,
+        "apiProcesses": 1,
+        "workerMiB": 1064.3,
+        "workerProcesses": 5,
+        "workerNodeMiB": 92.36,
+        "postgresMiB": 329.83,
+        "postgresProcesses": 23,
+        "combinedMiB": 1189.48
+      }
+    }
+  },
+  "perSubmission": [
+    {
+      "candidate": 1,
+      "clip": "phone-a",
+      "httpMs": {
+        "startOffset": 2.23,
+        "authorize": 13.96,
+        "put": 9.54,
+        "confirm": 9.71,
+        "registerThroughConfirm": 33.21,
+        "registerThroughObservedReceipt": 238.29
+      },
+      "asrCommitOffsetMsFromFirstMediaEnqueue": 2377.78,
+      "rawTranscriptCharacters": 59
+    },
+    {
+      "candidate": 2,
+      "clip": "phone-b",
+      "httpMs": {
+        "startOffset": 2.5,
+        "authorize": 11.05,
+        "put": 12.45,
+        "confirm": 11.95,
+        "registerThroughConfirm": 35.46,
+        "registerThroughObservedReceipt": 551.41
+      },
+      "asrCommitOffsetMsFromFirstMediaEnqueue": 4779.18,
+      "rawTranscriptCharacters": 85
+    },
+    {
+      "candidate": 3,
+      "clip": "phone-a",
+      "httpMs": {
+        "startOffset": 3.04,
+        "authorize": 13.78,
+        "put": 10.33,
+        "confirm": 11.6,
+        "registerThroughConfirm": 35.71,
+        "registerThroughObservedReceipt": 864.29
+      },
+      "asrCommitOffsetMsFromFirstMediaEnqueue": 7524.04,
+      "rawTranscriptCharacters": 59
+    },
+    {
+      "candidate": 4,
+      "clip": "phone-b",
+      "httpMs": {
+        "startOffset": 3.14,
+        "authorize": 11.12,
+        "put": 5.19,
+        "confirm": 13.17,
+        "registerThroughConfirm": 29.47,
+        "registerThroughObservedReceipt": 237.24
+      },
+      "asrCommitOffsetMsFromFirstMediaEnqueue": 2528.56,
+      "rawTranscriptCharacters": 85
+    },
+    {
+      "candidate": 5,
+      "clip": "phone-a",
+      "httpMs": {
+        "startOffset": 3.21,
+        "authorize": 14.23,
+        "put": 10,
+        "confirm": 10.86,
+        "registerThroughConfirm": 35.09,
+        "registerThroughObservedReceipt": 864.28
+      },
+      "asrCommitOffsetMsFromFirstMediaEnqueue": 6996.18,
+      "rawTranscriptCharacters": 59
+    },
+    {
+      "candidate": 6,
+      "clip": "phone-b",
+      "httpMs": {
+        "startOffset": 3.27,
+        "authorize": 11.5,
+        "put": 10.62,
+        "confirm": 13.17,
+        "registerThroughConfirm": 35.29,
+        "registerThroughObservedReceipt": 446.26
+      },
+      "asrCommitOffsetMsFromFirstMediaEnqueue": 3860.07,
+      "rawTranscriptCharacters": 85
+    },
+    {
+      "candidate": 7,
+      "clip": "phone-a",
+      "httpMs": {
+        "startOffset": 3.35,
+        "authorize": 11.77,
+        "put": 9.86,
+        "confirm": 14.55,
+        "registerThroughConfirm": 36.17,
+        "registerThroughObservedReceipt": 447.58
+      },
+      "asrCommitOffsetMsFromFirstMediaEnqueue": 3480.01,
+      "rawTranscriptCharacters": 59
+    },
+    {
+      "candidate": 8,
+      "clip": "phone-b",
+      "httpMs": {
+        "startOffset": 3.42,
+        "authorize": 12,
+        "put": 11.14,
+        "confirm": 12.58,
+        "registerThroughConfirm": 35.73,
+        "registerThroughObservedReceipt": 550.67
+      },
+      "asrCommitOffsetMsFromFirstMediaEnqueue": 5172.43,
+      "rawTranscriptCharacters": 85
+    },
+    {
+      "candidate": 9,
+      "clip": "phone-a",
+      "httpMs": {
+        "startOffset": 3.49,
+        "authorize": 12.97,
+        "put": 10.43,
+        "confirm": 12.45,
+        "registerThroughConfirm": 35.85,
+        "registerThroughObservedReceipt": 761.71
+      },
+      "asrCommitOffsetMsFromFirstMediaEnqueue": 5896.74,
+      "rawTranscriptCharacters": 59
+    },
+    {
+      "candidate": 10,
+      "clip": "phone-b",
+      "httpMs": {
+        "startOffset": 3.55,
+        "authorize": 13.6,
+        "put": 9.14,
+        "confirm": 12.64,
+        "registerThroughConfirm": 35.38,
+        "registerThroughObservedReceipt": 761.55
+      },
+      "asrCommitOffsetMsFromFirstMediaEnqueue": 6451.29,
+      "rawTranscriptCharacters": 85
+    }
+  ],
+  "timeline": [
+    {
+      "second": 0,
+      "queuePeaks": {
+        "waiting": 8,
+        "active": 2,
+        "mediaWaiting": 8,
+        "asrWaiting": 8
+      },
+      "rssPeakMiB": 674.11
+    },
+    {
+      "second": 1,
+      "queuePeaks": {
+        "waiting": 8,
+        "active": 2,
+        "mediaWaiting": 0,
+        "asrWaiting": 8
+      },
+      "rssPeakMiB": 1051.9
+    },
+    {
+      "second": 2,
+      "queuePeaks": {
+        "waiting": 8,
+        "active": 2,
+        "mediaWaiting": 0,
+        "asrWaiting": 8
+      },
+      "rssPeakMiB": 1124.04
+    },
+    {
+      "second": 3,
+      "queuePeaks": {
+        "waiting": 8,
+        "active": 2,
+        "mediaWaiting": 0,
+        "asrWaiting": 6
+      },
+      "rssPeakMiB": 1189.48
+    },
+    {
+      "second": 4,
+      "queuePeaks": {
+        "waiting": 8,
+        "active": 2,
+        "mediaWaiting": 0,
+        "asrWaiting": 4
+      },
+      "rssPeakMiB": 1147.45
+    },
+    {
+      "second": 5,
+      "queuePeaks": {
+        "waiting": 8,
+        "active": 2,
+        "mediaWaiting": 0,
+        "asrWaiting": 3
+      },
+      "rssPeakMiB": 1134.55
+    },
+    {
+      "second": 6,
+      "queuePeaks": {
+        "waiting": 8,
+        "active": 2,
+        "mediaWaiting": 0,
+        "asrWaiting": 1
+      },
+      "rssPeakMiB": 1101.36
+    },
+    {
+      "second": 7,
+      "queuePeaks": {
+        "waiting": 8,
+        "active": 2,
+        "mediaWaiting": 0,
+        "asrWaiting": 0
+      },
+      "rssPeakMiB": 714.17
+    }
+  ],
+  "limits": "单轮短音频 M4A，同机回环，无公网、真机上行、OSS、真实模型、长音频或真实考生。使用相同两种材料会受文件缓存影响。耗时和速率直接由该批任务计算，不能作为生产容量或服务承诺。",
+  "repeatMeasurement": {
+    "note": "重新初始化一套临时 PostgreSQL、API、Worker 和材料目录，对同样的十个并发提交流程再次测量。任务偏移以本轮第一个媒体任务入队为 0 毫秒。",
+    "startedAt": "2026-12-06T06:12:11.331Z",
+    "endedAt": "2026-12-06T06:12:21.272Z",
+    "build": {
+      "sourceCommit": "8032b389913e8114e448df67235031040a316696",
+      "executedFileSetSha256": "339a8b56817f45e555d5e2fbf1d074bf154582134424c779d3296f30c7688885",
+      "files": [
+        "dist/apps/api/src/main.js",
+        "dist/apps/api/src/core.controller.js",
+        "dist/apps/api/src/media.controller.js",
+        "dist/apps/worker/src/main.js",
+        "dist/apps/worker/src/stages.js",
+        "dist/apps/worker/src/runner.js",
+        "dist/packages/application/src/practice.js",
+        "dist/packages/application/src/processing.js",
+        "dist/packages/application/src/media-tools.js",
+        "dist/packages/application/src/model.js",
+        "dist/packages/db/src/index.js",
+        "dist/packages/storage/src/index.js",
+        "services/processing-python/consume.py"
+      ]
+    },
+    "host": {
+      "os": "darwin",
+      "kernel": "24.6.0",
+      "arch": "arm64",
+      "cpu": "Apple M1",
+      "logicalCpus": 8,
+      "physicalMemoryGiB": 8,
+      "node": "v24.13.0",
+      "postgresql": "17.10",
+      "sharedBuffers": "128MB",
+      "fsync": "on",
+      "pgBoss": "12.41.0",
+      "workerProcesses": 1,
+      "workerConcurrentJobs": 2,
+      "asrThreadsPerJob": 2
+    },
+    "results": {
+      "accepted": 10,
+      "originalTranscripts": 10,
+      "privateObjectHashesMatched": 10,
+      "simulatedReports": 10,
+      "inferenceCallsOverInternet": 0,
+      "fixedLocalModelCalls": 20,
+      "queueRetries": 0,
+      "maxArrivalSpreadMs": 0.97,
+      "httpMs": {
+        "authorize": {
+          "min": 8.78,
+          "median": 11.01,
+          "p95NearestRank": 13.09,
+          "max": 13.09
+        },
+        "put": {
+          "min": 4.53,
+          "median": 8.29,
+          "p95NearestRank": 10.09,
+          "max": 10.09
+        },
+        "confirm": {
+          "min": 10.73,
+          "median": 11.5,
+          "p95NearestRank": 12.31,
+          "max": 12.31
+        },
+        "registerThroughConfirm": {
+          "min": 26.23,
+          "median": 30.94,
+          "p95NearestRank": 32.46,
+          "max": 32.46
+        },
+        "registerThroughObservedReceipt": {
+          "min": 441.81,
+          "median": 649.46,
+          "p95NearestRank": 959.04,
+          "max": 959.04
+        }
+      },
+      "queue": {
+        "allStagesJobs": 50,
+        "waitingPeakFromPgBossIntervals": 10,
+        "timeSource": "pgboss.job.created_on、started_on、completed_on。排队按入队至领取区间重建，执行耗时按领取至完成记录计算。HTTP 受理回执由客户端每 100 毫秒查询一次。",
+        "observedPeak": {
+          "waiting": 8,
+          "active": 2,
+          "mediaWaiting": 8,
+          "asrWaiting": 8
+        },
+        "stageDetails": {
+          "media": {
+            "completed": 10,
+            "queuedPeak": 10,
+            "queueWaitMs": {
+              "min": 87.41,
+              "median": 473.1,
+              "p95NearestRank": 779.32,
+              "max": 779.32
+            },
+            "executionMs": {
+              "min": 136.54,
+              "median": 142.59,
+              "p95NearestRank": 232.84,
+              "max": 232.84
+            }
+          },
+          "asr": {
+            "completed": 10,
+            "queuedPeak": 10,
+            "queueWaitMs": {
+              "min": 606.51,
+              "median": 3366.28,
+              "p95NearestRank": 6949.5,
+              "max": 6949.5
+            },
+            "executionMs": {
+              "min": 1194.64,
+              "median": 1776.7,
+              "p95NearestRank": 2387.35,
+              "max": 2387.35
+            }
+          },
+          "assessing": {
+            "completed": 10,
+            "queuedPeak": 9,
+            "queueWaitMs": {
+              "min": 20.06,
+              "median": 4151.1,
+              "p95NearestRank": 6798.76,
+              "max": 6798.76
+            },
+            "executionMs": {
+              "min": 5.08,
+              "median": 7.46,
+              "p95NearestRank": 56.55,
+              "max": 56.55
+            }
+          },
+          "rewriting": {
+            "completed": 10,
+            "queuedPeak": 9,
+            "queueWaitMs": {
+              "min": 2.2,
+              "median": 92.66,
+              "p95NearestRank": 99.9,
+              "max": 99.9
+            },
+            "executionMs": {
+              "min": 4.18,
+              "median": 5.75,
+              "p95NearestRank": 18.24,
+              "max": 18.24
+            }
+          },
+          "validating": {
+            "completed": 10,
+            "queuedPeak": 9,
+            "queueWaitMs": {
+              "min": 2.04,
+              "median": 41.05,
+              "p95NearestRank": 91.09,
+              "max": 91.09
+            },
+            "executionMs": {
+              "min": 1.23,
+              "median": 1.5,
+              "p95NearestRank": 1.77,
+              "max": 1.77
+            }
+          }
+        }
+      },
+      "drain": {
+        "firstMediaEnqueueToLastMediaCommitSeconds": 0.93,
+        "mediaValidatedPerMinute": 647.46,
+        "firstAsrClaimToLastAsrCommitSeconds": 8.83,
+        "transcriptsPerMinuteFromFirstAsrClaim": 67.95,
+        "firstMediaEnqueueToAllTranscriptsSeconds": 9.76,
+        "transcriptsPerMinuteFromFirstMediaEnqueue": 61.48,
+        "allIncludingLocalFixtureObservedSeconds": 9.84
+      },
+      "rssMiB": {
+        "sampleMethod": "ps RSS KiB 转 MiB，聚合每棵独立进程树，监测间隔约 200 毫秒加查询耗时。进程共享页可能重复计入，瞬时峰值可能在采样间隙。排除客户端、监测器及本地模型夹具。",
+        "sampleCount": 44,
+        "maxIntervalMs": 301.29,
+        "baseline": {
+          "apiMiB": 68.53,
+          "apiProcesses": 1,
+          "workerMiB": 52.67,
+          "workerProcesses": 1,
+          "workerNodeMiB": 52.67,
+          "postgresMiB": 167.91,
+          "postgresProcesses": 20,
+          "combinedMiB": 289.11
+        },
+        "sampledPeaks": {
+          "apiMiB": 94.11,
+          "apiProcesses": 1,
+          "workerMiB": 969.84,
+          "workerProcesses": 4,
+          "workerNodeMiB": 88.48,
+          "postgresMiB": 268.39,
+          "postgresProcesses": 23,
+          "combinedMiB": 1113.9
+        }
+      }
+    },
+    "perSubmission": [
+      {
+        "candidate": 1,
+        "clip": "phone-a",
+        "httpMs": {
+          "startOffset": 1.25,
+          "authorize": 13.09,
+          "put": 5.65,
+          "confirm": 12.23,
+          "registerThroughConfirm": 30.98,
+          "registerThroughObservedReceipt": 545.58
+        },
+        "asrCommitOffsetMsFromFirstMediaEnqueue": 3987.41,
+        "rawTranscriptCharacters": 59,
+        "jobOffsetsMs": [
+          {
+            "stage": "media",
+            "queued": 3.98,
+            "started": 335.31,
+            "completed": 471.85
+          },
+          {
+            "stage": "asr",
+            "queued": 471.85,
+            "started": 2783.35,
+            "completed": 3987.41
+          },
+          {
+            "stage": "assessing",
+            "queued": 3987.41,
+            "started": 9606.03,
+            "completed": 9616.94
+          },
+          {
+            "stage": "rewriting",
+            "queued": 9616.94,
+            "started": 9709.7,
+            "completed": 9715.34
+          },
+          {
+            "stage": "validating",
+            "queued": 9715.34,
+            "started": 9769.53,
+            "completed": 9771.17
+          }
+        ]
+      },
+      {
+        "candidate": 2,
+        "clip": "phone-b",
+        "httpMs": {
+          "startOffset": 1.41,
+          "authorize": 11.98,
+          "put": 8.75,
+          "confirm": 11.73,
+          "registerThroughConfirm": 32.46,
+          "registerThroughObservedReceipt": 959.04
+        },
+        "asrCommitOffsetMsFromFirstMediaEnqueue": 9760,
+        "rawTranscriptCharacters": 85,
+        "jobOffsetsMs": [
+          {
+            "stage": "media",
+            "queued": 5.58,
+            "started": 784.9,
+            "completed": 926.7
+          },
+          {
+            "stage": "asr",
+            "queued": 926.7,
+            "started": 7876.2,
+            "completed": 9760
+          },
+          {
+            "stage": "assessing",
+            "queued": 9760,
+            "started": 9780.06,
+            "completed": 9785.14
+          },
+          {
+            "stage": "rewriting",
+            "queued": 9785.14,
+            "started": 9787.33,
+            "completed": 9791.51
+          },
+          {
+            "stage": "validating",
+            "queued": 9791.51,
+            "started": 9793.55,
+            "completed": 9795.04
+          }
+        ]
+      },
+      {
+        "candidate": 3,
+        "clip": "phone-a",
+        "httpMs": {
+          "startOffset": 1.48,
+          "authorize": 10.04,
+          "put": 4.53,
+          "confirm": 11.66,
+          "registerThroughConfirm": 26.23,
+          "registerThroughObservedReceipt": 442.26
+        },
+        "asrCommitOffsetMsFromFirstMediaEnqueue": 2776.23,
+        "rawTranscriptCharacters": 59,
+        "jobOffsetsMs": [
+          {
+            "stage": "media",
+            "queued": 0,
+            "started": 91.27,
+            "completed": 324.11
+          },
+          {
+            "stage": "asr",
+            "queued": 324.11,
+            "started": 930.64,
+            "completed": 2776.23
+          },
+          {
+            "stage": "assessing",
+            "queued": 2776.23,
+            "started": 9514.1,
+            "completed": 9570.65
+          },
+          {
+            "stage": "rewriting",
+            "queued": 9570.65,
+            "started": 9665.6,
+            "completed": 9672.59
+          },
+          {
+            "stage": "validating",
+            "queued": 9672.59,
+            "started": 9763.68,
+            "completed": 9765.45
+          }
+        ]
+      },
+      {
+        "candidate": 4,
+        "clip": "phone-b",
+        "httpMs": {
+          "startOffset": 1.54,
+          "authorize": 10.8,
+          "put": 9.48,
+          "confirm": 11.29,
+          "registerThroughConfirm": 31.58,
+          "registerThroughObservedReceipt": 652.01
+        },
+        "asrCommitOffsetMsFromFirstMediaEnqueue": 5465.57,
+        "rawTranscriptCharacters": 85,
+        "jobOffsetsMs": [
+          {
+            "stage": "media",
+            "queued": 4.49,
+            "started": 477.44,
+            "completed": 619.98
+          },
+          {
+            "stage": "asr",
+            "queued": 619.98,
+            "started": 3982.43,
+            "completed": 5465.57
+          },
+          {
+            "stage": "assessing",
+            "queued": 5465.57,
+            "started": 9620.78,
+            "completed": 9626.8
+          },
+          {
+            "stage": "rewriting",
+            "queued": 9626.8,
+            "started": 9717.52,
+            "completed": 9723.38
+          },
+          {
+            "stage": "validating",
+            "queued": 9723.38,
+            "started": 9772.84,
+            "completed": 9774.36
+          }
+        ]
+      },
+      {
+        "candidate": 5,
+        "clip": "phone-a",
+        "httpMs": {
+          "startOffset": 1.6,
+          "authorize": 11.22,
+          "put": 7.63,
+          "confirm": 12.31,
+          "registerThroughConfirm": 31.16,
+          "registerThroughObservedReceipt": 547.61
+        },
+        "asrCommitOffsetMsFromFirstMediaEnqueue": 3977.92,
+        "rawTranscriptCharacters": 59,
+        "jobOffsetsMs": [
+          {
+            "stage": "media",
+            "queued": 3.96,
+            "started": 335.25,
+            "completed": 471.84
+          },
+          {
+            "stage": "asr",
+            "queued": 471.84,
+            "started": 2783.28,
+            "completed": 3977.92
+          },
+          {
+            "stage": "assessing",
+            "queued": 3977.92,
+            "started": 9591.78,
+            "completed": 9602.55
+          },
+          {
+            "stage": "rewriting",
+            "queued": 9602.55,
+            "started": 9686.24,
+            "completed": 9704.49
+          },
+          {
+            "stage": "validating",
+            "queued": 9704.49,
+            "started": 9769.32,
+            "completed": 9770.76
+          }
+        ]
+      },
+      {
+        "candidate": 6,
+        "clip": "phone-b",
+        "httpMs": {
+          "startOffset": 1.65,
+          "authorize": 10.41,
+          "put": 9.11,
+          "confirm": 11.38,
+          "registerThroughConfirm": 30.89,
+          "registerThroughObservedReceipt": 857.3
+        },
+        "asrCommitOffsetMsFromFirstMediaEnqueue": 7792.32,
+        "rawTranscriptCharacters": 85,
+        "jobOffsetsMs": [
+          {
+            "stage": "media",
+            "queued": 4.53,
+            "started": 625.08,
+            "completed": 779.88
+          },
+          {
+            "stage": "asr",
+            "queued": 779.88,
+            "started": 5470.6,
+            "completed": 7792.32
+          },
+          {
+            "stage": "assessing",
+            "queued": 7792.32,
+            "started": 9637.76,
+            "completed": 9643.11
+          },
+          {
+            "stage": "rewriting",
+            "queued": 9643.11,
+            "started": 9743.01,
+            "completed": 9748.3
+          },
+          {
+            "stage": "validating",
+            "queued": 9748.3,
+            "started": 9776.22,
+            "completed": 9777.64
+          }
+        ]
+      },
+      {
+        "candidate": 7,
+        "clip": "phone-a",
+        "httpMs": {
+          "startOffset": 1.7,
+          "authorize": 12.38,
+          "put": 6.62,
+          "confirm": 10.73,
+          "registerThroughConfirm": 29.73,
+          "registerThroughObservedReceipt": 441.81
+        },
+        "asrCommitOffsetMsFromFirstMediaEnqueue": 2776.29,
+        "rawTranscriptCharacters": 59,
+        "jobOffsetsMs": [
+          {
+            "stage": "media",
+            "queued": 3.94,
+            "started": 91.35,
+            "completed": 324.09
+          },
+          {
+            "stage": "asr",
+            "queued": 324.09,
+            "started": 930.6,
+            "completed": 2776.29
+          },
+          {
+            "stage": "assessing",
+            "queued": 2776.29,
+            "started": 9575.05,
+            "completed": 9583.31
+          },
+          {
+            "stage": "rewriting",
+            "queued": 9583.31,
+            "started": 9675.88,
+            "completed": 9682.42
+          },
+          {
+            "stage": "validating",
+            "queued": 9682.42,
+            "started": 9764.65,
+            "completed": 9766.16
+          }
+        ]
+      },
+      {
+        "candidate": 8,
+        "clip": "phone-b",
+        "httpMs": {
+          "startOffset": 2.09,
+          "authorize": 8.78,
+          "put": 10.09,
+          "confirm": 10.89,
+          "registerThroughConfirm": 29.76,
+          "registerThroughObservedReceipt": 646.91
+        },
+        "asrCommitOffsetMsFromFirstMediaEnqueue": 5482.05,
+        "rawTranscriptCharacters": 85,
+        "jobOffsetsMs": [
+          {
+            "stage": "media",
+            "queued": 4.13,
+            "started": 477.4,
+            "completed": 620.03
+          },
+          {
+            "stage": "asr",
+            "queued": 620.03,
+            "started": 3990.14,
+            "completed": 5482.05
+          },
+          {
+            "stage": "assessing",
+            "queued": 5482.05,
+            "started": 9629.03,
+            "completed": 9634.89
+          },
+          {
+            "stage": "rewriting",
+            "queued": 9634.89,
+            "started": 9727.45,
+            "completed": 9740.16
+          },
+          {
+            "stage": "validating",
+            "queued": 9740.16,
+            "started": 9772.8,
+            "completed": 9774.41
+          }
+        ]
+      },
+      {
+        "candidate": 9,
+        "clip": "phone-a",
+        "httpMs": {
+          "startOffset": 2.16,
+          "authorize": 10.43,
+          "put": 9.97,
+          "confirm": 11.52,
+          "registerThroughConfirm": 31.93,
+          "registerThroughObservedReceipt": 958.14
+        },
+        "asrCommitOffsetMsFromFirstMediaEnqueue": 9508.39,
+        "rawTranscriptCharacters": 59,
+        "jobOffsetsMs": [
+          {
+            "stage": "media",
+            "queued": 5.6,
+            "started": 784.85,
+            "completed": 926.7
+          },
+          {
+            "stage": "asr",
+            "queued": 926.7,
+            "started": 7800.58,
+            "completed": 9508.39
+          },
+          {
+            "stage": "assessing",
+            "queued": 9508.39,
+            "started": 9656.56,
+            "completed": 9663.22
+          },
+          {
+            "stage": "rewriting",
+            "queued": 9663.22,
+            "started": 9758.14,
+            "completed": 9762.75
+          },
+          {
+            "stage": "validating",
+            "queued": 9762.75,
+            "started": 9780.1,
+            "completed": 9781.43
+          }
+        ]
+      },
+      {
+        "candidate": 10,
+        "clip": "phone-b",
+        "httpMs": {
+          "startOffset": 2.22,
+          "authorize": 11.43,
+          "put": 7.82,
+          "confirm": 11.47,
+          "registerThroughConfirm": 30.72,
+          "registerThroughObservedReceipt": 857.04
+        },
+        "asrCommitOffsetMsFromFirstMediaEnqueue": 7872.83,
+        "rawTranscriptCharacters": 85,
+        "jobOffsetsMs": [
+          {
+            "stage": "media",
+            "queued": 4.68,
+            "started": 625.05,
+            "completed": 779.89
+          },
+          {
+            "stage": "asr",
+            "queued": 779.89,
+            "started": 5485.48,
+            "completed": 7872.83
+          },
+          {
+            "stage": "assessing",
+            "queued": 7872.83,
+            "started": 9645.62,
+            "completed": 9654.38
+          },
+          {
+            "stage": "rewriting",
+            "queued": 9654.38,
+            "started": 9750.91,
+            "completed": 9755.98
+          },
+          {
+            "stage": "validating",
+            "queued": 9755.98,
+            "started": 9776.45,
+            "completed": 9777.68
+          }
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "second": 0,
+        "queuePeaks": {
+          "waiting": 8,
+          "active": 2,
+          "mediaWaiting": 8,
+          "asrWaiting": 8
+        },
+        "rssPeakMiB": 467.97
+      },
+      {
+        "second": 1,
+        "queuePeaks": {
+          "waiting": 8,
+          "active": 2,
+          "mediaWaiting": 0,
+          "asrWaiting": 8
+        },
+        "rssPeakMiB": 999.59
+      },
+      {
+        "second": 2,
+        "queuePeaks": {
+          "waiting": 8,
+          "active": 2,
+          "mediaWaiting": 0,
+          "asrWaiting": 8
+        },
+        "rssPeakMiB": 1038.47
+      },
+      {
+        "second": 3,
+        "queuePeaks": {
+          "waiting": 8,
+          "active": 2,
+          "mediaWaiting": 0,
+          "asrWaiting": 6
+        },
+        "rssPeakMiB": 936.79
+      },
+      {
+        "second": 4,
+        "queuePeaks": {
+          "waiting": 8,
+          "active": 2,
+          "mediaWaiting": 0,
+          "asrWaiting": 4
+        },
+        "rssPeakMiB": 1020.36
+      },
+      {
+        "second": 5,
+        "queuePeaks": {
+          "waiting": 8,
+          "active": 2,
+          "mediaWaiting": 0,
+          "asrWaiting": 4
+        },
+        "rssPeakMiB": 1113.9
+      },
+      {
+        "second": 6,
+        "queuePeaks": {
+          "waiting": 8,
+          "active": 2,
+          "mediaWaiting": 0,
+          "asrWaiting": 2
+        },
+        "rssPeakMiB": 1106.44
+      },
+      {
+        "second": 7,
+        "queuePeaks": {
+          "waiting": 8,
+          "active": 2,
+          "mediaWaiting": 0,
+          "asrWaiting": 2
+        },
+        "rssPeakMiB": 582.89
+      },
+      {
+        "second": 8,
+        "queuePeaks": {
+          "waiting": 8,
+          "active": 2,
+          "mediaWaiting": 0,
+          "asrWaiting": 0
+        },
+        "rssPeakMiB": 779.86
+      },
+      {
+        "second": 9,
+        "queuePeaks": {
+          "waiting": 8,
+          "active": 2,
+          "mediaWaiting": 0,
+          "asrWaiting": 0
+        },
+        "rssPeakMiB": 955.07
+      }
+    ]
+  }
+}

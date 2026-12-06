@@ -1,0 +1,138 @@
+{
+  "verifiedAt": "2026-12-06T14:07:00+08:00",
+  "environment": {
+    "expo": "54.0.38",
+    "reactNative": "0.81.5",
+    "react": "19.1.0",
+    "expoAudio": "1.1.1",
+    "xcode": "26.3",
+    "androidSDK": 36,
+    "androidBuildTools": "36.0.0",
+    "java": "17",
+    "defaultOrigin": "https://106.15.138.54/meeting-1206"
+  },
+  "outputs": "原项目目录 outputs/会议版-20261206/客户端；本索引仅存摘要，包不随源码提交。",
+  "packages": [
+    {
+      "name": "开口练-0.2.0-android-arm64-development.apk",
+      "bytes": 58791116,
+      "sha256": "265db90a11d25387083b7520f277e5c849ace35307981e7f6dd9702323150b56",
+      "platform": "Android",
+      "mode": "Expo development build，需要 Metro",
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
+      "native": "arm64-v8a",
+      "version": "0.2.0 (1)",
+      "apkV2Verified": true,
+      "embeddedBundle": false
+    },
+    {
+      "name": "开口练-0.2.0-android-arm64.apk",
+      "bytes": 38581253,
+      "sha256": "d7183d15351a0efe4a4ab8e3c13876a1f44358fb1bb08e573563c2057eb8eadd",
+      "platform": "Android",
+      "mode": "独立会议包，JS 已嵌入",
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
+      "native": "arm64-v8a",
+      "version": "0.2.0 (1)",
+      "apkV2Verified": true,
+      "embeddedBundle": true
+    },
+    {
+      "name": "开口练-0.2.0-iPhone.ipa",
+      "bytes": 6639321,
+      "sha256": "e4125e8d85eaf3fda2ffcc1fdb53181c92f6462270cc91998e26ee0c9106af30",
+      "platform": "iphoneos",
+      "mode": "独立会议包，JS 已嵌入",
+      "bundleId": "com.brason.kaikoulian.meeting",
+      "version": "0.2.0 (1)",
+      "microphoneUsageTextPresent": true,
+      "embeddedBundle": true
+    },
+    {
+      "name": "开口练-0.2.0-ios-arm64-simulator.zip",
+      "bytes": 15128938,
+      "sha256": "78d5d6e0af0e96de3a4ea792d0d01a78945caa4a8d918f80cf028b6e1efff26e",
+      "platform": "iphonesimulator",
+      "mode": "Expo development build，需要 Metro",
+      "bundleId": "com.brason.kaikoulian.meeting",
+      "version": "0.2.0 (1)",
+      "microphoneUsageTextPresent": true,
+      "embeddedBundle": false
+    },
+    {
+      "name": "开口练-0.2.0-ios-development.ipa",
+      "bytes": 15188014,
+      "sha256": "d30c786e6997850f3392041bfa91a363df85a7e696d501a300523a7f005eba1a",
+      "platform": "iphoneos",
+      "mode": "Expo development build，需要 Metro",
+      "bundleId": "com.brason.kaikoulian.meeting",
+      "version": "0.2.0 (1)",
+      "microphoneUsageTextPresent": true,
+      "embeddedBundle": false
+    }
+  ],
+  "iphone": {
+    "device": "iPhone 18 Pro Max",
+    "os": "27.2",
+    "identifier": "com.brason.kaikoulian.meeting",
+    "appVersion": "0.2.0",
+    "build": "1",
+    "ipaSha256": "e4125e8d85eaf3fda2ffcc1fdb53181c92f6462270cc91998e26ee0c9106af30",
+    "installReceipt": "InstallComplete",
+    "installedOnDevice": true,
+    "timestamp": "2026-12-06T13:57:49+08:00",
+    "installation": "已配对 iPhone，Apple installation_proxy InstallComplete；设备应用列表回读同一 bundleId、版本和内部 build",
+    "developerServices": "Xcode 26.3 无适配 iOS 27.2 的开发者磁盘映像。远程调试启动服务不可用。"
+  },
+  "android": {
+    "name": "开口练-0.2.0-android-arm64.apk",
+    "sha256": "d7183d15351a0efe4a4ab8e3c13876a1f44358fb1bb08e573563c2057eb8eadd",
+    "package": "package: name='com.brason.kaikoulian.meeting' versionCode='1' versionName='0.2.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+    "architecture": "native-code: 'arm64-v8a'",
+    "microphonePermission": true,
+    "zipAlign16KiB": true,
+    "signatureSchemes": [
+      "Verified using v2 scheme (APK Signature Scheme v2): true",
+      "Verified using v3 scheme (APK Signature Scheme v3): true"
+    ],
+    "packagedFromNativeRelease": true,
+    "changedZipEntries": [
+      "assets/index.android.bundle"
+    ],
+    "hermesBytes": 1152484,
+    "sameSigningCertAsNativeRelease": true,
+    "finalBuild": "同版本 Gradle 原生构建已成功；最终 TypeScript 修改由 Expo release export:embed、Hermes 96 编译，替换同一 APK 的 JS asset 后重新 zipalign 和签名。最终全量 Gradle 重跑访问 Maven Central 时 TLS 握手中断。"
+  },
+  "simulator": {
+    "device": "iPhone 17 Pro",
+    "os": "iOS 26.3",
+    "installed": true,
+    "verified": "通过开发包和 Metro 加载 RN 登录页",
+    "screenshot": "页面/10-iOS模拟器-登录.png"
+  },
+  "androidPhysical": {
+    "adb": "List of devices attached（空）",
+    "installed": null,
+    "deviceAvailable": false
+  },
+  "hardwareRecordings": {
+    "iphone": {
+      "permission": null,
+      "long15Minutes": null,
+      "telephoneInterruption": null,
+      "disconnect": null,
+      "reason": "设备已装包。没有授权的真机操作或测试声源回执，远程调试缺少兼容映像。"
+    },
+    "android": {
+      "permission": null,
+      "long15Minutes": null,
+      "telephoneInterruption": null,
+      "disconnect": null,
+      "reason": "当前 ADB 无可用安卓手机。"
+    }
+  }
+}

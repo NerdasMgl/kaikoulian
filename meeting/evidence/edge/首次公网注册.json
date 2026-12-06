@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-12-06T06:12:10.865Z",
+  "base": "https://106.15.138.54/meeting-1206",
+  "data": "独立会议库的模拟作答和本版真实报告，正常 HTTPS 证书验证。账号口令和邀请令牌另存。",
+  "invitation": {
+    "beforeInvitation": 403,
+    "validInvitationRedirect": 303,
+    "formValidationAfterInvitation": 400
+  },
+  "registration": {
+    "createdOrAlreadyRegistered": 201,
+    "welcomeGrants": 1,
+    "available": 10,
+    "otherCandidateAudio": 404
+  }
+}

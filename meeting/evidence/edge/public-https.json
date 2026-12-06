@@ -1,0 +1,88 @@
+{
+  "checkedAt": "2026-12-06T06:28:50.086Z",
+  "base": "https://106.15.138.54/meeting-1206",
+  "data": "独立会议库的模拟作答和本版真实报告，正常 HTTPS 证书验证。账号口令和邀请令牌另存。",
+  "checks": {
+    "invitation": {
+      "beforeInvitation": 403,
+      "validInvitationRedirect": 303,
+      "formValidationAfterInvitation": 400
+    },
+    "anonymousHistory": 401,
+    "realMeetingRegistration": {
+      "createdOrAlreadyRegistered": 409,
+      "welcomeGrants": 1,
+      "welcomeAmount": 10,
+      "currentAvailable": 9,
+      "otherCandidateAudio": 404
+    },
+    "health": {
+      "ok": true,
+      "application": "kaikoulian-meeting",
+      "ruleVersion": "meeting.2026-12-06.1",
+      "environment": "meeting"
+    },
+    "browserCookie": {
+      "secure": true,
+      "httpOnly": true,
+      "sameSite": "Strict",
+      "path": "/meeting-1206/"
+    },
+    "androidDownload": {
+      "anonymousRedirect": 303,
+      "authenticatedStatus": 200,
+      "bytes": 38581253,
+      "sha256": "d7183d15351a0efe4a4ab8e3c13876a1f44358fb1bb08e573563c2057eb8eadd"
+    },
+    "catalogItems": 8,
+    "publishedDemoRecords": {
+      "single": {
+        "items": 1,
+        "reportIds": [
+          "9ddff30d-35aa-4954-89c8-5d0a32c1441f"
+        ],
+        "summaryId": null
+      },
+      "mock": {
+        "items": 3,
+        "reportIds": [
+          "2de9d0bd-373c-4277-9098-85643ae0eb2a",
+          "bb0fcfb5-3bd9-4a86-b611-d96572178b03",
+          "a5946c52-29dc-44d1-904e-f75d9f3506b8"
+        ],
+        "summaryId": "59ad9550-38cc-418a-be84-faf2ff1c79f4"
+      },
+      "repeat": {
+        "items": 1,
+        "reportIds": [
+          "d0b20cef-fdff-4dc8-9873-3a39c81c0741"
+        ],
+        "summaryId": null
+      }
+    },
+    "authorizedAudio": {
+      "status": 206,
+      "contentType": "audio/wav",
+      "range": "bytes 0-63/560612"
+    },
+    "candidateStaffAccess": 403,
+    "secondClient": {
+      "transport": "同一公网 API 的手机令牌协议",
+      "sameAccount": true,
+      "sameHistory": true,
+      "sameCredits": true
+    },
+    "mobileViewport": {
+      "width": 390,
+      "height": 844,
+      "actualBrowser": "158.0.8127.108",
+      "insertionsAndDeletions": 21
+    },
+    "staff": {
+      "role": "pm",
+      "http": 200,
+      "navigationRendered": true
+    },
+    "previousReleaseEntry": 200
+  }
+}

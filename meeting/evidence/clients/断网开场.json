@@ -1,0 +1,22 @@
+{
+  "checkedAt": "2026-12-06T06:27:44.411Z",
+  "previousObservation": {
+    "checkedAt": "2026-12-06T06:22:25.394Z",
+    "notice": "Failed to fetch"
+  },
+  "coldNavigation": {
+    "context": "新浏览器上下文，携带该测试账号会话，从未访问此页面，首次导航前已断网",
+    "result": "net::ERR_INTERNET_DISCONNECTED",
+    "sessionsAfter": 0
+  },
+  "source": "Chrome DevTools 离线网络，全新模拟账号；正常浏览器、Next 和独立会议数据库",
+  "web": "https://106.15.138.54/meeting-1206",
+  "navigatorOnline": false,
+  "notice": "当前没有网络。连上网络后，再开始练习。",
+  "sessionsBefore": 0,
+  "sessionsAfter": 0,
+  "availableBefore": 10,
+  "availableAfter": 10,
+  "consumed": 0,
+  "reserved": 0
+}

@@ -1,0 +1,291 @@
+{
+  "checkedAt": "2026-12-06T06:05:47.828Z",
+  "source": "Chromium 真录音与独立会议 PostgreSQL，同一场次和同一模拟测试账号。通过真实平台接口接入合成中文音轨。",
+  "input": {
+    "source": "macOS 合成中文 WAV 循环播放",
+    "rate": 44100,
+    "mono": true,
+    "script": "这是模拟录音。第一，我会先核对时间和任务，随后按照轻重缓急分工，并在结束前核实结果。最后一句，黄色雨伞放在绿色书架旁边。"
+  },
+  "client": [
+    {
+      "name": "opened",
+      "elapsed": 407,
+      "data": {
+        "id": "6e18d69f-a10f-4189-84ff-0b89ce75c6ab",
+        "deadlineAt": "2026-12-06T06:01:00.262Z",
+        "startedAt": "2026-12-06T05:46:00.262Z"
+      }
+    },
+    {
+      "name": "recording",
+      "elapsed": 120755,
+      "data": {
+        "mime": "audio/webm;codecs=opus",
+        "remaining": 779761
+      }
+    },
+    {
+      "name": "heartbeat error",
+      "elapsed": 594801,
+      "data": "服务暂时没有响应，请重试。"
+    },
+    {
+      "name": "first boundary",
+      "elapsed": 732195,
+      "data": {
+        "position": 611488,
+        "remaining": 167761
+      }
+    },
+    {
+      "name": "second boundary",
+      "elapsed": 750278,
+      "data": {
+        "position": 629572
+      }
+    },
+    {
+      "name": "encoded",
+      "elapsed": 769845,
+      "data": {
+        "bytes": 5265821,
+        "position": 647710
+      }
+    },
+    {
+      "name": "heartbeat error",
+      "elapsed": 770081,
+      "data": "录音已经结束"
+    },
+    {
+      "name": "receipt",
+      "elapsed": 770215,
+      "data": "starting"
+    },
+    {
+      "name": "receipt",
+      "elapsed": 770584,
+      "data": "uploading"
+    },
+    {
+      "name": "receipt",
+      "elapsed": 771728,
+      "data": "validating"
+    },
+    {
+      "name": "heartbeat error",
+      "elapsed": 774570,
+      "data": "录音已经结束"
+    },
+    {
+      "name": "validated",
+      "elapsed": 775903,
+      "data": {
+        "status": "accepted"
+      }
+    },
+    {
+      "name": "complete",
+      "elapsed": 775931,
+      "data": {
+        "state": "submitted",
+        "boundaries": [
+          {
+            "itemId": null,
+            "kind": "recording_ready",
+            "positionMs": 0,
+            "at": "2026-12-06T05:48:00.604Z"
+          },
+          {
+            "itemId": "f3fa5dd7-98a1-463a-a24a-10810f23611d",
+            "kind": "answer_start",
+            "positionMs": 18,
+            "at": "2026-12-06T05:48:00.617Z"
+          },
+          {
+            "itemId": "f3fa5dd7-98a1-463a-a24a-10810f23611d",
+            "kind": "answer_end",
+            "positionMs": 611051,
+            "at": "2026-12-06T05:58:11.880Z"
+          },
+          {
+            "itemId": "36d002e6-85f4-408d-9c3d-88e451e465fd",
+            "kind": "answer_start",
+            "positionMs": 611051,
+            "at": "2026-12-06T05:58:12.027Z"
+          },
+          {
+            "itemId": "36d002e6-85f4-408d-9c3d-88e451e465fd",
+            "kind": "answer_end",
+            "positionMs": 629492,
+            "at": "2026-12-06T05:58:30.096Z"
+          },
+          {
+            "itemId": "17056538-e31c-41d0-8e2e-da843301aa13",
+            "kind": "answer_start",
+            "positionMs": 629492,
+            "at": "2026-12-06T05:58:30.140Z"
+          },
+          {
+            "itemId": "17056538-e31c-41d0-8e2e-da843301aa13",
+            "kind": "answer_end",
+            "positionMs": 647710,
+            "at": "2026-12-06T05:58:49.438Z"
+          }
+        ],
+        "items": [
+          {
+            "id": "f3fa5dd7-98a1-463a-a24a-10810f23611d",
+            "status": "transcribing",
+            "attemptId": "a55a28d6-1f4a-43c5-887f-e815a583f518"
+          },
+          {
+            "id": "36d002e6-85f4-408d-9c3d-88e451e465fd",
+            "status": "transcribing",
+            "attemptId": "cfac83d1-79ac-454f-b2aa-47f30cda0f08"
+          },
+          {
+            "id": "17056538-e31c-41d0-8e2e-da843301aa13",
+            "status": "received",
+            "attemptId": "7582dd22-7f4a-4049-af65-2bf21288f761"
+          }
+        ]
+      }
+    }
+  ],
+  "database": {
+    "id": "6e18d69f-a10f-4189-84ff-0b89ce75c6ab",
+    "mode": "mock",
+    "thinking": "concentrated",
+    "state": "ready",
+    "started_at": "2026-12-06T05:46:00.262Z",
+    "deadline_at": "2026-12-06T06:01:00.262Z",
+    "stopped_at": "2026-12-06T05:58:49.519Z",
+    "asset_id": "46dd36f6-99b9-46f4-bd2f-9e78082dab55",
+    "duration_ms": 647580,
+    "byte_length": "5265821",
+    "content_type": "audio/webm",
+    "sha256": "6e1a8fd1aa84e96e925f957a3c6ebf553579b366b68696de88fac11aa61ee30a",
+    "upload_status": "accepted",
+    "receipt": "8843fbcd-02e5-44cf-86aa-7019a65f7e85",
+    "attempts": [
+      {
+        "ordinal": 1,
+        "attempt_id": "a55a28d6-1f4a-43c5-887f-e815a583f518",
+        "status": "ready",
+        "asset_id": "46dd36f6-99b9-46f4-bd2f-9e78082dab55",
+        "intervals": [
+          {
+            "endMs": 611051,
+            "itemId": "f3fa5dd7-98a1-463a-a24a-10810f23611d",
+            "startMs": 18
+          }
+        ],
+        "transcript_id": "a04bfa33-5340-41c2-932a-11972ba396b1",
+        "source": "asr",
+        "reliability": "complete",
+        "chars": 2558,
+        "last_segment": {
+          "text": "先核对时间和任务，随后按照轻重缓急分工，并在结束前核实结果。最后依据黄色雨伞放在绿色书架旁边，这是模拟录音。第一，我会先核对时间和任务。随后按照轻重缓急分工。并在结束前核实结果。最后依据黄色。",
+          "endMs": 611051,
+          "startMs": 588082
+        },
+        "report_id": "0b7d46da-f7e0-414b-94ce-9c9d13ad3000",
+        "schema_version": "coaching.v2"
+      },
+      {
+        "ordinal": 2,
+        "attempt_id": "cfac83d1-79ac-454f-b2aa-47f30cda0f08",
+        "status": "ready",
+        "asset_id": "46dd36f6-99b9-46f4-bd2f-9e78082dab55",
+        "intervals": [
+          {
+            "endMs": 629492,
+            "itemId": "36d002e6-85f4-408d-9c3d-88e451e465fd",
+            "startMs": 611051
+          }
+        ],
+        "transcript_id": "3a4869bb-f93d-4339-a4e8-66104da26728",
+        "source": "asr",
+        "reliability": "complete",
+        "chars": 80,
+        "last_segment": {
+          "text": "雨伞放在绿色书架旁边，这是模拟录音。第一，我会先核对时间和任务，随后按照轻重缓急分工，并在结束前核实结果。最后一句黄色雨伞放在绿色书架旁边，这是模拟录音。第一。",
+          "endMs": 629492,
+          "startMs": 611339
+        },
+        "report_id": "2260a3cb-c42a-4226-9245-3e794575ba90",
+        "schema_version": "coaching.v2"
+      },
+      {
+        "ordinal": 3,
+        "attempt_id": "7582dd22-7f4a-4049-af65-2bf21288f761",
+        "status": "ready",
+        "asset_id": "46dd36f6-99b9-46f4-bd2f-9e78082dab55",
+        "intervals": [
+          {
+            "endMs": 647580,
+            "itemId": "17056538-e31c-41d0-8e2e-da843301aa13",
+            "startMs": 629492
+          }
+        ],
+        "transcript_id": "dff743bc-408b-46b2-ba61-b4ad2bdd073b",
+        "source": "asr",
+        "reliability": "complete",
+        "chars": 76,
+        "last_segment": {
+          "text": "我会先核对时间和任务，随后按照轻重缓急分工，并在结束前核实结果。最后依据黄色雨伞放在绿色书架旁边，这是模拟录音。第一，我会先核对时间和任务。随后按照轻。",
+          "endMs": 647580,
+          "startMs": 629780
+        },
+        "report_id": "e84cc919-bc8e-4981-9937-5ff1027ea054",
+        "schema_version": "coaching.v2"
+      }
+    ],
+    "runs": [
+      {
+        "stage": "asr",
+        "status": "ready",
+        "count": 3
+      },
+      {
+        "stage": "assessing",
+        "status": "ready",
+        "count": 3
+      },
+      {
+        "stage": "media",
+        "status": "ready",
+        "count": 1
+      },
+      {
+        "stage": "rewriting",
+        "status": "ready",
+        "count": 3
+      },
+      {
+        "stage": "summary",
+        "status": "ready",
+        "count": 1
+      },
+      {
+        "stage": "validating",
+        "status": "ready",
+        "count": 3
+      }
+    ],
+    "summaryId": "01148d65-5902-4d77-8448-7df2b346862a"
+  },
+  "observations": {
+    "sameAsset": true,
+    "firstIntervalOver600Seconds": true,
+    "tailMarkerInEachASR": [
+      true,
+      true,
+      true
+    ],
+    "tail": "第一题最后阶段的语音跨过 600 秒；第 2 题接着「雨伞」继续，第 3 题末段仍可核对绿色书架。循环声源和自动识别均已注明，独立长音频接缝精确复核见 ../processing/continuous-asr.json。",
+    "finalBoundaryComparedToMedia": "前端最后记录 647710 毫秒，服务器解码 647580 毫秒，按实际文件上限裁掉 130 毫秒。"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "checkedAt": "2026-12-06T06:14:31.881Z",
+  "endpoint": "https://106.15.138.54/meeting-1206",
+  "source": "Chrome 虚拟麦克风播放合成语音，真实公网网页录制 5.6 秒并提交，独立会议后台实际处理",
+  "wavSha256": "fe1f2635250dc082248d1c57b396dd11c21773bb68d4e11fd1f96caad33f5009",
+  "sessionId": "650b9999-7609-49b9-8b7d-eacdb6768fa5",
+  "attemptId": "5e87d31c-c4d1-439d-97a1-1f81f59c85b5",
+  "state": "ready",
+  "transcriptStored": true,
+  "audioRange": "bytes 0-127/52339",
+  "events": [
+    {
+      "kind": "sessions",
+      "status": 201
+    },
+    {
+      "kind": "events",
+      "status": 201
+    },
+    {
+      "kind": "events",
+      "status": 201
+    },
+    {
+      "kind": "events",
+      "status": 201
+    },
+    {
+      "kind": "events",
+      "status": 201
+    },
+    {
+      "kind": "finish",
+      "status": 201
+    },
+    {
+      "kind": "finish",
+      "status": 201
+    },
+    {
+      "kind": "uploads",
+      "status": 201
+    },
+    {
+      "kind": "media-put",
+      "status": 200
+    },
+    {
+      "kind": "confirm",
+      "status": 201
+    },
+    {
+      "kind": "finish",
+      "status": 201
+    }
+  ],
+  "available": 9,
+  "reserved": 0,
+  "consumed": 1
+}

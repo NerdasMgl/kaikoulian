@@ -1,6 +1,6 @@
 {
   "source": "独立会议 PostgreSQL；仅按上述浏览器测试回执定位这些确切场次的账号，并核对后标记 simulated=true。声源均为模拟音轨。",
-  "checkedAt": "2026-12-06T05:53:15.811Z",
+  "checkedAt": "2026-12-06T06:05:47.828Z",
   "cases": [
     {
       "kind": "新账号单题合成语音",
@@ -70,15 +70,15 @@
     {
       "kind": "集中思考两分钟后连续录制",
       "id": "6e18d69f-a10f-4189-84ff-0b89ce75c6ab",
-      "state": "running",
-      "upload_status": null,
-      "receipt": null,
+      "state": "ready",
+      "upload_status": "accepted",
+      "receipt": "8843fbcd-02e5-44cf-86aa-7019a65f7e85",
       "simulated": true,
-      "duration_ms": null,
-      "byte_length": null,
-      "sha256": null,
-      "attempts": 0,
-      "credit_reservation": "held"
+      "duration_ms": 647580,
+      "byte_length": "5265821",
+      "sha256": "6e1a8fd1aa84e96e925f957a3c6ebf553579b366b68696de88fac11aa61ee30a",
+      "attempts": 3,
+      "credit_reservation": "settled"
     }
   ]
 }
