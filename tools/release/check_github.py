@@ -118,6 +118,7 @@ def meeting_web_digest(folder):
 def verify_meeting():
     parser = argparse.ArgumentParser(description="只校验隔离的会议路径，不能发布正式版")
     parser.add_argument("--meeting", action="store_true", required=True)
+    parser.add_argument("--android", type=Path, help="会议版独立 APK")
     parser.add_argument("--edge", required=True, type=Path)
     parser.add_argument("--web-dir", required=True, type=Path)
     args = parser.parse_args()
@@ -141,6 +142,12 @@ def verify_meeting():
         raise ValueError("清单没有指向专用会议路径")
     if file_digest(args.edge) != manifest["edgeTemplateSha256"] or meeting_web_digest(args.web_dir) != manifest["webTreeSha256"]:
         raise ValueError("待接入的会议网页或入口配置与 GitHub 清单不一致")
+    if args.android is not None:
+        apk = args.android
+        matches = [item for item in manifest["nativeArtifacts"] if item["name"] == apk.name]
+        if (not apk.name.endswith("-android-arm64.apk") or len(matches) != 1 or
+                apk.stat().st_size != matches[0]["bytes"] or file_digest(apk) != matches[0]["sha256"]):
+            raise ValueError("待发 Android 包与该提交清单不符")
     print(f"GitHub 已核对会议分支 {head[:12]}，专用路径 /meeting-1206")
 
 

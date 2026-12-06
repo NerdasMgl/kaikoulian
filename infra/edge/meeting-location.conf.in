@@ -9,7 +9,7 @@ location = /meeting-1206/join-__ENROLMENT__ {
 location = /meeting-1206/api/auth/register {
     default_type application/json;
     charset utf-8;
-    if ($cookie_kkl_meeting_enrol != "__ENROLMENT__") { return 403 '{"message":"请从会议注册链接进入，已有账号可以直接登录。"}'; }
+    if ($cookie_kkl_meeting_enrol != "__ENROLMENT__") { return 403 '{"message":"请在浏览器打开团队给的会议注册链接。注册后可回到手机 App 或网页登录。"}'; }
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_cookie_path / /meeting-1206/;
@@ -25,6 +25,25 @@ location ^~ /meeting-1206/api/ {
     proxy_cookie_path / /meeting-1206/;
     proxy_cookie_flags kkl_meeting secure httponly samesite=strict;
     proxy_pass http://127.0.0.1:44720/api/;
+}
+location = /meeting-1206/download/android {
+    auth_request /meeting-1206/_download-session;
+    error_page 401 = @kkl_meeting_apk_login;
+    alias /var/lib/cosmos-nginx/kkl-meeting-downloads/__ANDROID_SHA__.apk;
+    default_type application/vnd.android.package-archive;
+    add_header Content-Disposition 'attachment; filename="Kaikoulian-Meeting-0.2.0-arm64.apk"';
+    add_header Cache-Control "private, no-store" always;
+    add_header X-Content-Type-Options nosniff always;
+}
+location = /meeting-1206/_download-session {
+    internal;
+    proxy_pass_request_body off;
+    proxy_set_header Content-Length "";
+    proxy_set_header Host $host;
+    proxy_pass http://127.0.0.1:44720/api/me;
+}
+location @kkl_meeting_apk_login {
+    return 303 /meeting-1206;
 }
 location ~ ^/meeting-1206(?:/|$) {
     proxy_set_header Host $host;

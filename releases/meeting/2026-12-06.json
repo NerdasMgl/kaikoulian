@@ -6,7 +6,7 @@
   "branch": "meeting/2026-12-06",
   "catalog": "releases/catalogs/meeting-2026-12-06.json",
   "catalogSha256": "8bdf07940e31a277ed219225a749f5c228d28e0835a3b4184107ea8c25ca622f",
-  "edgeTemplateSha256": "704215e9bf5e58355844836afcfe73d083e13e4f595ebcb8448851709c30501a",
+  "edgeTemplateSha256": "233efd034774448ce380c68287c286f5eac4274c126e08618fc8c63c44892303",
   "webBuildId": "3i0_flZqpTMXlIFxxeyRJ",
   "webTreeSha256": "98799b125975bb32b187bc716b02361d0814929c880e28422a2a388886c7ff10",
   "nativeArtifacts": [
@@ -17,8 +17,8 @@
     },
     {
       "name": "开口练-0.2.0-android-arm64.apk",
-      "bytes": 38584165,
-      "sha256": "18f74340e0b76f1a00ebe39ceebe5e0161338631f61e623885c6d8ec7bbba0cc"
+      "bytes": 38581253,
+      "sha256": "d7183d15351a0efe4a4ab8e3c13876a1f44358fb1bb08e573563c2057eb8eadd"
     },
     {
       "name": "开口练-0.2.0-iPhone.ipa",
