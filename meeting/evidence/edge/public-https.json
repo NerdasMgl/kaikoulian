@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-12-06T07:35:41.287Z",
+  "checkedAt": "2026-12-06T10:16:14.716Z",
   "base": "https://106.15.138.54/meeting-1206",
-  "data": "独立会议库的模拟作答和本版真实报告，正常 HTTPS 证书验证。账号口令和邀请令牌另存。",
+  "data": "阿里云会议实例。Mac 的网页、API、后台任务和 SSH 转发停止后，从公网运行；使用既有模拟录音与报告。",
   "checks": {
     "invitation": {
       "beforeInvitation": 403,

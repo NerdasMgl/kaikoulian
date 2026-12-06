@@ -20,8 +20,8 @@ if not re.fullmatch(r'kkl_recovery_[a-f0-9]{32}', database):
     raise SystemExit('Unrecognized recovery database name')
 if not receipt.get('allDatabaseRowHashesMatch') or not receipt.get('allReferencedVersionsMatch'):
     raise SystemExit('Restore has not passed verification')
-materials = snapshot / ('restore-' + database) / 'objects'
-if not materials.is_dir():
+materials = snapshot / ('restore-' + database)
+if not (materials / 'objects').is_dir():
     raise SystemExit('Restored media directory missing')
 
 lines = (root / 'stage.env').read_text().splitlines()

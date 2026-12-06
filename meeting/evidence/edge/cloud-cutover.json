@@ -1,0 +1,33 @@
+{
+  "checkedAt": "2026-12-06T10:16:14.716Z",
+  "publicPath": "/meeting-1206",
+  "cloud": "Alibaba Cloud ECS, 2 vCPU, 1870 MiB RAM; system, disk size and ECS plan unchanged",
+  "resourcesMiB": {
+    "swap": 3071,
+    "availableMemoryAtCheck": 737
+  },
+  "diskAvailableAtCheck": "14 GiB",
+  "sourceWritesPaused": true,
+  "restored": {
+    "tableCount": 72,
+    "objectVersions": 89,
+    "databaseHashesMatched": true,
+    "objectHashesMatched": true,
+    "liveStorageObjectVersionsChecked": 89
+  },
+  "macProcessesStopped": [
+    "api",
+    "worker",
+    "edge-web",
+    "tunnel"
+  ],
+  "cloudServicesEnabled": [
+    "api",
+    "worker",
+    "web",
+    "swap",
+    "docker"
+  ],
+  "publicVerification": "public-https.json",
+  "cloudProcessingWithSyntheticClip": "cloud-processing.json"
+}
