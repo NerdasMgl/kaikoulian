@@ -5,6 +5,12 @@ import {useRouter} from 'next/navigation';
 import type {StaffRoute} from './routes';
 export type Props={me:Row;meta:Row;tick:number;refresh:()=>void;route:StaffRoute};
 const rubricKeys=[['focus','主要考察什么'],['evidence','用哪些原话支持判断'],['alternatives','可接受的不同思路'],['limits','常见问题和判断边界'],['examples','示例与必需项的区别'],['rewrite','应保留什么、不得虚构什么']];
+function RubricText({text}:{text:string}){
+ return <div className="ks-rubric-text">{text.split(/\n\s*\n/u).map((paragraph,index)=>
+   <p key={index}>{paragraph.split(/(\*\*[^*\n]+\*\*)/u).map((piece,i)=>
+     i%2===1?<strong key={i}>{piece.slice(2,-2)}</strong>:piece)}</p>
+ )}</div>;
+}
 export function Editorial({me,meta,tick,refresh,route}:Props){
  const {id}=route,router=useRouter(),[filter,search]=useState('');
  const listPath='/staff/editorial', versionPath=(version:string)=>listPath+'/'+version;
@@ -33,7 +39,7 @@ export function Editorial({me,meta,tick,refresh,route}:Props){
  {editor&&draftForm(false)}</>;
  return <RecordPage title={v?.title||'题目详情'} back={listPath} backLabel="返回题目列表" loading={!v} error={detail.error}>
  {v&&<section key={id} className="ks-card ks-detail-content"><p><Tag>V{v.version}</Tag> {v.category} · {v.question_id}</p><div className="ks-question-text">{String(v.body).split(/\n+|(?=[（(]\d+[）)])/u).filter((line:string)=>line.trim()).map((line:string,i:number)=><p key={i}>{line.trim()}</p>)}</div>
- <details open><summary>评分细则和题目来源</summary>{typeof v.rubric==='string'?<p style={{whiteSpace:'pre-wrap'}}>{v.rubric}</p>:Array.isArray(v.rubric)?v.rubric.map((x:any,i:number)=><p key={i}><strong>{x.title||x.label}</strong> {x.text||x.detail||x.description||String(typeof x==='string'?x:'')}</p>):rubricKeys.map(([k,l])=><p key={k}><strong>{l}</strong>　{v.rubric?.[k]}</p>)}<p>题源　{v.source?.material||v.source?.statement||'待核实'}</p></details>
+ <details open><summary>评分细则和题目来源</summary>{typeof v.rubric==='string'?<RubricText text={v.rubric}/>:Array.isArray(v.rubric)?v.rubric.map((x:any,i:number)=><p key={i}><strong>{x.title||x.label}</strong> {x.text||x.detail||x.description||String(typeof x==='string'?x:'')}</p>):rubricKeys.map(([k,l])=><p key={k}><strong>{l}</strong>　{v.rubric?.[k]}</p>)}<p>题源　{v.source?.material||v.source?.statement||'待核实'}</p></details>
  <h3>老师复核意见</h3>{r.judgments.length?<Table rows={r.judgments.map((x:Row)=>({...x,decision:x.decision?print(x.decision):x.submitted?'已提交，待双方完成':'待提交'}))} cols={[['name','指定老师'],['decision','判断'],['reason','依据']]}/>:<Empty>此稿尚未分派老师。</Empty>}
  {editor&&<Form title="请两位老师复核" fields={(['teacher1','teacher2'] as const).map((key,i)=>sel(key,'老师'+(i+1),options(meta.people.filter((p:Row)=>p.role===key),'id','username')))} onSend={b=>mutate('ops/versions/'+id+'/assign',b)}/>}
  {(editor||teacher)&&<><Select label="选择要用来试评的考生记录" value={caseId} onChange={setCase} choices={options(study.data?.cases||[],'id','code')}/>

@@ -84,3 +84,5 @@ dialog.ks-detail[open] { display: grid; grid-template-rows: auto minmax(0, 1fr);
   .ks-question-text { padding-inline: 12px; }
 }
 .ks-grant-names { overflow-wrap: anywhere; }
+.ks-rubric-text p { padding: 8px 0; line-height: 1.8; }
+.ks-rubric-text p + p { border-top: 1px solid var(--line); }

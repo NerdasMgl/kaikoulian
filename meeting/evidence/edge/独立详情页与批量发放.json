@@ -1,0 +1,22 @@
+{
+  "checkedAt": "2026-12-06T07:20:43.790Z",
+  "environment": "https://106.15.138.54/meeting-1206",
+  "simulatedAccounts": true,
+  "runtime": {
+    "firstHeading": "场次与事件",
+    "events": 16,
+    "recorded": 3
+  },
+  "grant": {
+    "people": 2,
+    "from": 10,
+    "to": 14,
+    "entriesEach": 1,
+    "connectionResetAndReload": true
+  },
+  "web": {
+    "detailsHaveUrl": true,
+    "mobileWidth": 390,
+    "feedbackDialog": true
+  }
+}
