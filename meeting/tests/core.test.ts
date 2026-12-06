@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { seed } from '../../infra/seed';
 import { pool, tx, startQueue } from '../../packages/db/src';
 import { accountLogin, authenticate, balance, changeNickname, changePassword, release, settle } from '../../packages/application/src/core';
+import { creditRecipients, grantBatch } from '../../packages/application/src/staff-ops';
 import {
   catalog,
   command,
@@ -79,6 +80,30 @@ test('meeting core on PostgreSQL', async (t) => {
     const signedIn = await accountLogin({ ...identity, username: originalName, password: next }, false);
     assert.equal(signedIn.user.nickname, '练习同学');
     assert.equal(signedIn.user.credits.available, 10);
+  });
+  await t.test('test credits go to registered candidates once, as a single batch', async () => {
+    const staff = (await pool.query("select id from users where role='pm' limit 1")).rows[0];
+    const pm = { ...user, id:staff.id, role:'pm' };
+    await changeNickname(stranger.id,'额度验收考生');
+    const search = await tx(c=>creditRecipients(c,pm,'额度验收',1));
+    assert.deepEqual(search.items.map(x=>x.id),[stranger.id]);
+    await assert.rejects(tx(c=>creditRecipients(c,user,'',1)),{status:403});
+
+    const recipient=(await accountLogin({...identity,username:'batch-credit-candidate'},true)).user;
+    const requestId=randomUUID();
+    const input={accountIds:[recipient.id,stranger.id,recipient.id],amount:4,reason:'批量发放回归',requestId};
+    await assert.rejects(tx(c=>grantBatch(c,user,input)),{status:403});
+    await assert.rejects(tx(c=>grantBatch(c,pm,{...input,accountIds:[recipient.id,staff.id]})),{status:400});
+    assert.equal((await balance(pool,recipient.id)).available,10);
+    const results=await Promise.all([
+      tx(c=>grantBatch(c,pm,input)),
+      tx(c=>grantBatch(c,pm,{...input,accountIds:[stranger.id,recipient.id]})),
+    ]);
+    assert.deepEqual(results,[{count:2,amount:4,total:8},{count:2,amount:4,total:8}]);
+    assert.equal((await balance(pool,recipient.id)).available,14);
+    assert.equal((await balance(pool,stranger.id)).available,14);
+    await assert.rejects(tx(c=>grantBatch(c,pm,{...input,amount:5})),{status:409});
+    assert.equal((await pool.query("select count(*)::int as n from credit_ledger where reference=$1",['batch:'+requestId])).rows[0].n,2);
   });
   await t.test(
     'B05/B06 one 900-second clock across thinking and switching; continuous audio origin',

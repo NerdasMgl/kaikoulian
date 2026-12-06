@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Req, Res, StreamableFile, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query, Req, Res, StreamableFile, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type {Response} from 'express';
 import { tx } from '../../../packages/db/src';
@@ -54,9 +54,18 @@ export class StaffController {
   @Get('ops/decisions') decisions(@Req() q:Request){role(q.user);return tx(c=>list(c,'SELECT * FROM decisions ORDER BY created_at DESC'));}
   @Post('ops/decisions') decision(@Req() q:Request,@Body() b:Data){return tx(c=>ops.decision(c,q.user,b));}
   @Get('ops/finance') finance(@Req() q:Request){return tx(c=>ops.finance(c,q.user));}
+  @Get('ops/finance/recipients') recipients(@Req() q:Request,@Query('q') term?:string,@Query('page') page?:string) {
+    return tx(c=>ops.creditRecipients(c,q.user,term,page));
+  }
+  @Post('ops/finance/grant-batch') grantBatch(@Req() q:Request,@Body() b:Data) {
+    return tx(c=>ops.grantBatch(c,q.user,b??{}));
+  }
   @Post('ops/finance/:kind') record(@Req() q:Request,@Param('kind') kind:string,@Body() b:Data){return tx(c=>ops.accounting(c,q.user,kind,b));}
   @Post('ops/sessions/:id/retry') retry(@Req() q:Request,@Param('id') id:string,@Body() b:Data){return tx(c=>ops.technicalRetry(c,q.user,id,b));}
   @Get('ops/runtime') runtime(@Req() q:Request){return tx(c=>ops.runtime(c,q.user));}
+  @Get('ops/runtime/sessions/:id') runtimeSession(@Req() q:Request,@Param('id') id:string) {
+    return tx(c=>ops.runtimeSession(c,q.user,id));
+  }
   @Get('ops/export/:kind') async download(@Req() q:Request,@Param('kind') kind:string,@Res() res:Response) {
     const rows=await tx(c=>ops.exportTable(c,q.user,kind));
     const keys=rows.length?Object.keys(rows[0]):[];

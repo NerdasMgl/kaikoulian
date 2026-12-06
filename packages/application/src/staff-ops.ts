@@ -98,6 +98,42 @@ export async function decision(c:Db,u:Actor,b:Body){
   role(u,['pm','cto']);return one(c,`INSERT INTO decisions(issue,conclusion,basis,impact,version,revisit,work_id,actor_id,actor_role,simulated)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,[val(b.issue,'议题'),val(b.conclusion,'结论'),val(b.basis,'依据'),val(b.impact,'影响范围'),val(b.version,'适用版本'),val(b.revisit,'复查条件'),uid(b.workId),u.id,u.role,u.simulated||b.simulated===true]);
 }
+const recipientPageSize = 25;
+
+export async function creditRecipients(c:Db,u:Actor,query:unknown,page:unknown) {
+  role(u,managers);
+  const term=(opt(query,100)||'').normalize('NFKC');
+  const offset=(integer(page??1,'页码',1,1000000)-1)*recipientPageSize;
+  const rows=await list(c,`SELECT id,username,nickname,simulated,created_at FROM users
+    WHERE role='candidate' AND ($1='' OR strpos(lower(username),lower($1))>0
+       OR strpos(lower(coalesce(nickname,'')),lower($1))>0)
+    ORDER BY created_at DESC,id DESC LIMIT $2 OFFSET $3`,[term,recipientPageSize+1,offset]);
+  return {items:rows.slice(0,recipientPageSize),hasMore:rows.length>recipientPageSize};
+}
+
+export async function grantBatch(c:Db,u:Actor,b:Body) {
+  role(u,managers);
+  if (!Array.isArray(b.accountIds) || b.accountIds.length<1 || b.accountIds.length>100)
+    bad('每次请选择 1 至 100 位考生。');
+  const ids=[...new Set<string>(b.accountIds.map((id:unknown)=>uuid(id,'考生账号编号').toLowerCase()))].sort();
+  const amount=integer(b.amount,'每人发放次数',1,10000),reason=val(b.reason,'赠送原因',500);
+  const requestId=uuid(b.requestId,'本次发放编号');
+  const write=await c.query(`INSERT INTO credit_grant_batches(id,actor_id,account_ids,amount,reason)
+    VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO NOTHING`,[requestId,u.id,ids,amount,reason]);
+  if (!write.rowCount) {
+    const prior=await c.query(`SELECT 1 FROM credit_grant_batches WHERE id=$1 AND actor_id=$2
+      AND account_ids=$3::uuid[] AND amount=$4 AND reason=$5`,[requestId,u.id,ids,amount,reason]);
+    if (!prior.rowCount) conflict('这个发放编号已用于其他内容。');
+    return {count:ids.length,amount,total:ids.length*amount};
+  }
+  const recipients=await list(c,`SELECT id FROM users WHERE role='candidate'
+    AND id=ANY($1::uuid[]) ORDER BY id FOR UPDATE`,[ids]);
+  if (recipients.length!==ids.length) bad('有选中的考生账号已不可用。请刷新名单后重新选择。');
+  for(const {id} of recipients) await grantCredits(c,u.id,id,amount,'batch:'+requestId,reason);
+  await audit(c,u,'finance.test_credit_batch',requestId,{count:ids.length,amount});
+  return {count:ids.length,amount,total:ids.length*amount};
+}
+
 export async function finance(c:Db,u:Actor) {
   role(u,deskRoles);
   const expenses=await list(c,'SELECT * FROM expense_entries ORDER BY occurred DESC,created_at DESC');
@@ -153,6 +189,18 @@ export async function runtime(c:Db,u:Actor){
   const severity=await list(c,'SELECT severity,category,state,simulation,count(*)::int count FROM work_items WHERE severity IS NOT NULL GROUP BY 1,2,3,4');
   return {stages,calls,sessions,events,research,queue,recovery,accepted,faults,channel,quality,severity,environment:process.env.MEETING_ENV};
 }
+export async function runtimeSession(c:Db,u:Actor,id:string) {
+  role(u,deskRoles);
+  const session=await one(c,`SELECT id,mode,state,rule_version,generation,started_at,
+    (SELECT count(*)::int FROM attempts a WHERE a.session_id=s.id) attempts
+    FROM practice_sessions s WHERE id=$1`,[uuid(id)]);
+  const events=await list(c,`SELECT id,stage,status,created_at,${u.role==='cto'?'detail':'NULL AS detail'}
+    FROM processing_events WHERE session_id=$1 ORDER BY id`,[id]);
+  const recording=await list(c,`SELECT id,kind,position_ms,at FROM recording_boundaries
+    WHERE session_id=$1 ORDER BY at,position_ms,id`,[id]);
+  return {session,events,recording};
+}
+
 export async function exportTable(c:Db,u:Actor,kind:string){
   role(u,deskRoles);
   if(kind==='tasks')return workList(c,u);

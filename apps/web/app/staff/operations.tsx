@@ -1,7 +1,8 @@
 'use client';
 import React,{useState} from 'react';
+import {GrantCredits} from './GrantCredits';
 import type {Props} from './editorial';
-import {studioPath,Alert,DetailPanel,Empty,Form,Row,Table,Tag,api,enumOpts,f,options,print,roleLabel,sel,useLoad} from './ui';
+import {studioPath,Alert,DetailPanel,RecordPage,Empty,Form,Row,Table,Tag,api,enumOpts,f,options,print,roleLabel,sel,useLoad} from './ui';
 const roles=['pm','cto','ops','teacher1','teacher2'];
 export function Operations({me,meta,tick,refresh}:Props){
  const [id,set]=useState(''),[filter,search]=useState('');
@@ -24,35 +25,52 @@ export function Operations({me,meta,tick,refresh}:Props){
 export function Money({me,tick,refresh}:Props){
  const books=useLoad('ops/finance',tick),work=useLoad('ops/work',tick),b=books.data;
  const send=async(kind:string,payload:Row)=>{const result=await api('ops/finance/'+kind,payload);refresh();return result;};
- if(!b)return <Alert text={books.error||'正在读取台账…'}/>;
- return <><h2>额度流水</h2><div className="ks-note">支付渠道尚未配置。</div><Table rows={b.ledger} cols={[['username','账号'],['kind','来源'],['amount','次数'],['reason','原因'],['created_at','时间']]}/>
- {['pm','ops'].includes(me.role)&&<Form title="发放测试额度" fields={[f('username','获赠账号'),f('amount','次数','number'),f('reason','赠送原因')]} onSend={p=>send('grant',{...p,requestId:crypto.randomUUID()})}/>}
+ return <>
+ {['pm','ops'].includes(me.role)&&<GrantCredits accountId={me.id} tick={tick} refresh={refresh}/>}
+ <Alert text={books.error}/>
+ {b&&<>
+ <details className="ks-form"><summary>额度流水</summary><Table rows={b.ledger} cols={[['username','账号'],['kind','来源'],['amount','次数'],['reason','原因'],['created_at','时间']]}/></details>
  <h2>支出记录</h2><a href={studioPath('/api/ops/export/expenses')}>导出支出</a>
  <Table rows={b.expenses} cols={[['occurred','日期'],['item','项目'],['amount','金额'],['currency','币种'],['basis','金额来源'],['simulated','来源'],['proof','凭据']]}/>
  <Form title="登记支出" fields={[f('date','发生日期','date'),f('item','项目'),f('amount','金额','number'),{...f('currency','币种'),value:'CNY'},sel('basis','金额来源',enumOpts(['actual','estimate'])),f('proof','账单或测算依据','text',false),f('environment','环境'),f('purpose','业务用途')]} onSend={p=>send('expense',p)}/>
  <h2>工时记录</h2><a href={studioPath('/api/ops/export/time')}>导出工时</a><Table rows={b.time} cols={[['occurred','日期'],['task','任务'],['role','岗位'],['hours','小时'],['activity','类型'],['simulated','来源']]}/>
  <Form title="登记本人的实际工时" fields={[f('date','日期','date'),sel('workId','对应任务',options(work.data||[],'id','title')),f('hours','实际小时','number'),sel('activity','类型',[['建设','建设'],['日常处理','日常处理']]),f('answerId','关联研究样本编号（如有）','text',false)]} onSend={p=>send('time',p)}/>
  <h2>商品草稿</h2><Table rows={b.products} cols={[['title','名称'],['intended_use','用途'],['price_note','价格讨论'],['status','状态']]}/>
- {['ops','pm'].includes(me.role)&&<Form title="记录商品草稿" fields={[f('title','名称'),f('intendedUse','使用场景'),f('priceNote','价格讨论（可留空）','text',false)]} onSend={p=>send('product',p)}/>}</>;
+ {['ops','pm'].includes(me.role)&&<Form title="记录商品草稿" fields={[f('title','名称'),f('intendedUse','使用场景'),f('priceNote','价格讨论（可留空）','text',false)]} onSend={p=>send('product',p)}/>}</>}</>;
 }
-export function Runtime({me,tick,refresh}:Props){
- const runtime=useLoad('ops/runtime',tick),requests=useLoad('ops/data-requests',tick),[id,set]=useState(''),[session,setSession]=useState('');
- const detail=useLoad(id?'ops/data-requests/'+id+'/scope':null,tick),r=runtime.data;
+export function Runtime(props:Props){
+ const {route,tick,refresh,me}=props;
+ const {id,kind}=route;
+ const r=useLoad(id?null:'ops/runtime',tick),requests=useLoad(id?null:'ops/data-requests',tick);
+ const detail=useLoad(id&&kind==='request'?'ops/data-requests/'+id+'/scope':null,tick);
+ const session=useLoad(id&&kind==='session'?'ops/runtime/sessions/'+id:null,tick);
  const send=async(url:string,b:Row)=>{const result=await api(url,b);refresh();return result;};
- return <><Alert text={runtime.error}/>{r&&<><h2>处理任务</h2><Table rows={r.stages} cols={[['stage','阶段'],['status','状态'],['platform','端'],['audio_range','音频长度'],['count','数量'],['elapsed_seconds','平均已知阶段秒数']]}/>
- <h2>场次与事件</h2><Table rows={r.sessions} cols={[['started_at','开始'],['mode','模式'],['state','状态'],['attempts','已受理作答'],['generation','处理轮次']]} onPick={s=>setSession(s.id)}/>
- {session&&<DetailPanel title="这次练习的处理记录" viewKey={session} onClose={()=>setSession('')}>
-  <Table rows={r.events.filter((e:Row)=>e.session_id===session)} cols={[['stage','阶段'],['status','状态'],['detail','记录'],['created_at','时间']]}/>
-  {me.role==='cto'&&<Form title="重新处理失败场次" help={'核对场次 '+session+'。重试按原业务规则检查材料和额度。'} fields={[f('confirmSessionId','确认场次编号'),f('reason','重试理由')]} onSend={p=>send('ops/sessions/'+session+'/retry',p)}/>}
- </DetailPanel>}
- <details><summary>环境、受理量与队列</summary><p>当前环境 {r.environment}</p><Table rows={r.accepted} cols={[[ 'status','材料状态'],['n','数量']]}/><Table rows={r.queue} cols={[[ 'state','队列状态'],['n','数量']]}/></details>
- <details><summary>使用、复核与恢复记录</summary><Table rows={r.channel} cols={[[ 'simulated','账号来源'],['source','作答来源'],['initial','初答'],['repeat','重答']]}/><Table rows={r.quality} cols={[[ 'simulated','判断来源'],['decision','复核结论'],['reviewed_answers','对应作答数']]}/><Table rows={r.recovery} cols={[[ 'created_at','恢复点'],['schema_version','结构版本'],['object_count','备份文件数']]}/></details>
- <details><summary>历史录音缺文字记录</summary><Table rows={r.faults} cols={[[ 'label','旧记录'],['recorded_day','日期'],['duration_seconds','原音秒数'],['transcript_stage','旧阶段'],['description','现有证据']]}/></details>
- <h2>模型调用</h2><a href={studioPath('/api/ops/export/calls')}>导出调用记录</a><Table rows={r.calls.map((x:Row)=>({...x,tokens:x.usage?.total_tokens??'未返回',elapsed:x.ended_at?((Date.parse(x.ended_at)-Date.parse(x.started_at))/1000).toFixed(2):'未结束'}))} cols={[['purpose','用途'],['actual_model','实际模型'],['status','状态'],['tokens','实际 token'],['elapsed','秒'],['started_at','开始']]}/></>}
- <h2>考生的数据申请</h2><Table rows={requests.data||[]} cols={[['username','申请人'],['kind','类型'],['scope','范围'],['state','状态']]} onPick={x=>set(x.id)} selected={id}/>
- {id&&<DetailPanel title="数据申请详情" viewKey={id} onClose={()=>set('')} loading={!detail.data} error={detail.error}>
- <section key={id} className="ks-card ks-detail-content"><h3>申请范围</h3><p>申请编号 {id}</p>{detail.data&&<><p>{print(detail.data.scope)}</p><p>个人原音 {detail.data.practice?.media??'范围外'} 份，转写 {detail.data.practice?.transcripts??'范围外'} 份，报告 {detail.data.practice?.reports??'范围外'} 份，研究个案 {detail.data.research?.cases??'范围外'} 份。</p><p>已绑定的旧版作答 {detail.data.legacy?.records??'范围外'} 份。涉及旧版多份存档时，申请保留人工核对状态。</p><p>{detail.data.backups}</p></>}
+ if(id&&kind==='request')return <RecordPage title="数据申请详情" back="/staff/run" backLabel="返回处理进度与故障" loading={!detail.data} error={detail.error}>
+ {detail.data&& <section className="ks-card"><h3>申请范围</h3><p>申请编号 {id}</p>{detail.data&&<><p>{print(detail.data.scope)}</p><p>个人原音 {detail.data.practice?.media??'范围外'} 份，转写 {detail.data.practice?.transcripts??'范围外'} 份，报告 {detail.data.practice?.reports??'范围外'} 份，研究个案 {detail.data.research?.cases??'范围外'} 份。</p><p>已绑定的旧版作答 {detail.data.legacy?.records??'范围外'} 份。涉及旧版多份存档时，申请保留人工核对状态。</p><p>{detail.data.backups}</p></>}
  <Form title="认领申请" fields={[]} submit="由我认领" onSend={p=>send('ops/data-requests/'+id+'/claim',p)}/>
  <Form title="答复查询" fields={[f('response','核对结果','textarea')]} onSend={p=>send('ops/data-requests/'+id+'/answer',p)}/>
- {me.role==='cto'&&<Form title="执行本人删除申请" help="核对上方范围后输入本申请编号。共享原件与备份副本会单独记录处理状态。" fields={[f('confirmRequestId','确认申请编号')]} submit="执行并核对对象版本" onSend={p=>send('ops/data-requests/'+id+'/execute',p)}/>}</section></DetailPanel>}</>;
+ {me.role==='cto'&&<Form title="执行本人删除申请" help="核对上方范围后输入本申请编号。共享原件与备份副本会单独记录处理状态。" fields={[f('confirmRequestId','确认申请编号')]} submit="执行并核对对象版本" onSend={p=>send('ops/data-requests/'+id+'/execute',p)}/>}</section>}</RecordPage>;
+ if(id&&kind==='session'){
+  const data=session.data, info=data?.session;
+  return <RecordPage title="这次练习的处理记录" back="/staff/run" backLabel="返回场次与事件" loading={!data} error={session.error}>
+  {info&&<>
+   <p className="ks-note">{new Date(info.started_at).toLocaleString('zh-CN')} · {info.mode==='mock'?'三题模考':'单题练习'} · {print(info.state)} · 已受理 {info.attempts} 题</p>
+   <section aria-label="处理事件"><h2>处理事件</h2><Table rows={data.events} cols={[['stage','阶段'],['status','状态'],...(me.role==='cto'?[['detail','记录'] as [string,string]]:[]),['created_at','时间']]}/></section>
+   <section aria-label="录音事件"><h2>录音事件</h2><Table rows={data.recording.map((row:Row)=>({...row,seconds:(row.position_ms/1000).toFixed(1)}))} cols={[['kind','操作'],['seconds','录音位置（秒）'],['at','时间']]}/></section>
+   {me.role==='cto'&&<Form title="重新处理失败场次" help={'核对场次 '+id+'。重试按原业务规则检查材料和额度。'} fields={[f('confirmSessionId','确认场次编号'),f('reason','重试理由')]} onSend={p=>send('ops/sessions/'+id+'/retry',p)}/>}
+  </>}
+  </RecordPage>;
+ }
+ const overview=r.data;
+ if(!overview)return r.error?<Alert text={r.error}/>:<p role="status">正在读取场次与事件…</p>;
+ return <>
+ <h2>场次与事件</h2><Table rows={overview.sessions} cols={[['started_at','开始'],['mode','模式'],['state','状态'],['attempts','已受理作答'],['generation','处理轮次']]} href={item=>'/staff/run/sessions/'+item.id}/>
+ <h2>处理任务</h2><Table rows={overview.stages} cols={[['stage','阶段'],['status','状态'],['platform','端'],['audio_range','音频长度'],['count','数量'],['elapsed_seconds','平均已知阶段秒数']]}/>
+ <details><summary>环境、受理量与队列</summary><p>当前环境 {overview.environment}</p><Table rows={overview.accepted} cols={[[ 'status','材料状态'],['n','数量']]}/><Table rows={overview.queue} cols={[[ 'state','队列状态'],['n','数量']]}/></details>
+ <details><summary>使用、复核与恢复记录</summary><Table rows={overview.channel} cols={[[ 'simulated','账号来源'],['source','作答来源'],['initial','初答'],['repeat','重答']]}/><Table rows={overview.quality} cols={[[ 'simulated','判断来源'],['decision','复核结论'],['reviewed_answers','对应作答数']]}/><Table rows={overview.recovery} cols={[[ 'created_at','恢复点'],['schema_version','结构版本'],['object_count','备份文件数']]}/></details>
+ <details><summary>历史录音缺文字记录</summary><Table rows={overview.faults} cols={[[ 'label','旧记录'],['recorded_day','日期'],['duration_seconds','原音秒数'],['transcript_stage','旧阶段'],['description','现有证据']]}/></details>
+ <h2>模型调用</h2><a href={studioPath('/api/ops/export/calls')}>导出调用记录</a><Table rows={overview.calls.map((x:Row)=>({...x,tokens:x.usage?.total_tokens??'未返回',elapsed:x.ended_at?((Date.parse(x.ended_at)-Date.parse(x.started_at))/1000).toFixed(2):'未结束'}))} cols={[['purpose','用途'],['actual_model','实际模型'],['status','状态'],['tokens','实际 token'],['elapsed','秒'],['started_at','开始']]}/>
+ <h2>考生的数据申请</h2><Table rows={requests.data||[]} cols={[['username','申请人'],['kind','类型'],['scope','范围'],['state','状态']]} href={x=>'/staff/run/requests/'+x.id}/>
+ <Alert text={requests.error}/>
+ </>;
 }
