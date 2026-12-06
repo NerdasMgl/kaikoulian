@@ -342,8 +342,25 @@ async function run() {
     const waiting = new Promise<void>((done) => {
       externalArrived = done;
     });
-    const server = createServer((req, res) => {
+    const candidateRequests: any[] = [];
+    const server = createServer(async (req, res) => {
       const route = req.url;
+      if (route === '/candidate') {
+        const chunks: Buffer[] = [];
+        for await (const chunk of req) chunks.push(chunk);
+        candidateRequests.push(JSON.parse(Buffer.concat(chunks).toString()));
+        const report = {
+          status: 'ready',
+          overall: '有具体做法',
+          strengths: [{ id: 's1', title: '给出做法', detail: '明确说了如何核验', why: '步骤可执行', evidence: [{ quote: '验证原音' }] }],
+          gaps: [],
+          actions: [],
+          patches: [],
+        };
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify({ model: 'loopback-fixture', choices: [{ message: { content: JSON.stringify(report) } }] }));
+        return;
+      }
       if (route === '/hold') {
         sendResponse = () => {
           res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -434,6 +451,32 @@ async function run() {
         if (['/bad', '/offline'].includes(path)) await assert.rejects(called);
         else await called;
       }
+      const learner = await fresh();
+      const assessRun = await q(
+        "INSERT INTO processing_runs(session_id,generation,stage,scope_id,status) VALUES($1,1,'assessing',$2,'running') RETURNING id",
+        [learner.entry.id, learner.attempt.id],
+      );
+      process.env.MEETING_MODEL_URL = 'http://127.0.0.1:' + (server.address() as any).port + '/candidate';
+      const work = {
+        stage: 'assessing', sessionId: learner.entry.id, generation: 1,
+        scopeId: learner.attempt.id, runId: assessRun.id,
+      };
+      const saveProposal = await stages.assessing(work);
+      assert.equal(candidateRequests.length, 1);
+      assert.deepEqual(candidateRequests[0].thinking, { type: 'disabled' });
+      await tx(async (c) => {
+        await saveProposal(c);
+        await c.query("UPDATE processing_runs SET status='ready' WHERE id=$1", [assessRun.id]);
+      });
+      assert.equal(await count("SELECT count(*) n FROM processing_runs WHERE session_id=$1 AND stage='rewriting'", [work.sessionId]), 0);
+      const validation = await q("SELECT id FROM processing_runs WHERE session_id=$1 AND stage='validating'", [work.sessionId]);
+      const finalize = await stages.validating({ ...work, stage: 'validating', runId: validation.id });
+      await tx(finalize);
+      assert.equal((await q("SELECT state FROM practice_sessions WHERE id=$1", [work.sessionId])).state, 'ready');
+      assert.equal((await q("SELECT body FROM reports WHERE attempt_id=$1", [work.scopeId])).body.strengths[0].evidence[0].quote, '验证原音');
+      assert.equal(candidateRequests.length, 1);
+      checks.push('考生模型请求关闭推理，一次生成后仍经过定稿校验，保存原话证据');
+
       calls = (
         await pool.query(
           `SELECT purpose,status,usage,http_status AS "httpStatus",response_object IS NOT NULL AS "hasResponse",request_object IS NOT NULL AS "hasRequest" FROM model_calls WHERE purpose LIKE 'fixture%' ORDER BY started_at`,

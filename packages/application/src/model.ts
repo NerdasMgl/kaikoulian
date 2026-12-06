@@ -12,6 +12,7 @@ export interface ModelContext {
   sessionId?: string;
   generation?: number;
   model?: string;
+  thinking?: 'disabled';
 }
 interface ModelRequest extends ModelContext {
   input: unknown;
@@ -55,6 +56,7 @@ export async function callModel(r: ModelRequest) {
   const body = {
     model,
     temperature: 0,
+    ...(r.thinking ? { thinking: { type: r.thinking } } : {}),
     messages: [
       { role: 'system', content: r.instruction },
       { role: 'user', content: JSON.stringify(r.input) },

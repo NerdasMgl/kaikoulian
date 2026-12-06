@@ -229,19 +229,21 @@ async function assess(p: Work): Promise<Save> {
   const report = await generateCoaching({
     question: { ...row.snapshot, id: row.question_id, versionId: row.version_id },
     transcript: row,
-    context: { purpose: p.stage, runId: p.runId, sessionId: p.sessionId, generation: p.generation },
+    context: {
+      purpose: p.stage,
+      runId: p.runId,
+      sessionId: p.sessionId,
+      generation: p.generation,
+      thinking: 'disabled',
+    },
     review: false,
     draft,
   });
   return async (c) => {
     await c.query('UPDATE processing_runs SET output=$2 WHERE id=$1', [p.runId, report]);
-    await schedule(
-      c,
-      p.sessionId,
-      p.generation,
-      report.status === 'input_insufficient' || p.stage === 'rewriting' ? 'validating' : 'rewriting',
-      p.scopeId,
-    );
+    // The first response already contains feedback and edits. In-flight rewrite
+    // jobs from the previous workflow can still enter this same validation stage.
+    await schedule(c, p.sessionId, p.generation, 'validating', p.scopeId);
   };
 }
 async function validateFinal(p: Work): Promise<Save> {
@@ -349,6 +351,7 @@ async function summary(p: Work): Promise<Save> {
     sessionId: p.sessionId,
     generation: p.generation,
     promptVersion: 'mock.v2.1',
+    thinking: 'disabled',
     instruction:
       '你收到完整三题的题干、转写、定稿报告、每题原话候选列表、录音时间分配。生成面向考生的跨题总结，不给分或等级，不凭文本推断声音神态。每项必须引用实际题目的证据编号 n（从0开始）。common=true 的判断须有至少两题原话支持；单题明确范围。输出 JSON {"overview":"...","findings":[{"kind":"strength或gap","title":"...","detail":"...","common":true,"evidence":[{"item":1,"n":0},{"item":2,"n":0}]}],"advice":["..."]}。',
     input: {
