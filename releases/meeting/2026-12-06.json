@@ -23,5 +23,11 @@
       "bytes": 6642333,
       "sha256": "b9779705c49907aa977de082b1acfafb1cd66bef5f28df6437403d7a4bb88c07"
     }
-  ]
+  ],
+  "workerArtifact": {
+    "name": "meeting-worker-direct.tar.gz",
+    "sourceCommit": "9c1abf6fcadc04cb08d38891ec05c43b36d8cf5d",
+    "bytes": 91964,
+    "sha256": "84cc8b790a0903d55d8e06ed14047267d14d60aaac47fcba332c9ac9c56db5e7"
+  }
 }
