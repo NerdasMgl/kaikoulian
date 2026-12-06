@@ -3,7 +3,7 @@ import test from 'node:test';
 import { randomUUID } from 'node:crypto';
 import { seed } from '../../infra/seed';
 import { pool, tx, startQueue } from '../../packages/db/src';
-import { accountLogin, authenticate, balance, changeNickname, changePassword, release, settle } from '../../packages/application/src/core';
+import { accountLogin, authenticate, balance, changeNickname, changePassword, changeUsername, release, settle } from '../../packages/application/src/core';
 import { creditRecipients, grantBatch } from '../../packages/application/src/staff-ops';
 import {
   catalog,
@@ -81,10 +81,28 @@ test('meeting core on PostgreSQL', async (t) => {
     assert.equal(signedIn.user.nickname, '练习同学');
     assert.equal(signedIn.user.credits.available, 10);
   });
+  await t.test('a new login name keeps the same identity, practice and credits', async () => {
+    const oldName='rename-check';
+    const original=await accountLogin({...identity,username:oldName},true);
+    const session=await createSession(original.user,make('single'));
+    await command(original.user,session.id,'finish',{requestId:randomUUID(),reason:'cancel'});
+    await assert.rejects(changeUsername(original.user.id,'无 / 效'),{status:400});
+    await assert.rejects(changeUsername(original.user.id,' ＣＨＥＣＫ-ＡＣＣＯＵＮＴ '),{status:409});
+    assert.equal((await authenticate(original.token)).username,oldName);
+    const named=await changeUsername(original.user.id,'  练习-ＡＢＣ  ');
+    assert.equal(named.username,'练习-abc');
+    await assert.rejects(accountLogin({...identity,username:oldName},false),{status:401});
+    const signedIn=await accountLogin({...identity,username:'练习-abc',client:'mobile',deviceId:randomUUID()},false);
+    assert.equal(signedIn.user.id,original.user.id);
+    assert.equal((await authenticate(original.token)).username,named.username);
+    assert.equal((await history(signedIn.user)).items[0].id,session.id);
+    assert.equal((await balance(pool,signedIn.user.id)).available,10);
+    assert.equal((await pool.query("select count(*)::int as n from credit_ledger where account_id=$1 and kind='welcome'",[original.user.id])).rows[0].n,1);
+  });
   await t.test('test credits go to registered candidates once, as a single batch', async () => {
     const staff = (await pool.query("select id from users where role='pm' limit 1")).rows[0];
     const pm = { ...user, id:staff.id, role:'pm' };
-    await changeNickname(stranger.id,'额度验收考生');
+    await changeUsername(stranger.id,'额度验收考生');
     const search = await tx(c=>creditRecipients(c,pm,'额度验收',1));
     assert.deepEqual(search.items.map(x=>x.id),[stranger.id]);
     await assert.rejects(tx(c=>creditRecipients(c,user,'',1)),{status:403});
@@ -104,6 +122,14 @@ test('meeting core on PostgreSQL', async (t) => {
     assert.equal((await balance(pool,stranger.id)).available,14);
     await assert.rejects(tx(c=>grantBatch(c,pm,{...input,amount:5})),{status:409});
     assert.equal((await pool.query("select count(*)::int as n from credit_ledger where reference=$1",['batch:'+requestId])).rows[0].n,2);
+  });
+  await t.test('renaming a demo team account keeps the seeded role linked on replay', async () => {
+    const row=(await pool.query("select account_id from meeting_demo_accounts where role='pm'")).rows[0];
+    await changeUsername(row.account_id,'会议-新账号名');
+    await seed();
+    const roster=await pool.query("select u.id,u.username from users u join meeting_demo_accounts d on u.id=d.account_id where d.role='pm'");
+    assert.deepEqual(roster.rows,[{id:row.account_id,username:'会议-新账号名'}]);
+    assert.equal((await pool.query("select count(*)::int as n from users where role='pm'")).rows[0].n,1);
   });
   await t.test(
     'B05/B06 one 900-second clock across thinking and switching; continuous audio origin',

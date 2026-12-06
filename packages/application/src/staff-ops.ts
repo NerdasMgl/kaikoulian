@@ -104,9 +104,8 @@ export async function creditRecipients(c:Db,u:Actor,query:unknown,page:unknown) 
   role(u,managers);
   const term=(opt(query,100)||'').normalize('NFKC');
   const offset=(integer(page??1,'页码',1,1000000)-1)*recipientPageSize;
-  const rows=await list(c,`SELECT id,username,nickname,simulated,created_at FROM users
-    WHERE role='candidate' AND ($1='' OR strpos(lower(username),lower($1))>0
-       OR strpos(lower(coalesce(nickname,'')),lower($1))>0)
+  const rows=await list(c,`SELECT id,username,simulated,created_at FROM users
+    WHERE role='candidate' AND ($1='' OR strpos(username,lower($1))>0)
     ORDER BY created_at DESC,id DESC LIMIT $2 OFFSET $3`,[term,recipientPageSize+1,offset]);
   return {items:rows.slice(0,recipientPageSize),hasMore:rows.length>recipientPageSize};
 }

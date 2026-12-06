@@ -4,21 +4,21 @@ import type {Learner, LearnerAPI} from '../../packages/contracts/src/client';
 import {readableError} from '../../packages/domain/src/recorder';
 import {Button, styles as ui} from './Report';
 
-export default function AccountSettings({account, api, input, onNickname}: {
+export default function AccountSettings({account, api, input, onUsername}: {
   account: Learner;
   api: LearnerAPI;
   input: TextStyle;
-  onNickname: (nickname:string) => void;
+  onUsername: (username:string) => void;
 }) {
-  const [form, setForm] = useState<'nickname'|'password'|null>(null);
-  const [values, setValues] = useState({nickname:'', current:'', next:'', confirm:''});
+  const [form, setForm] = useState<'username'|'password'|null>(null);
+  const [values, setValues] = useState({username:'', current:'', next:'', confirm:''});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
   function open(next:typeof form) {
     setForm(next);
-    setValues({nickname:account.nickname || '', current:'', next:'', confirm:''});
+    setValues({username:account.username, current:'', next:'', confirm:''});
     setMessage('');
     setError('');
   }
@@ -27,12 +27,12 @@ export default function AccountSettings({account, api, input, onNickname}: {
     setBusy(true);
     setError('');
     try {
-      if (form === 'nickname') {
-        const nickname = values.nickname.trim().normalize('NFC');
-        if (!nickname) throw new Error('请输入昵称。');
-        await api.post('/me/nickname', {nickname});
-        onNickname(nickname);
-        setMessage('昵称已保存。');
+      if (form === 'username') {
+        const username = values.username.trim();
+        if (username.length < 3) throw new Error('账号名至少要 3 个字符。');
+        const saved=await api.post<{username:string}>('/me/username', {username});
+        onUsername(saved.username);
+        setMessage('账号名已修改。下次请用新账号名登录。');
       } else {
         if (values.next.length < 8) throw new Error('新密码至少 8 个字符。');
         if (values.next !== values.confirm) throw new Error('两次输入的新密码不一致。');
@@ -40,7 +40,7 @@ export default function AccountSettings({account, api, input, onNickname}: {
         setMessage('密码已修改。其他设备需要用新密码登录。');
       }
       setForm(null);
-      setValues({nickname:'', current:'', next:'', confirm:''});
+      setValues({username:'', current:'', next:'', confirm:''});
     } catch(e) {
       setError(readableError(e));
     } finally {
@@ -51,15 +51,16 @@ export default function AccountSettings({account, api, input, onNickname}: {
   return <View>
     <Text style={ui.sub}>账号设置</Text>
     <Text style={ui.body}>登录账号 {account.username}</Text>
-    <Text style={ui.body}>昵称 {account.nickname || account.username}</Text>
     <View style={ui.actions}>
-      <Button label="修改昵称" disabled={busy} onPress={()=>open('nickname')}/>
+      <Button label="修改账号名" disabled={busy} onPress={()=>open('username')}/>
       <Button label="修改密码" disabled={busy} onPress={()=>open('password')}/>
     </View>
-    {form === 'nickname' && <>
-      <Text style={ui.body}>新昵称</Text>
-      <TextInput accessibilityLabel="新昵称" autoComplete="nickname" style={input} value={values.nickname}
-        onChangeText={nickname=>setValues({...values,nickname})}/>
+    {form === 'username' && <>
+      <Text style={ui.body}>新账号名</Text>
+      <TextInput accessibilityLabel="新账号名" autoComplete="username" style={input} value={values.username}
+        maxLength={64} autoCapitalize="none" autoCorrect={false}
+        onChangeText={username=>setValues({...values,username})}/>
+      <Text style={ui.minor}>保存后，用新账号名和原密码登录。</Text>
     </>}
     {form === 'password' && <>
       {passwords.map(([key,label])=><View key={key}>
@@ -71,7 +72,7 @@ export default function AccountSettings({account, api, input, onNickname}: {
       <Text style={ui.minor}>新密码至少 8 个字符。保存后，其他设备需要重新登录。</Text>
     </>}
     {form&&<View style={ui.actions}>
-      <Button label={busy?'正在保存…':form==='nickname'?'保存昵称':'保存新密码'} active disabled={busy} onPress={()=>void save()}/>
+      <Button label={busy?'正在保存…':form==='username'?'保存账号名':'保存新密码'} active disabled={busy} onPress={()=>void save()}/>
       <Button label="取消" disabled={busy} onPress={()=>open(null)}/>
     </View>}
     {message&&<Text accessibilityLiveRegion="polite" style={ui.body}>{message}</Text>}

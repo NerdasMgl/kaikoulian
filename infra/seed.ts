@@ -28,6 +28,7 @@ export async function seed() {
   await migrate();
   const passwords = await Promise.all(accounts.map((a) => encodePassword(a.password)));
   await tx(async (c) => {
+    await c.query("select pg_advisory_xact_lock(hashtext('kkl-meeting-demo-seed'))");
     for (const q of source.questions) {
       await c.query('insert into questions(id) values($1) on conflict do nothing', [q.id]);
       const origin = {
@@ -53,12 +54,20 @@ export async function seed() {
         );
     }
     for (const [index, a] of accounts.entries()) {
-      const u = (
-        await c.query(
-          'insert into users(username,password_hash,role,simulated) values($1,$2,$3,true) on conflict(username) do nothing returning id',
-          [a.username, passwords[index], a.role],
-        )
-      ).rows[0];
+      const known = await c.query('select 1 from meeting_demo_accounts where role=$1',[a.role]);
+      if (known.rowCount) continue;
+
+      const inserted = await c.query(
+        'insert into users(username,password_hash,role,simulated) values($1,$2,$3,true) on conflict(username) do nothing returning id',
+        [a.username, passwords[index], a.role],
+      );
+      const u = inserted.rows[0];
+      const existing = u ?? (await c.query(
+        'select id from users where username=$1 and role=$2 and simulated for update',[a.username,a.role],
+      )).rows[0];
+      if (!existing) throw new Error('模拟账号与当前账号冲突，未继续初始化');
+      await c.query('insert into meeting_demo_accounts(role,account_id) values($1,$2) on conflict(role) do nothing',
+        [a.role,existing.id]);
       if (u && a.role === 'candidate')
         await c.query(
           "insert into credit_ledger(account_id,amount,kind,reference,reason) select $1,(settings->>'welcome')::int,'welcome','first-registration','首次注册（会议模拟身份）' from rule_versions where id=$2",

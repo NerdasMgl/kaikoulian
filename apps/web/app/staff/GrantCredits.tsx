@@ -3,7 +3,7 @@
 import {useEffect,useState,type FormEvent} from 'react';
 import {Alert,api,StaffApiError,useLoad} from './ui';
 
-type Recipient = {id:string;username:string;nickname?:string|null;simulated:boolean;created_at:string};
+type Recipient = {id:string;username:string;simulated:boolean;created_at:string};
 type PendingGrant = {accountIds:string[];names:string[];amount:number;reason:string;requestId:string;submitted?:boolean};
 
 export function GrantCredits({accountId,tick,refresh}:{accountId:string;tick:number;refresh:()=>void}){
@@ -40,7 +40,7 @@ export function GrantCredits({accountId,tick,refresh}:{accountId:string;tick:num
     if (!selected.length||pending||busy) return;
     const text=reason.trim();
     if(!text){setError('请填写赠送原因。');return;}
-    const draft={accountIds:selected.map(row=>row.id),names:selected.map(row=>row.nickname?row.nickname+'（'+row.username+'）':row.username),amount:Number(amount),reason:text,requestId:crypto.randomUUID()};
+    const draft={accountIds:selected.map(row=>row.id),names:selected.map(row=>row.username),amount:Number(amount),reason:text,requestId:crypto.randomUUID()};
     try {sessionStorage.setItem(loginScope,JSON.stringify(draft));} catch {}
     setPending(draft);setNotice('');setError('');
   }
@@ -91,7 +91,7 @@ export function GrantCredits({accountId,tick,refresh}:{accountId:string;tick:num
       </div>
     </section>:<>
       <form className="ks-actions ks-recipient-search" onSubmit={e=>{e.preventDefault();setPage(1);setQuery(search.trim());}}>
-        <input type="search" aria-label="搜索考生" placeholder="按昵称或账号搜索" maxLength={100} value={search}
+        <input type="search" aria-label="搜索考生" placeholder="按账号名搜索" maxLength={100} value={search}
           onChange={e=>{setSearch(e.target.value);if(!e.target.value){setPage(1);setQuery('');}}}/>
         <button type="submit">搜索</button>
       </form>
@@ -101,7 +101,7 @@ export function GrantCredits({accountId,tick,refresh}:{accountId:string;tick:num
         <tbody>{rows.map(row=><tr key={row.id} data-selected={selected.some(user=>user.id===row.id)}>
           <td><input type="checkbox" aria-label={'选中 '+row.username} checked={selected.some(user=>user.id===row.id)}
             onChange={e=>choose([row],e.target.checked)}/></td>
-          <td><strong>{row.nickname||row.username}</strong>{row.nickname&&<span className="ks-note">　{row.username}</span>}
+          <td><strong>{row.username}</strong>
             {row.simulated&&<span className="ks-tag">模拟</span>}</td>
           <td>{new Date(row.created_at).toLocaleDateString('zh-CN')}</td>
         </tr>)}
@@ -116,7 +116,7 @@ export function GrantCredits({accountId,tick,refresh}:{accountId:string;tick:num
         <strong>已选 {selected.length} 人</strong>
         {!!selected.length&&<button type="button" className="ks-secondary" onClick={()=>setSelected([])}>清空</button>}
         {selected.map(row=><button key={row.id} type="button" className="ks-secondary ks-selected-person"
-          aria-label={'移除 '+row.username} onClick={()=>choose([row],false)}>{row.nickname||row.username} ×</button>)}
+          aria-label={'移除 '+row.username} onClick={()=>choose([row],false)}>{row.username} ×</button>)}
       </div>
       <form onSubmit={review}>
         <div className="ks-fields">

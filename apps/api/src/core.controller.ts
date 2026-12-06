@@ -7,6 +7,7 @@ import {
   balance,
   changeNickname,
   changePassword,
+  changeUsername,
   hash,
   HttpError,
   rulesId,
@@ -89,6 +90,9 @@ export class CoreController {
   }
   @Get('me') async me(@Req() req: any) {
     return { ...req.user, credits: await balance(pool, req.user.id) };
+  }
+  @Post('me/username') username(@Req() req:any,@Body() body:any) {
+    return changeUsername(req.user.id,body?.username);
   }
   @Post('me/nickname') nickname(@Req() req: any, @Body() body: any) {
     return changeNickname(req.user.id, body?.nickname);

@@ -13,5 +13,5 @@
 
 ## 账号设置
 
-- GET /api/me 返回 nickname，空值时前端显示原账号名。POST /api/me/nickname 接收 {nickname}。
-- POST /api/me/password 接收 {currentPassword,newPassword}。服务端核对当前密码并保留本次会话，其他设备需要用新密码登录。用户名、作答记录和额度继续关联原账号 ID。
+- GET /api/me 返回当前登录账号名 username。POST /api/me/username 接收 {username}，按注册规则规范化并检查重名。修改后从新账号名登录，账号 ID、当前登录会话及数据归属不变。旧客户端仍可读取原有昵称字段。
+- POST /api/me/password 接收 {currentPassword,newPassword}。服务端核对当前密码并保留本次会话，其他设备需要用新密码登录。作答记录和额度继续关联原账号 ID。

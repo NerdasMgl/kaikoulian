@@ -36,12 +36,16 @@ async function verifyPassword(password: string, encoded?: string) {
   const actual = (await derive(password, salt, 64)) as Buffer;
   return !!encoded && key?.length === 128 && timingSafeEqual(actual, Buffer.from(key, 'hex'));
 }
+function normalizedUsername(value:unknown) {
+  return typeof value==='string'?value.trim().normalize('NFKC').toLowerCase():'';
+}
+const usernameFormat=/^[\p{L}\p{N}_@.\-]{3,64}$/u;
+
 export async function accountLogin(payload: any, register: boolean) {
-  const username =
-    typeof payload.username === 'string' ? payload.username.trim().normalize('NFKC').toLowerCase() : '';
+  const username = normalizedUsername(payload.username);
   const password = payload.password;
   if (
-    !/^[\p{L}\p{N}_@.\-]{3,64}$/u.test(username) ||
+    !usernameFormat.test(username) ||
     typeof password !== 'string' ||
     password.length < 8 ||
     password.length > 256
@@ -70,8 +74,8 @@ export async function accountLogin(payload: any, register: boolean) {
       );
     }
     if (!register && !(await c.query(
-      'select 1 from users where id=$1 and password_hash=$2 for update',
-      [id, existing.password_hash],
+      'select 1 from users where id=$1 and password_hash=$2 and username=$3 for update',
+      [id, existing.password_hash, username],
     )).rowCount) throw new HttpError(401, '账号或密码不正确');
     const dev = (
       await c.query(
@@ -97,6 +101,24 @@ export async function authenticate(token?: string): Promise<User> {
   if (!rows.length) throw new HttpError(401, '登录已到期，请重新登录');
   return rows[0];
 }
+export async function changeUsername(accountId:string,value:unknown) {
+  const username=normalizedUsername(value);
+  if (!usernameFormat.test(username))
+    throw new HttpError(400,'账号名需为 3 至 64 个字符，可用文字、数字和 _ @ . -');
+  try {
+    const updated=await pool.query<{username:string}>(
+      'update users set username=$2 where id=$1 returning username',[accountId,username],
+    );
+    if (!updated.rows[0]) throw new HttpError(404,'找不到当前账号');
+    return updated.rows[0];
+  } catch (error) {
+    const conflict=error as {code?:string;constraint?:string};
+    if (conflict.code==='23505'&&conflict.constraint==='users_username_key')
+      throw new HttpError(409,'这个账号名已被使用，请换一个');
+    throw error;
+  }
+}
+
 export async function changeNickname(accountId: string, value: unknown) {
   const nickname = typeof value === 'string' ? value.trim().normalize('NFC') : '';
   if (!nickname || Array.from(nickname).length > 32 || /[\p{Cc}\p{Bidi_Control}]/u.test(nickname))
