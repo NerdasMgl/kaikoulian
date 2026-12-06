@@ -98,14 +98,20 @@ def meeting_web_digest(folder):
     """Fingerprint only the built Next application, excluding regenerable caches and build diagnostics."""
     if not (folder / "BUILD_ID").is_file() or not (folder / "server").is_dir() or not (folder / "static").is_dir():
         raise ValueError("独立 Next 构建不完整")
-    files = [folder / "BUILD_ID", *folder.glob("*.json")]
+    files = [folder / "BUILD_ID", *folder.glob("*.json"), *folder.glob("*.js")]
     for part in ("static", "server"):
-        files.extend(p for p in (folder / part).rglob("*") if p.is_file())
+        for path in (folder / part).rglob("*"):
+            # Next writes response copies here on the first HTTP hit. Hash the actual
+            # prerendered and executable originals under server/app and server/chunks.
+            if path.relative_to(folder).parts[:2] == ("server", "route-cache"):
+                continue
+            if path.is_file():
+                files.append(path)
     digest = hashlib.sha256()
     for filename in sorted(files, key=lambda p: p.relative_to(folder).as_posix()):
         if filename.is_symlink():
             raise ValueError("会议版网页构建包含未核验的符号链接")
-        digest.update(filename.relative_to(folder).as_posix().encode() + b"\\0" + file_digest(filename).encode() + b"\\n")
+        digest.update(filename.relative_to(folder).as_posix().encode() + b"\0" + file_digest(filename).encode() + b"\n")
     return digest.hexdigest()
 
 

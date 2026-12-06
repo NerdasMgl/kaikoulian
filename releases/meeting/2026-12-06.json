@@ -8,7 +8,7 @@
   "catalogSha256": "8bdf07940e31a277ed219225a749f5c228d28e0835a3b4184107ea8c25ca622f",
   "edgeTemplateSha256": "704215e9bf5e58355844836afcfe73d083e13e4f595ebcb8448851709c30501a",
   "webBuildId": "3i0_flZqpTMXlIFxxeyRJ",
-  "webTreeSha256": "e8509b7568b0f0730b101e540ed76c2e73c36a647217401bff14f064130978bc",
+  "webTreeSha256": "98799b125975bb32b187bc716b02361d0814929c880e28422a2a388886c7ff10",
   "nativeArtifacts": [
     {
       "name": "开口练-0.2.0-android-arm64-development.apk",
@@ -27,8 +27,8 @@
     },
     {
       "name": "开口练-0.2.0-ios-arm64-simulator.zip",
-      "bytes": 15218513,
-      "sha256": "06c72b42393d65b3bd8763ff65bfc39437927a1b39b5fb6bb7b828973f2c5e98"
+      "bytes": 15128938,
+      "sha256": "78d5d6e0af0e96de3a4ea792d0d01a78945caa4a8d918f80cf028b6e1efff26e"
     },
     {
       "name": "开口练-0.2.0-ios-development.ipa",
