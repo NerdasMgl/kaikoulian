@@ -117,11 +117,12 @@ async function main() {
     await p.screenshot({path:path.join(out,'公网手机比例-修改对照.png'),animations:'disabled'});
     checks.mobileViewport={width:390,height:844,actualBrowser:await browser.version(),insertionsAndDeletions:count};
     const staff=await browser.newContext({viewport:{width:1230,height:820}});
-    await login(staff,secret('meeting-accounts.json').find(a=>a.role==='pm'));
-    const meta=await read(staff,'ops/meta');assert.equal(meta.role,'pm');
+    const staffRole=process.env.MEETING_SMOKE_ROLE||'pm';
+    await login(staff,secret('meeting-accounts.json').find(a=>a.role===staffRole));
+    const meta=await read(staff,'ops/meta');assert.equal(meta.role,staffRole);
     const staffPage=await staff.newPage();await staffPage.goto(base+'/staff');
     await staffPage.getByRole('link',{name:'处理进度与故障',exact:true}).waitFor();
-    checks.staff={role:'pm',http:200,navigationRendered:true};
+    checks.staff={role:staffRole,http:200,navigationRendered:true};
     const old=await ctx.request.get(host+'/kaikoulian-try-1126/review/');
     assert.equal(old.status(),200);checks.previousReleaseEntry=old.status();
     const file=path.join(out,'public-https.json');

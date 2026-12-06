@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-12-06T07:35:39.248Z",
+  "environment": "https://106.15.138.54/meeting-1206",
+  "source": "公网浏览器与明确标记的模拟账号",
+  "duplicateRejected": true,
+  "previousLoginRejected": true,
+  "newLoginAccepted": true,
+  "sameAccount": true,
+  "existingSessionKept": true,
+  "historyKept": true,
+  "available": 10,
+  "staffSetting": true,
+  "recipientSearchUpdated": true,
+  "webBuild": "mhMt02C4ym0foTMf82qNK",
+  "iPhone": {
+    "设备": "iPhone 18 Pro Max",
+    "版本": "0.2.0",
+    "构建": "3",
+    "SHA256": "b9779705c49907aa977de082b1acfafb1cd66bef5f28df6437403d7a4bb88c07",
+    "已安装": true
+  },
+  "androidBuild": 3,
+  "androidDownloadMatched": true
+}

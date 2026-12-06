@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-06T07:20:34.815Z",
+  "checkedAt": "2026-12-06T07:35:41.287Z",
   "base": "https://106.15.138.54/meeting-1206",
   "data": "独立会议库的模拟作答和本版真实报告，正常 HTTPS 证书验证。账号口令和邀请令牌另存。",
   "checks": {
@@ -31,8 +31,8 @@
     "androidDownload": {
       "anonymousRedirect": 303,
       "authenticatedStatus": 200,
-      "bytes": 38588113,
-      "sha256": "efb967fa7ba2dd33ad9621a3501ae55e8e09802c71964fa27680c15f8782fdb7"
+      "bytes": 38588169,
+      "sha256": "e89704be9cc7aff096b4702bbcfd0db15c71b416e309ed8a1183cf04edcbacf2"
     },
     "catalogItems": 8,
     "publishedDemoRecords": {
@@ -79,7 +79,7 @@
       "insertionsAndDeletions": 21
     },
     "staff": {
-      "role": "pm",
+      "role": "ops",
       "http": 200,
       "navigationRendered": true
     },
