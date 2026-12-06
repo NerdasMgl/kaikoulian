@@ -1,0 +1,73 @@
+{
+  "at": "2026-12-06T12:47:16.134Z",
+  "cases": [
+    {
+      "sample": "xj0489",
+      "durationMs": 11721,
+      "state": "ready",
+      "untilTranscript": 5.49,
+      "asr": 4.19,
+      "untilReport": 15.16,
+      "modes": [
+        "disabled"
+      ],
+      "calls": [
+        {
+          "purpose": "assessing",
+          "status": "success",
+          "model": "deepseek-flash",
+          "seconds": 9.48,
+          "reasoning_tokens": null,
+          "completion_tokens": 1643
+        }
+      ],
+      "report": {
+        "status": "ready",
+        "strengths": 2,
+        "gaps": 5,
+        "changes": 12
+      },
+      "clientSubmitToApiReportSeconds": 15.54,
+      "clientConfirmedUploadToReportSeconds": 15.0,
+      "creditsConsumed": 1
+    },
+    {
+      "sample": "xj0901",
+      "durationMs": 27520,
+      "state": "ready",
+      "untilTranscript": 8.66,
+      "asr": 7.56,
+      "untilReport": 21.21,
+      "modes": [
+        "disabled"
+      ],
+      "calls": [
+        {
+          "purpose": "assessing",
+          "status": "success",
+          "model": "deepseek-flash",
+          "seconds": 12.39,
+          "reasoning_tokens": null,
+          "completion_tokens": 2278
+        }
+      ],
+      "report": {
+        "status": "ready",
+        "strengths": 3,
+        "gaps": 4,
+        "changes": 9
+      },
+      "clientSubmitToApiReportSeconds": 21.62,
+      "clientConfirmedUploadToReportSeconds": 21.1,
+      "creditsConsumed": 1
+    }
+  ],
+  "source": "阿里云会议版真实 Worker 和 DeepSeek，既有模拟录音走真实录音上传协议及轮询；接口端以约 350ms 检查结果。",
+  "baseline": {
+    "sample": "xj0489",
+    "durationMs": 11721,
+    "clientConfirmedUploadToReportSeconds": 53.3,
+    "evidence": "cloud-processing.json",
+    "source": "切换前的独立云端恢复库，使用同一段模拟录音"
+  }
+}
