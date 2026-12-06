@@ -1,3 +1,4 @@
+import { containsRating } from '../../domain/src/learner-language';
 import { pool, tx } from '../../db/src/index';
 import { hash, HttpError, uuid, type User } from './core';
 
@@ -31,14 +32,12 @@ function legacyView(row: any) {
 function qualitative(report: any) {
   if (!report || typeof report !== 'object') return [];
   const texts: string[] = [];
-  const score =
-    /[★☆⭐]|(?:[零一二三四五六七八九十百\d.]+)\s*(?:分(?!钟|工|组|配|析|开|别|享|散|担|辨|寸|批|段)|星|档|等级)|(?:属于|评为|评级|等级|档位|星级|评分|得分|满分|估分|score|rating|grade|stars?)\s*[:：为]?\s*(?:[a-e]\b|优|良|中|差|[0-9])|(?:优秀|良好|合格|中等|不合格)(?:档|级|水平)|\b\d+\s*\/\s*(?:5|10|100)\b/iu;
   for (const key of ['strengths', 'weaknesses', 'gaps', 'actions', 'suggestions', 'findings', 'judgments']) {
     const items = report[key];
     if (!Array.isArray(items)) continue;
     for (const item of items) {
       const value = typeof item === 'string' ? item : (item?.text ?? item?.comment ?? item?.advice);
-      if (typeof value === 'string' && value.trim() && !score.test(value)) texts.push(value.trim());
+      if (typeof value === 'string' && value.trim() && !containsRating(value)) texts.push(value.trim());
     }
   }
   return [...new Set(texts)];

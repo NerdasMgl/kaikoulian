@@ -1,4 +1,5 @@
 import { diffArrays } from 'diff';
+import { containsRating } from './learner-language';
 
 export interface SourceTranscript {
   id: string;
@@ -37,12 +38,7 @@ function textField(v: any, label: string) {
 }
 export function explanation(v: any, label: string) {
   const s = textField(v, label);
-  if (
-    /(?:评分|估分|得分|打分|总分|评为|档位|星级)\s*(?:为|是|约|[:：])?\s*\d|(?:得|给|打)[了]?\s*[一二三四五六七八九十百零两]+\s*分|\d{1,3}(?:\.\d+)?\s*分(?!钟|之|贝|钱|配|组|工|段)|(?:评级|等级|档位|评为)\s*[:：为是]?\s*(?:[A-FＡ-Ｆ]|优秀|良好|合格|不合格)|[A-FＡ-Ｆ]档|[★⭐]/u.test(
-      s,
-    )
-  )
-    throw Error('考生反馈中不能包含评分');
+  if (containsRating(s)) throw Error('考生反馈中不能包含评分');
   return s;
 }
 function list(v: any, label: string, max = 64): any[] {

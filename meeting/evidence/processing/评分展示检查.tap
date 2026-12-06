@@ -1,0 +1,10 @@
+✔ B15 新旧点评都能识别数字、档位和星级 (1.823458ms)
+✔ B15 保留答题原有的时刻、时长、分工与定性说明 (0.485583ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 230.778292
