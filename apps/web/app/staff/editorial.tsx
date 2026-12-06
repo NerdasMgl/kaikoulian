@@ -17,7 +17,7 @@ export function Editorial({me,meta,tick,refresh}:Props){
  const mutate=async(url:string,b:Row)=>{const result=await api(url,b); refresh();return result;};
  function draftForm(edit:boolean){
   const cur=edit?v:null,src=cur?.source||{},rb=cur?.rubric||{};
-  return <Form key={edit?'edit-'+v?.id:'new'} title={edit?'基于这份稿件修订':'导入 ChatGPT 或人工草稿'} submit="保存为独立版本" help="保存草稿后，可以分派老师或用一份作答试评。" fields={[
+  return <Form key={edit?'edit-'+v?.id:'new'} title={edit?'修改这版细则或题目':'导入 ChatGPT 或人工草稿'} submit="保存为独立版本" help="保存草稿后，可以分派老师或用一份作答试评。" fields={[
    {...f('title','题目标题'),value:cur?.title},{...f('category','题型'),value:cur?.category},{...f('body','完整题干','textarea'),value:cur?.body},
    {...sel('origin','起草来源',[['chatgpt_manual','ChatGPT 手动导入'],['human','人工起草'],['deepseek','DeepSeek 已有草稿']]),value:'chatgpt_manual'},
    {...sel('type','题源类型',[['unknown','来源待核实'],['confirmed','已核实真题'],['recalled','回忆题'],['adapted','改编题'],['simulated','模拟题']]),value:['unknown','confirmed','recalled','adapted','simulated'].includes(src.type)?src.type:'unknown'},
@@ -30,14 +30,14 @@ export function Editorial({me,meta,tick,refresh}:Props){
  <Table rows={visible} cols={[['question_id','题号'],['title','题目'],['version','稿次'],['state','考生目录'],['judged','已交判断']]} onPick={r=>open(r.version_id)} selected={id}/>
  {editor&&draftForm(false)}
  {id&&<DetailPanel title={v?.title||'题目详情'} viewKey={id} onClose={()=>set('')} loading={!v} error={detail.error}>
- {v&&<section key={id} className="ks-card ks-detail-content"><p><Tag>V{v.version}</Tag> {v.category} · {v.question_id}</p><p className="ks-question-text">{v.body}</p><p className="ks-note">版本指纹 {v.digest.slice(0,16)}</p>
+ {v&&<section key={id} className="ks-card ks-detail-content"><p><Tag>V{v.version}</Tag> {v.category} · {v.question_id}</p><div className="ks-question-text">{String(v.body).split(/\n+|(?=[（(]\d+[）)])/u).filter((line:string)=>line.trim()).map((line:string,i:number)=><p key={i}>{line.trim()}</p>)}</div>
  <details><summary>评分细则和题目来源</summary>{typeof v.rubric==='string'?<p style={{whiteSpace:'pre-wrap'}}>{v.rubric}</p>:Array.isArray(v.rubric)?v.rubric.map((x:any,i:number)=><p key={i}><strong>{x.title||x.label}</strong> {x.text||x.detail||x.description||String(typeof x==='string'?x:'')}</p>):rubricKeys.map(([k,l])=><p key={k}><strong>{l}</strong>　{v.rubric?.[k]}</p>)}<p>题源　{v.source?.material||v.source?.statement||'待核实'}</p></details>
- <h3>独立复核</h3>{r.judgments.length?<Table rows={r.judgments.map((x:Row)=>({...x,decision:x.decision?print(x.decision):x.submitted?'已提交，待双方完成':'待提交'}))} cols={[['name','指定老师'],['decision','判断'],['reason','依据']]}/>:<Empty>此稿尚未分派老师。</Empty>}
- {editor&&<Form title="分派双人复核" fields={(['teacher1','teacher2'] as const).map((key,i)=>sel(key,'老师'+(i+1),options(meta.people.filter((p:Row)=>p.role===key),'id','username')))} onSend={b=>mutate('ops/versions/'+id+'/assign',b)}/>}
+ <h3>老师复核意见</h3>{r.judgments.length?<Table rows={r.judgments.map((x:Row)=>({...x,decision:x.decision?print(x.decision):x.submitted?'已提交，待双方完成':'待提交'}))} cols={[['name','指定老师'],['decision','判断'],['reason','依据']]}/>:<Empty>此稿尚未分派老师。</Empty>}
+ {editor&&<Form title="请两位老师复核" fields={(['teacher1','teacher2'] as const).map((key,i)=>sel(key,'老师'+(i+1),options(meta.people.filter((p:Row)=>p.role===key),'id','username')))} onSend={b=>mutate('ops/versions/'+id+'/assign',b)}/>}
  {(editor||teacher)&&<><Select label="选择要用来试评的考生记录" value={caseId} onChange={setCase} choices={options(study.data?.cases||[],'id','code')}/>
  {caseDetail.data&&<Form title="用这份稿件试评" fields={[sel('answerId','同题作答',options(caseDetail.data.answers.filter((a:Row)=>a.question_id===v.question_id),'id','title'))]} onSend={b=>mutate('ops/research-runs',{...b,versionId:id,kind:'trial'})}/>}</>}
  {teacher&&<Form title="提交我的复核意见" fields={[sel('runId','本稿已完成的试评',options((caseDetail.data?.runs||[]).filter((x:Row)=>x.version_id===id&&x.state==='ready'&&x.kind==='trial').map((x:Row)=>({...x,label:new Date(x.created_at).toLocaleString()})),'id','label')),sel('decision','判断',[['approve','通过'],['revise','需要调整']]),f('reason','对应原话、判断及理由','textarea')]} onSend={b=>mutate('ops/versions/'+id+'/judge',{...b,digest:v.digest})}/>}
- {(editor||teacher)&&<Form title="请 DeepSeek 起草细则建议" fields={[]} submit="生成独立建议稿" help="生成后可查看建议并保存为新稿。当前稿件保留。" onSend={()=>mutate('ops/versions/'+id+'/proposals',{requestId:crypto.randomUUID()})}/>}
+ {(editor||teacher)&&<Form title="请 DeepSeek 拟一版新细则" fields={[]} submit="生成独立建议稿" help="生成后可查看建议并保存为新稿。当前稿件保留。" onSend={()=>mutate('ops/versions/'+id+'/proposals',{requestId:crypto.randomUUID()})}/>}
  {(proposals.data||[]).map((p:Row)=><details key={p.id}><summary>模型建议 · {print(p.state)}</summary>{p.error&&<p>{p.error}</p>}{p.result&&<>{rubricKeys.map(([k,label])=><p key={k}><strong>{label}</strong>　{p.result[k]}</p>)}{(editor||teacher)&&<Form title="将这份建议保存为下一版本" fields={[]} submit="保存建议为修订稿" onSend={async()=>{const next=await mutate('ops/drafts',{title:v.title,category:v.category,body:v.body,source:v.source.material?v.source:{type:'unknown',material:v.source.statement||'旧版试练题库',verification:'unverified'},origin:'deepseek',rubric:p.result,parentVersionId:v.id});set(next.id);}}/>}</>}</details>)}
  {(editor||teacher)&&draftForm(true)}
  {me.role==='pm'&&<Form title="发布或撤回当前版本" fields={[sel('action','操作',[['publish','发布经双人复核的本稿'],['withdraw','从新练习目录撤回']]),f('reason','发布或撤回原因')]} onSend={b=>mutate('ops/versions/'+id+'/release',b)}/>}

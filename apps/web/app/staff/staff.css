@@ -47,5 +47,7 @@ dialog.ks-detail[open] { display: grid; grid-template-rows: auto minmax(0, 1fr);
 .ks-detail-body { overflow: auto; overscroll-behavior: contain; padding: 14px clamp(14px, 4vw, 32px) 44px; }
 .ks-detail-back { margin-bottom: 12px; }
 .ks-detail .ks-detail-content { margin: 0; border: 0; padding: 0; }
-.ks-detail p.ks-question-text { margin: 12px 0 18px; padding: 16px; border: 1px solid var(--line); border-radius: 7px; line-height: 1.85; }
+.ks-detail .ks-question-text { margin: 12px 0 18px; padding: 16px; border: 1px solid var(--line); border-radius: 7px; line-height: 1.85; }
+.ks-detail .ks-question-text p:first-child { margin-top: 0; }
+.ks-detail .ks-question-text p:last-child { margin-bottom: 0; }
 .ks-detail audio { width: 100%; max-width: 430px; }
