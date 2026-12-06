@@ -1,0 +1,20 @@
+{
+  "submitToReportSeconds": 9.88,
+  "sample": "phone-a",
+  "checkedAt": "2026-12-06T13:03:11.378417+00:00",
+  "data": "simulated recording and archived transcript used as device handoff fixture",
+  "durationMs": 11721,
+  "processingSeconds": 9.2,
+  "session": "ready",
+  "report": "ready",
+  "transcriptCharacters": 59,
+  "creditsConsumed": 1,
+  "source": "真实云端 HTTP 和模型。模拟音频配合已知同段转写验证设备提交协议。",
+  "verified": {
+    "expectedUploadSha256": true,
+    "uploadHeldForDeviceText": true,
+    "transcriptSource": "device_asr",
+    "cloudAsrRuns": 0,
+    "reportReady": true
+  }
+}

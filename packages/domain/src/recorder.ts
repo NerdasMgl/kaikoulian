@@ -1,16 +1,18 @@
 import {ApiError,LearnerAPI,type Session,type CaptureEvent} from '../../contracts/src/client';
 export type Reason='submit'|'timeout'|'interrupt'|'cancel';
-export interface Draft {sessionId:string;scope:string;deviceId:string;phase:'capturing'|'finished'|'interrupted';requestId:string;finishId:string;reason:Reason;contentType:string;positionMs:number;uploadId?:string;putDone?:boolean;fileRef?:string;finishedAt?:number}
+export interface Draft {sessionId:string;scope:string;deviceId:string;phase:'capturing'|'finished'|'interrupted';requestId:string;finishId:string;reason:Reason;contentType:string;positionMs:number;uploadId?:string;putDone?:boolean;fileRef?:string;finishedAt?:number;audioHash?:string;deviceAsr?:boolean}
 export interface CapturePort {
   prepare():Promise<void>; start(draft:Draft,interrupted:()=>void):Promise<void>; position():number;
   stop(draft:Draft):Promise<void>; dispose():void;
 }
+export interface PreparedTranscription {audioHash:string;result:Promise<unknown>}
 export interface DraftStore {
   save(draft:Draft):Promise<void>; list():Promise<Draft[]>; bytes(draft:Draft):Promise<number>;
   upload(draft:Draft,url:string,headers:Record<string,string>):Promise<void>; remove(draft:Draft):Promise<void>;
+  prepareTranscription?(draft:Draft,api:LearnerAPI):Promise<PreparedTranscription|undefined>;
 }
 export interface Receipt {id:string;status:string;receipt?:unknown;error?:string}
-export type UploadProgress='starting'|'uploading'|'validating'|'accepted'|'interrupted'|'empty';
+export type UploadProgress='starting'|'uploading'|'device_transcribing'|'validating'|'accepted'|'interrupted'|'empty';
 export class CaptureSession {
   current=0; recording=false; answering=false; closed=false; busy=false;
   constructor(readonly api:LearnerAPI,readonly session:Session,readonly draft:Draft,readonly store:DraftStore,readonly recorder:CapturePort,readonly uid:()=>string,readonly onChange:()=>void){}
@@ -72,8 +74,15 @@ export async function recoverDraft(d:Draft,store:DraftStore,api:LearnerAPI,onPro
   let receipt:Receipt|undefined=d.uploadId?await api.get<Receipt>('/uploads/'+d.uploadId):undefined;
   if(receipt?.status==='accepted'){await store.remove(d);onProgress('accepted');return 'accepted'}
   if(receipt?.status==='invalid')throw new Error(receipt.error||'录音校验失败。本机保留了原件。');
+  const prepared=(!d.uploadId||d.deviceAsr) && ['submit','timeout'].includes(d.reason)
+    ? await store.prepareTranscription?.(d,api).catch(()=>undefined)
+    : undefined;
+  if(prepared&&!d.audioHash){
+    d.audioHash=prepared.audioHash;d.deviceAsr=true;
+    await store.save(d);
+  }
   if(!d.putDone&&receipt?.status!=='uploaded_unverified'){
-    const auth=await api.post<{id:string;putUrl:string;headers?:Record<string,string>;status:string}>('/sessions/'+d.sessionId+'/uploads',{requestId:d.requestId,byteLength:size,contentType:d.contentType});
+    const auth=await api.post<{id:string;putUrl:string;headers?:Record<string,string>;status:string}>('/sessions/'+d.sessionId+'/uploads',{requestId:d.requestId,byteLength:size,contentType:d.contentType,sha256:d.audioHash,deviceAsr:d.deviceAsr});
     d.uploadId=auth.id;await store.save(d);
     if(auth.status!=='accepted'&&auth.status!=='uploaded_unverified'){
       onProgress('uploading');await store.upload(d,api.url(auth.putUrl),auth.headers||{});
@@ -81,7 +90,9 @@ export async function recoverDraft(d:Draft,store:DraftStore,api:LearnerAPI,onPro
     d.putDone=true;await store.save(d);
   }
   if(!d.uploadId)throw new Error('缺少这份录音的上传编号。');
-  receipt=await api.post<Receipt>('/uploads/'+d.uploadId+'/confirm',{});
+  if(prepared)onProgress('device_transcribing');
+  const deviceTranscript=prepared?.audioHash===d.audioHash?await prepared?.result:undefined;
+  receipt=await api.post<Receipt>('/uploads/'+d.uploadId+'/confirm',d.deviceAsr?{deviceAsrFinished:true,deviceTranscript}:{});
   if(receipt.status==='accepted'){await store.remove(d);onProgress('accepted');return 'accepted'}
   if(receipt.status==='invalid')throw new Error(receipt.error||'录音校验未通过。');
   onProgress('validating');return 'validating';

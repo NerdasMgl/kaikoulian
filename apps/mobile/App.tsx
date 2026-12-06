@@ -10,7 +10,7 @@ import {CaptureSession,newDraft,readableError,recoverDraft,type Draft,type Reaso
 import Legacy from './Legacy';
 import AccountSettings from './AccountSettings';
 import Report,{Button,styles as ui,theme} from './Report';
-import {DeviceDrafts,DeviceRecorder} from './native-capture';
+import {DeviceDrafts,DeviceRecorder,warmDeviceSpeech} from './native-capture';
 
 const uid=()=>Crypto.randomUUID();
 const tabs=['练习','课程','练习记录','我的'] as const;
@@ -18,7 +18,7 @@ type Tab=typeof tabs[number];
 type Prepare={mode:Mode;ids:string[];parent?:string};
 type Feedback={attemptId?:string;reportId?:string;findingId?:string};
 type Consent={id:string;purpose:string;revoked_at?:string};
-const phaseWords:Record<UploadProgress,string>={starting:'核对上传信息',uploading:'正在上传原音',validating:'原音已保存，正在校验',accepted:'原音已受理',interrupted:'中断材料已核对',empty:'本次没有可上传的录音'};
+const phaseWords:Record<UploadProgress,string>={starting:'核对上传信息',uploading:'正在上传原音',device_transcribing:'正在本机转写',validating:'原音已保存，正在校验',accepted:'原音已受理',interrupted:'中断材料已核对',empty:'本次没有可上传的录音'};
 const defaultAddress=process.env.EXPO_PUBLIC_API_ORIGIN||'https://106.15.138.54/meeting-1206';
 const storeOpt={keychainAccessible:SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY};
 function checkedOrigin(value:string){const u=new URL(value.trim());const local=/^(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(u.hostname);
@@ -56,7 +56,7 @@ function AppBody(){
  async function logout(){if(!api)return;await api.post('/auth/logout',{});await SecureStore.deleteItemAsync('kkl.token.'+env.current);token.current=null;clear()}
  async function show(id:string){if(!api)return;const owner=activeAccount.current;const s=await api.get<Session>('/sessions/'+id);if(owner!==activeAccount.current)return;detailsId.current=id;setDetails(s);setTab('练习记录');setPrep(null);setComparison(null)}
  function navigate(next:Tab){if(live.current)return;setFeedback(null);setComparison(null);setPrep(null);setDetails(null);detailsId.current='';setTab(next);setNotice('');setError('')}
- function prepare(mode:Mode,ids:string[],parent?:string){navigate('练习');setThinking('sequential');setPrep({mode,ids,parent})}
+ function prepare(mode:Mode,ids:string[],parent?:string){void warmDeviceSpeech();navigate('练习');setThinking('sequential');setPrep({mode,ids,parent})}
  async function restore(d:Draft,quiet=false){const st=store.current;if(!api||!st||d.scope!==st.scope||restoring.current.has(d.sessionId))return;
    restoring.current.add(d.sessionId);try{await recoverDraft(d,st,api,p=>{if(!quiet)setNotice(phaseWords[p])});if(activeAccount.current===st.scope)setDrafts(await st.list())}finally{restoring.current.delete(d.sessionId)}}
  useEffect(()=>{if(!api||!user||!store.current)return;let mounted=true;void store.current.list().then(async ds=>{for(const d of ds){if(!mounted)break;await restore(d,true).catch(e=>setError(readableError(e)))}});return()=>{mounted=false}},[api,user?.id]);

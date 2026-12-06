@@ -2,10 +2,35 @@ apply plugin: 'com.android.library'
 apply plugin: 'expo-module-gradle-plugin'
 group = 'com.kaikoulian.recording'
 version = '0.2.0'
+
+def speechRuntime = file('speech-runtime')
+
 android {
   namespace 'com.kaikoulian.recording'
   defaultConfig {
     versionCode 1
     versionName '0.2.0'
+    consumerProguardFiles 'consumer-rules.pro'
+  }
+  sourceSets {
+    main {
+      assets.srcDir new File(speechRuntime, 'assets')
+      jniLibs.srcDir new File(speechRuntime, 'jni')
+    }
+  }
+}
+
+dependencies {
+  // Gradle cannot bundle a local AAR directly in another Android library.
+  implementation files(new File(speechRuntime, 'sherpa-onnx.jar'))
+}
+
+tasks.matching { it.name == 'preBuild' }.configureEach {
+  doFirst {
+    def required = ['prepared-2.0.2', 'sherpa-onnx.jar',
+      'assets/meeting-speech/model.int8.onnx', 'assets/meeting-speech/tokens.txt', 'assets/meeting-speech/silero_vad.onnx']
+    if (!required.every { new File(speechRuntime, it).isFile() }) {
+      throw new GradleException("Prepare Android's offline speech files with ${file('prepare-speech.py')} before building.")
+    }
   }
 }

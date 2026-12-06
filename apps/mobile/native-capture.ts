@@ -3,9 +3,30 @@ import {fetch as expoFetch} from 'expo/fetch';
 import {requireNativeModule} from 'expo';
 import {AudioModule,RecordingPresets,setAudioModeAsync,type AudioRecorder} from 'expo-audio';
 import {Platform} from 'react-native';
-import type {CapturePort,Draft,DraftStore} from '../../packages/domain/src/recorder';
+import {digest, CryptoDigestAlgorithm} from 'expo-crypto';
+import type {LearnerAPI,Session} from '../../packages/contracts/src/client';
+import {answerIntervals,recordingLimit,type RecordingInterval} from '../../packages/domain/src/recording-intervals';
+import type {CapturePort,Draft,DraftStore,PreparedTranscription} from '../../packages/domain/src/recorder';
 
 const native=()=>requireNativeModule('ProtectedRecording');
+interface DeviceSpeech {
+  prewarmSpeech?:()=>Promise<void>;
+  transcribeSpeech?:(uri:string,intervals:RecordingInterval[])=>Promise<unknown>;
+}
+
+export async function warmDeviceSpeech(){
+  try{await (native() as DeviceSpeech).prewarmSpeech?.()}catch{}
+}
+
+function speechResult(work:Promise<unknown>):Promise<unknown>{
+  return new Promise(resolve=>{
+    const timeout=setTimeout(()=>resolve(undefined),35000);
+    work.then(value=>{
+      resolve(JSON.stringify(value)?.length<=19000?value:undefined);
+    }).catch(()=>resolve(undefined)).finally(()=>clearTimeout(timeout));
+  });
+}
+
 export class DeviceDrafts implements DraftStore {
   private dir:Directory;
   constructor(readonly scope:string,envKey:string,readonly accountId:string,readonly token:()=>string|null,readonly apiOrigin:string){
@@ -21,6 +42,20 @@ export class DeviceDrafts implements DraftStore {
     for(const f of names.sort((a,b)=>{const rank=(n:string)=>n.endsWith('.json')?0:n.endsWith('.tmp')?1:2;return rank(a.name)-rank(b.name)})){try{const d=JSON.parse(f.textSync()) as Draft;this.assert(d);if(!map.has(d.sessionId))map.set(d.sessionId,d)}catch{}}
     return [...map.values()];}
   async bytes(d:Draft){const f=this.file(d);if(f.exists)return f.size;if(d.fileRef&&this.safeTemp(d.fileRef)){const source=new File(d.fileRef);if(source.exists){source.copy(f);return f.size}}return 0}
+  async prepareTranscription(d:Draft,api:LearnerAPI):Promise<PreparedTranscription|undefined>{
+    const module=native() as DeviceSpeech;
+    if(!module.transcribeSpeech)return;
+    const file=this.file(d);
+    const selection=api.get<Session>('/sessions/'+d.sessionId).then(session=>{
+      if(!session.recordingAt||!session.stoppedAt)return [];
+      const limit=recordingLimit(d.positionMs,Date.parse(session.recordingAt),Date.parse(session.stoppedAt),Date.parse(session.deadlineAt));
+      return answerIntervals(session.boundaries??[],limit);
+    });
+    const result=speechResult(selection.then(intervals=>intervals.length?module.transcribeSpeech!(file.uri,intervals):undefined));
+    const bytes=await digest(CryptoDigestAlgorithm.SHA256,await file.bytes());
+    const audioHash=Array.from(new Uint8Array(bytes),value=>value.toString(16).padStart(2,'0')).join('');
+    return {audioHash,result};
+  }
   private safeTemp(uri:string){return uri.startsWith(Paths.cache.uri.replace(/\/$/,'')+'/Audio/')}
   async upload(d:Draft,url:string,headers:Record<string,string>){const own=new URL(url).origin===new URL(this.apiOrigin).origin;const token=this.token();
     const response=await expoFetch(url,{method:'PUT',headers:{...headers,...(own&&token?{Authorization:'Bearer '+token}:{})},body:this.file(d)});if(!response.ok)throw Error('原音传送失败，本机保留材料。')}

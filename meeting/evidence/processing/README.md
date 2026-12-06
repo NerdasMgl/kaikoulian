@@ -45,3 +45,9 @@ node meeting/tests/processing/burst.cjs /tmp/kaikoulian-burst.json
 集中提交脚本自行新建 PostgreSQL 数据目录、API、Worker 和私有材料目录，完成后回收。复跑前先执行 `pnpm run build:server`，将 `MEETING_PYTHON` 指向已装语音依赖的解释器。脚本默认使用本机会议工具目录的 PostgreSQL 17，也可用 `MEETING_PG_BIN` 指向含 `initdb`、`postgres` 的目录。从入队、领取、完成时间可核对各阶段的排队与处理耗时。客户端每 100 毫秒查询一次受理收据。每批样本为十个，回执中的最近秩 P95 等于该批最大值。内存按进程 RSS 求和，会包含共享页。生产公网、OSS、真实模型延迟及连续长时间提交另需实测。
 
 同日用全新的临时实例复测了一轮。第二轮的十份录音也全部受理，队列等待峰值仍为十个任务，全部转写用了 9.76 秒，两轮实测的整批速率分别为 79.74 和 61.48 份短答每分钟。第二轮的进程树 RSS 同时采样合计峰值为 1,113.90 MiB。回执的 `repeatMeasurement.perSubmission` 保存了第二轮每个任务相对首个入队时间的排队、领取和完成毫秒数。
+
+## 会议版构建 4 的本机转写
+
+iOS、iPadOS 和 Android 应用内置 SenseVoice INT8 与 Silero。入场时预加载模型，交卷后在设备上识别有效作答区间，同时上传原音。服务端先核对原音 SHA-256 和答题时间范围，并保留转写来源供复查。设备转写超时、失败或无法通过校验的题仍由服务端转写。网页继续使用服务端转写。云端接收协议的演练使用已知转写和模拟录音，和实际设备运行分开记录。[接收回执](../edge/cloud-device-transcript.json)
+
+在仓库根目录分别执行 `python3 apps/mobile/modules/protected-recording/ios/prepare_speech.py` 和 `python3 apps/mobile/modules/protected-recording/android/prepare-speech.py`，校验并准备本机模型和原生运行库。iOS 准备后需重新运行 CocoaPods。准备脚本读取各自的固定来源，模型、二进制依赖和签名材料留在构建机及相应安装包内。
