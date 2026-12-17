@@ -185,13 +185,16 @@ function start(conf,bank=loadBank(),clock=Date.now){
   identify(req,surface);
   if(p==='/api/me'&&!post){
    const current=user(req)||null;
-   if(current?.role==='student')current.aiAccepted=auto.choice(current.id);
+   if(current?.role==='student'){
+    current.aiAccepted=auto.choice(current.id);
+    current.quota=store.dailyQuota(current.id,clock(),limits.DAILY_AI_LIMIT);
+   }
    const notice=round.active?store.notice():null;
    const uploadCacheKey=notice&&current?.acceptedHash===notice.hash?req.uploadCacheKey:undefined;
    const inviteParam=url.searchParams.get('invite');
    const inviteStatus=inviteParam!==null?accounts.checkInvite(inviteParam,round):undefined;
    return out(res,{...round,user:current,notice,uploadTickets:true,uploadTimeoutSeconds:limits.UPLOAD_TIMEOUT_SECONDS,
-    uploadCacheKey,aiEnabled:auto.enabled,aiNotice:auto.enabled?auto.notice:null,
+    uploadCacheKey,aiEnabled:auto.enabled,aiNotice:auto.enabled?auto.notice:null,dailyAiLimit:limits.DAILY_AI_LIMIT,
     inviteRequired:true,teacherSignupEnabled:accounts.teacherSignupEnabled(),...(inviteStatus!==undefined?{inviteStatus}:{})})
   }
   if(p==='/api/login'&&post){
@@ -275,6 +278,10 @@ function start(conf,bank=loadBank(),clock=Date.now){
    grant(req,res,null);return out(res,{ok:true})
   }
   need(staff||u.acceptedHash===notice.hash,'请先阅读并同意试用说明',403);
+  if(p==='/api/quota'&&!post){
+   need(!staff,'仅考生可查看每日练习额度',403);
+   return out(res,store.dailyQuota(u.id,clock(),limits.DAILY_AI_LIMIT))
+  }
   if(p==='/api/questions'&&!post){
    return sendCatalog(res,staff)
   }
@@ -365,8 +372,13 @@ function start(conf,bank=loadBank(),clock=Date.now){
    const same=()=>get('SELECT id FROM records WHERE studentId=? AND clientId=?',u.id,clientId);
    const existing=same();
    if(existing){if(sending)req.resume();return out(res,sending?existing:{status:'saved',id:existing.id})}
+   const quotaMsg=(q,needN)=>q.remaining<=0
+    ?'今日 AI 练习额度已用完（'+q.used+' / '+q.limit+' 题次），明日 00:00 自动重置'
+    :'今日剩余额度仅剩 '+q.remaining+' 题次，不足本次'+(needN===3?'模考（需 3 题次）':'练习')+'，明日 00:00 自动重置';
    const valid=()=>qs.forEach((q,i)=>need(Number.isInteger(versions[i])&&get('SELECT 1 FROM rubrics r JOIN questions a ON a.id=r.qid WHERE r.qid=? AND r.version=? AND a.live=1',q,versions[i]),'题目已下线或版本无效',409));
    valid();
+   const qCheck=store.dailyQuota(u.id,clock(),limits.DAILY_AI_LIMIT);
+   need(qCheck.remaining>=n,quotaMsg(qCheck,n),429);
    const getAiAt=()=>auto.enabled&&get('SELECT at FROM ai_choices WHERE uid=? AND accepted=1 AND hash=?',u.id,auto.notice.hash)?.at;
    const context={beforeAI:getAiAt(),signature:hash(JSON.stringify([round.cycleId,mode,duration,qs,versions,marks]))};
    if(!sending)return out(res,tickets.prepare(u.id,clientId,context));
@@ -384,6 +396,8 @@ function start(conf,bank=loadBank(),clock=Date.now){
     need(count('SELECT COUNT(*) n FROM records WHERE studentId=?',u.id)<500,'本轮作答过多，请联系老师',429);
     const {beforeAI}=lease.context;
     tx(()=>{
+     const qNow=store.dailyQuota(u.id,clock(),limits.DAILY_AI_LIMIT);
+     need(store.consumeDailyQuota(u.id,clock(),n,limits.DAILY_AI_LIMIT),quotaMsg(qNow,n),429);
      run('INSERT INTO records VALUES(?,?,?,?,?,?,?,?,?,?,?)',rid,u.id,clientId,clock(),mode,duration,JSON.stringify(qs),JSON.stringify(versions),JSON.stringify(marks),mime,size);
      store.saveAudio(rid,relativePath);
      if(Number.isFinite(beforeAI)&&beforeAI===getAiAt())auto.enqueue(u.id,rid,qs);
@@ -400,7 +414,7 @@ function start(conf,bank=loadBank(),clock=Date.now){
     let saved;
     try{saved=await job.done}
     finally{if(!saved?.created)store.discardAudio(rid)}
-    return out(res,{id:saved.id},saved.created?201:200)
+    return out(res,{id:saved.id,quota:store.dailyQuota(u.id,clock(),limits.DAILY_AI_LIMIT)},saved.created?201:200)
    }finally{receiving.delete(job);lease.release()}
   }
   const one=p.match(/^\/api\/records\/([a-f0-9]{32})$/);

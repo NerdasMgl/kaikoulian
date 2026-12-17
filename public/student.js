@@ -822,6 +822,34 @@ function suggestedQuestions(pool){
  if(first>0)ordered.unshift(...ordered.splice(first,1));
  return ordered;
 }
+const quotaInfo=()=>{
+ const q=me?.quota;
+ if(!q||!Number.isFinite(q.limit)||q.limit<=0)return null;
+ const used=Math.max(0,Math.floor(q.used||0)),limit=Math.floor(q.limit);
+ return {used,limit,remaining:Math.max(0,limit-used),pct:Math.min(100,Math.round(used*100/limit))};
+};
+function quotaCard(){
+ const q=quotaInfo();
+ if(!q)return '';
+ const full=q.remaining<=0,near=!full&&q.pct>=80;
+ const tone=full?'warn':near?'hot':'good';
+ const badge=full?tag('今日已达上限','warn'):tag('剩余 '+q.remaining+' 题次',tone);
+ const desc=full
+  ?'今日 AI 练习额度已用完，请休息一下，明日 00:00 自动重置。今天可先回顾历史点评或学习基础入门。'
+  :'单题消耗 1 题次，3 题模考消耗 3 题次；每日北京时间 00:00 自动重置。';
+ return `<section class="card quotaCard ${full?'full':near?'near':''}"><div class="spread cluster"><h3>今日练习额度</h3>${badge}</div>
+  <div class="quotaNums nums"><b>${q.used}</b><span> / ${q.limit} 题次</span></div>
+  <div class="quotaBar" role="progressbar" aria-label="今日练习额度使用进度" aria-valuemin="0" aria-valuemax="${q.limit}" aria-valuenow="${q.used}"><i style="width:${q.pct}%"></i></div>
+  <p class="meta mt8">${desc}</p></section>`;
+}
+function quotaBlockBox(needN){
+ const q=quotaInfo();
+ if(!q||q.remaining>=needN)return '';
+ const msg=q.remaining<=0
+  ?`今日 AI 练习额度已用完（${q.used} / ${q.limit} 题次），明日 00:00 自动重置。`
+  :`今日剩余额度仅剩 ${q.remaining} 题次，不足本次模考（需 3 题次），可先做单题练习或明日 00:00 重置后再模考。`;
+ return `<div class="aiAlert severe"><b>${q.remaining<=0?'今日额度已用完':'剩余额度不足本次模考'}</b><p class="mt8">${msg}</p></div>`;
+}
 function home(){
  const pool=visible(),q=suggestedQuestions(pool)[db.idx%pool.length],today=new Date(),h=today.getHours(),d=today.getDay();
  const realCount=pool.filter(isRealQ).length,varCount=pool.length-realCount;
@@ -830,7 +858,7 @@ function home(){
  ${q?`<section class="hero">${art('mic','heroArt')}<div class="heroIn"><div class="eyebrow row gap6">单题练习 ${kindTag(q)}</div><h2>${E(q.topic)}</h2><p class="focusline">${E(q.cat)}${q.examMeta?' · '+E(q.examMeta):''} · ${E(q.challenge)}</p><div class="row heroBtns">${btn('开始练习','question:'+q.id,'btn lg','play')}${btn('换一题','change','swap','refresh')}</div></div></section>`:empty('还没有上线的题目')}
  <div class="twoModes"><button class="mode orange" data-a="mock">${art('timer')}<span><b>模拟考试</b><small>3 道题 · 15 分钟</small></span></button><button class="mode mint" data-a="go:basics">${art('book')}<span><b>基础入门</b><small>从审题到开口</small></span></button></div>
  <section class="card categories"><div class="spread"><h3>按题型练习</h3>${btn(pool.length+' 道题','bank:0','link')}</div>${realCount&&varCount?`<p class="meta mt8">含 ${realCount} 道真题 · ${varCount} 道变式题</p>`:''}<div class="catGrid">${cats.map((n,i)=>`<button data-a="bank:${i+1}"><span>${n}</span><small>${['讲清观点','把事办好','化解分歧','处置突发'][i]}</small></button>`).join('')}</div></section></div>
- <div class="col features">${summary()}<section class="card recent"><div class="spread"><h3>最近练习</h3>${btn('全部记录','go:history','link')}</div>${db.records.slice(0,3).map(recRow).join('')||empty('在这里回顾作答')}</section></div></div></main>`
+ <div class="col features">${quotaCard()}${summary()}<section class="card recent"><div class="spread"><h3>最近练习</h3>${btn('全部记录','go:history','link')}</div>${db.records.slice(0,3).map(recRow).join('')||empty('在这里回顾作答')}</section></div></div></main>`
 }
 
 
@@ -869,8 +897,7 @@ function question(){
    <div class="spread cluster mt"><span class="meta">${E(q.id)} · ${E(kindMeta(q))}</span>
    ${past.length?btn('同题记录 · '+past.length+' 次','same:'+q.id,'link','history'):''}</div>
   </article><div class="answerBar">
-   ${btn('开始思考与作答','record','btn lg full','mic')}
-   <p class="meta center mt8">看题不计时。开麦成功后开始 4 分钟倒计时。</p>${cacheHint()}</div>`);
+   ${quotaBlockBox(1)||`${btn('开始思考与作答','record','btn lg full','mic')}<p class="meta center mt8">看题不计时。开麦成功后开始 4 分钟倒计时。</p>${cacheHint()}`}</div>`);
 }
 function mock(){
  const ok=visible().length>=3;
@@ -879,7 +906,7 @@ function mock(){
   `<article class="card mockIntro">${art('timer')}<div class="center"><h1>3 道题 · 15 分钟</h1><p class="muted mt8">先看三道题，再开始计时</p></div>
   <div class="rule"></div>${hints.map(([i,t])=>'<div class="row ruleText">'+I(i,20)+'<span>'+t+'</span></div>').join('')}
   ${pref('autoRead','看题时自动朗读','仅在看题时播放，开始作答前自动停止。')}
-  ${ok?btn('开始考试','previewMock','btn lg full mt','play'):'<div class="info mt">可练题目不足三道，暂时无法组卷。</div>'+btn('先练单题','bank:0','btn mt full')}</article>`);
+  ${quotaBlockBox(3)||(ok?btn('开始考试','previewMock','btn lg full mt','play'):'<div class="info mt">可练题目不足三道，暂时无法组卷。</div>'+btn('先练单题','bank:0','btn mt full'))}</article>`);
 }
 function previewMock(){
  if(page!=='mock')return;
@@ -897,13 +924,13 @@ function mockPreview(){
   examPaper.map((q,i)=>`<article class="card question previewQuestion">
    <div class="row gap6"><strong class="blue">第 ${i+1} 题</strong>${tag(q.cat,'gray')}${kindTag(q)}</div>
    <h2 class="stemTitle">${E(q.title)}</h2><p class="stem">${E(q.body).replaceAll(' ','<br><br>')}</p></article>`).join('')+
-  `<div class="answerBar">${btn('开始思考与作答','examStart','btn lg full','mic')}
-  <p class="meta center mt8">开麦成功后开始计时，三题共 15 分钟。</p>${cacheHint()}</div>`);
+  `<div class="answerBar">${quotaBlockBox(3)||`${btn('开始思考与作答','examStart','btn lg full','mic')}<p class="meta center mt8">开麦成功后开始计时，三题共 15 分钟。</p>${cacheHint()}`}</div>`);
 }
 function mine(){
  return wrap(`<div class="col mt"><div class="card">
   <div class="row studentIdentity"><span class="pfp">${I('user')}</span><div class="grow"><h2>${E(me.name)}</h2><span class="meta">${me.username?'考生账号 · 老师可见你的用户名':'开口练 · 试用学员'}</span></div></div>
   ${me.username===null?btn('设置用户名和密码','bindAccount','minor full mt','lock'):''}</div>
+  ${quotaCard()}
   <div class="card slim">${listItem('我的收藏',db.star.filter(id=>Q(id)).length+' 道可练习 · 仅本次打开有效','bank:5',stamp('bookmark'))}
   ${pref('big','放大阅读字号','题干、课程和点评文字显示更大')}${pref('autoRead','模考自动读题','看题时朗读三道题，作答时停止')}</div>
   <div class="card slim">${listItem('功能反馈','录音、页面、操作问题或新建议','feedback',stamp('message'))}${listItem('我的反馈','查看提交过的内容','feedbackList',stamp('inbox','good'))}
@@ -1272,6 +1299,12 @@ async function begin(isMock){
  const list=isMock?examPaper:[Q(qId)];
  if(list.length!==(isMock?3:1)||list.some(q=>!q||!canPractise(Q(q.id))||Q(q.id)?.version!==q.version))
   return toast('题目状态有变化，请返回重新选题');
+ const qNow=quotaInfo(),needN=isMock?3:1;
+ if(qNow&&qNow.remaining<needN){
+  return sheet(qNow.remaining<=0?'今日额度已用完':'剩余额度不足',
+   `<p>${qNow.remaining<=0?`今日 AI 练习额度已用完（${qNow.used} / ${qNow.limit} 题次），明日 00:00 自动重置。`:`今日剩余额度仅剩 ${qNow.remaining} 题次，不足本次模考（需 3 题次），可先做单题练习。`}</p>`,
+   btn('知道了','close'));
+ }
  stopSpeech();
  const nonce=++epoch;
  micNote='';
@@ -1381,8 +1414,10 @@ async function upload(){
    if($('pauseUpload'))$('pauseUpload').hidden=!waiting;
   });
   if(!result?.id)throw new Error('还没有收到服务器的确认，请检查网络后重试。');
+ if(result.quota&&me)me.quota=result.quota;
  }catch(err){
   if(submission!==s)return;
+  if(/额度/.test(err.message||''))window.api('/quota').then(q=>{if(live&&me&&q){me.quota=q}}).catch(()=>{});
   s.error=err.message||'网络暂时不可用，请检查网络后重试。';s.uploading=false;render();return;
  }
  if(s.cached)await cache?.remove(s.cached.id);
@@ -1671,9 +1706,10 @@ async function refresh(initial=false){
  if(initial)root.innerHTML='<main class="reading center mt"><p role="status" class="muted">正在同步题库和练习记录…</p></main>';
  const at=page,sequence=epoch;
  try{
-  const [qs,records,draft]=await Promise.all([window.api('/questions'),window.api('/records'),initial&&window.uploadCache?.restore()]);
+  const [qs,records,quota,draft]=await Promise.all([window.api('/questions'),window.api('/records'),window.api('/quota').catch(()=>null),initial&&window.uploadCache?.restore()]);
   if(!live||sequence!==epoch||session||submission||awaitingStart||at!==page)return;
   db.qs=qs.filter(q=>q.live);db.records=records.filter(r=>r.studentId===me.id);
+  if(quota&&me)me.quota=quota;
   if(draft){
    submission={...draft,uploading:false,progress:0,error:'上次交卷未收到确认。请先回听，再点「核对并重新提交」。服务器已收到的录音不会重复提交。'};
    page='upload';

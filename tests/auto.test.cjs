@@ -83,7 +83,7 @@ async function fixture(t,{enabled=true,transcribe=lines,review=report,limits={}}
  const {cycleId}=await admin('/cycle/start',{});
  const invite=async(role='student')=>login((await admin('/invite',{role,count:1})).codes[0],role==='teacher');
  const teacher=await invite('teacher');
- return {admin,teacher,invite,cycleId,calls,restart,dir,get store(){return app.store},gate:()=>checkRelease(dir)}
+ return {admin,teacher,invite,cycleId,calls,restart,dir,advance:ms=>{now+=ms},get store(){return app.store},gate:()=>checkRelease(dir)}
 }
 
 const submission=student=>({...mock,studentId:student.uid,clientId:token()});
@@ -426,4 +426,37 @@ test('工作台可查询结构化练习全链路 Trace，并用修改后草稿�
   const ba=await teacher('/questions/'+qs[0]+'/dry-run',{recordId:rid,leftVersion:2,rightVersion:1});
   assert.equal(ba.leftVersion,2);assert.equal(ba.rightVersion,1);
   assert.equal(calls.reviews.length,before+3);
+});
+
+test('考生每日 AI 练习额度限制、模考剩余不足拦截，以及北京时间次日 00:00 自动重置',async t=>{
+ const {invite,advance}=await fixture(t,{limits:{DAILY_AI_LIMIT:3}});
+ const s=await invite();
+ await s.accept(true);
+ const q0=(await s('/me')).user.quota;
+ assert.equal(q0.used,0);assert.equal(q0.limit,3);assert.equal(q0.remaining,3);
+ assert.deepEqual(await s('/quota'),q0);
+ // 1) 单题提交消耗 1 题次
+ await s.submit();
+ const q1=await s('/quota');
+ assert.equal(q1.used,1);assert.equal(q1.remaining,2);
+ // 2) 仅剩 2 题次时，3 题模考在 prepare 阶段即被 429 拦截且不扣额度
+ const mockErr=await s('/uploads/prepare',{...mock,studentId:s.uid,clientId:token()},429);
+ assert.match(mockErr.error,/剩余额度仅剩 2 题次.*模考/);
+ assert.equal((await s('/quota')).used,1);
+ // 3) 再提交 2 次单题达到上限 3/3
+ await s.submit();
+ await s.submit();
+ const q3=await s('/quota');
+ assert.equal(q3.used,3);assert.equal(q3.remaining,0);
+ // 4) 达到上限后，单题 prepare 和 recordings 均返回 429
+ const overErr=await s('/uploads/prepare',{mode:'single',duration:12,marks:[0],qs:[qs[0]],versions:[1],studentId:s.uid,clientId:token()},429);
+ assert.match(overErr.error,/今日 AI 练习额度已用完/);
+ await s.submit({},429);
+ // 5) 跨过北京时间次日 00:00 后自动重置额度，可继续提交
+ advance(86400000);
+ const qNext=await s('/quota');
+ assert.equal(qNext.used,0);assert.equal(qNext.remaining,3);assert.notEqual(qNext.day,q3.day);
+ const ridNext=await s.submit();
+ assert.ok(ridNext);
+ assert.equal((await s('/quota')).used,1);
 });

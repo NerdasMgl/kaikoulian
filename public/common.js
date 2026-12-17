@@ -400,6 +400,7 @@ async function checkSession(){
   if(before.user?.acceptedAt&&!modal.open&&current.aiNotice?.hash===before.aiNotice?.hash){
    before.user.aiAccepted=current.user.aiAccepted
   }
+  if(before.user&&current.user?.quota)before.user.quota=current.user.quota;
   offset=(current.serverNow??Date.now())-Date.now()
  } catch {} finally {syncing=false;scheduleCheck()}
 }

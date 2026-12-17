@@ -245,3 +245,13 @@ button.aiEdit:focus-visible{outline:2px solid currentColor}
 .studentApp .recScore.warn{background:#ffefee;color:#b2372f}
 .studentApp .aiDelivery{margin-top:12px;padding:11px 14px;border-radius:12px;background:#f5f8fd;border:1px solid #e2eaf6}
 .studentApp .aiDelivery .txt{font-size:14px;line-height:1.7;color:#344a6b}
+.studentApp .quotaCard .quotaNums{margin-top:10px;display:flex;align-items:baseline;gap:4px}
+.studentApp .quotaCard .quotaNums b{font-size:28px;font-weight:700;color:#1e4fc9;line-height:1.1}
+.studentApp .quotaCard .quotaNums span{font-size:14px;color:var(--muted)}
+.studentApp .quotaCard.near .quotaNums b{color:#a45811}
+.studentApp .quotaCard.full .quotaNums b{color:#b2372f}
+.studentApp .quotaCard.full{background:#fff9f8;border-color:#f3cfcb}
+.studentApp .quotaBar{height:8px;border-radius:8px;background:#e6edf8;margin-top:10px;overflow:hidden}
+.studentApp .quotaBar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#4c7df4,#265af3);transition:width .25s ease}
+.studentApp .quotaCard.near .quotaBar i{background:linear-gradient(90deg,#f0a43b,#d97b18)}
+.studentApp .quotaCard.full .quotaBar i{background:linear-gradient(90deg,#e46b62,#c83a32)}

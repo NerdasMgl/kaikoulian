@@ -582,3 +582,24 @@ test('刷新后只回听待确认录音，点击才重交，若服务器已保�
   assert.deepEqual(removed,[7]);assert.deepEqual(uploads,discard?[]:['pending-id'])
  }
 });
+test('考生端展示每日练习额度进度，额度用尽后禁止开麦作答',async()=>{
+ const t=fixture();
+ const origApi=t.context.api;
+ let quota={day:'2026-12-18',used:120,limit:120,remaining:0,resetAt:Date.now()+3600000};
+ t.context.api=async(url,data)=>url==='/quota'?quota:origApi(url,data);
+ await t.load();
+ assert.match(t.view(),/今日练习额度/);assert.match(t.view(),/120<\/b><span> \/ 120 题次/);assert.match(t.view(),/今日已达上限/);
+ await t.action('question','RG-028');
+ assert.match(t.view(),/今日额度已用完/);assert.doesNotMatch(t.view(),/data-a="record"/);
+ await t.action('record');
+ assert.equal(t.granted(),0);assert.equal(t.read().session,null);
+ await t.action('mock');
+ assert.match(t.view(),/今日额度已用完/);assert.doesNotMatch(t.view(),/data-a="previewMock"/);
+ // 仅剩 2 题次时允许单题但禁止模考
+ quota={day:'2026-12-18',used:118,limit:120,remaining:2,resetAt:Date.now()+3600000};
+ await t.action('refresh');
+ assert.match(t.view(),/剩余额度不足本次模考/);assert.doesNotMatch(t.view(),/data-a="previewMock"/);
+ await t.action('question','RG-028');
+ assert.match(t.view(),/data-a="record"/);
+ t.context.stopStudent();
+});
