@@ -636,12 +636,11 @@ window.startStudio = async function startStudio(ctx) {
  function qaScoreBadge(r){
    const tScores=r.qs.map(id=>hasReview(r,id)?.score).filter(scoreOK);
    const aScores=r.qs.map(id=>aiReport(aiOf(r,id))?.score).filter(scoreOK);
-   if(!tScores.length&&!aScores.length)return '';
-   const avg=arr=>Number((arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(1));
-   const bits=[];
-   if(tScores.length)bits.push(tag('师 '+(r.mode==='mock'?'均 ':'')+avg(tScores)+' 分','good'));
-   if(aScores.length)bits.push(tag('AI '+(r.mode==='mock'?'均 ':'')+avg(aScores)+' 分',avg(aScores)<45?'warn':''));
-   return `<span class="stQaScores nums">${bits.join('')}</span>`;
+   const primary=tScores.length?tScores:aScores;
+   if(!primary.length)return '';
+   const avg=Number((primary.reduce((a,b)=>a+b,0)/primary.length).toFixed(1));
+   const tone=avg>=75?'good':avg>=60?'':avg>=45?'hot':'warn';
+   return `<span class="stQaScore ${tone} nums"><b>${avg}</b><small>分</small></span>`;
  }
  function qa(){
    if(!active())return dormant('点评质检');

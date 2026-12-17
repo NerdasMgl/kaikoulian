@@ -220,5 +220,9 @@
 .work .stLinkRow .actions .quiet{color:var(--red)}
 .work .stLinkBar{height:6px;border-radius:6px;background:#e6edf8;margin-top:10px;overflow:hidden}
 .work .stLinkBar i{display:block;height:100%;background:linear-gradient(90deg,#4c7df4,#265af3);border-radius:6px}
-.work .stQaScores{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
-.work .stQaScores .tag{font-size:12px}
+.work .stQaScore{display:inline-flex;align-items:baseline;gap:2px;flex-shrink:0;padding:4px 10px;border-radius:9px;line-height:1.3;white-space:nowrap;background:#eef3ff;color:#1e4fc9}
+.work .stQaScore b{font-size:15px;font-weight:700}
+.work .stQaScore small{font-size:12px;font-weight:500;opacity:.85}
+.work .stQaScore.good{background:#e4f7ef;color:#0a7558}
+.work .stQaScore.hot{background:#fff2df;color:#a45811}
+.work .stQaScore.warn{background:#ffefee;color:#b2372f}
