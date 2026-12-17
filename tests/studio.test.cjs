@@ -113,7 +113,12 @@ test('工作台导航、真实题库与 RG-028 校准示例',async()=>{
  await run('rule:5');await run('section:3');await run('version:1');
  await run('forQ');await run('audit:r123:0');await run('tuneFromRecord');await run('qback');await run('part:1');
  await run('backQa');await run('feedback');await run('events');await run('invite');
- await run('home');await run('tune');await run('example');await run('refresh');
+ await run('home');
+ const t0=await run('tune');
+ assert.doesNotMatch(t0,/RG-028 试评对照/);assert.match(t0,/有作答 \(3\)/);assert.match(t0,/按最近修订/);
+ const t1=await run('tuneScope:1');assert.equal(t1.match(/data-st="q:/g).length,3);
+ await run('tuneScope:0');await run('tuneSort:1');await run('tuneSort:2');
+ await run('example');await run('refresh');
  assert.ok(calls.every(call=>call.data===undefined),'browsing must never write');
  stub.stopStudio();assert.equal(contents(),'');
 });

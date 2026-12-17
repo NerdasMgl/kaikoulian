@@ -364,7 +364,7 @@ window.startStudio = async function startStudio(ctx) {
    if(stamp!==phase||stopped)throw forgotten();
    return response;
  }
- let questions=[],records=[],feedback=[],events=[],traces=[],receipts=[],stats={},page='home',q=null,historical=null,record=null,current=0,section=0,cat=0,state=0,qKind=0,bankSort=0,query='',check=0,kind=0,origin='',draft=null,reviewScores=[],issued=[],issuedRole='student',reviewDraft={},refreshed=0,trialRecordId='',trialResult=null,trialRunning=false;
+ let questions=[],records=[],feedback=[],events=[],traces=[],receipts=[],stats={},page='home',q=null,historical=null,record=null,current=0,section=0,cat=0,state=0,qKind=0,bankSort=0,tuneScope=0,tuneSort=0,query='',check=0,kind=0,origin='',draft=null,reviewScores=[],issued=[],issuedRole='student',reviewDraft={},refreshed=0,trialRecordId='',trialResult=null,trialRunning=false;
  const isRealQ=x=>!!(x&&(x.isReal||x.kind==='真题'));
  const kindLabel=x=>isRealQ(x)?'真题':'变式题';
  const kindTag=x=>tag(kindLabel(x),isRealQ(x)?'hot':'');
@@ -453,7 +453,7 @@ window.startStudio = async function startStudio(ctx) {
     <p>${pending?'已隐藏考生信息，请稍后重试。':stats.ended?'请在试用批次中查看清理结果。新的试用批次会沿用现有题库和最新评分细则。':'试用持续到管理员手动结束。正式上线前须清理考生数据并核验结果，教研工作台可继续使用。'}</p>
     <div class="cluster mt">${launchButton()}${btn('查看批次说明','cycle','outline')}</div></section>
     <section class="card slim">${listItem('线上题库',live+' 道已上线 · '+(questions.length-live)+' 道已下线','bank',I('books'))}${listItem('细则打磨','修订评分依据，发布新版','tune',I('pen'))}${listItem('成员管理',accountLabel(),'invite',I('users'))}</section></div>
-    <aside class="col"><section class="card"><h3>从一题开始校准</h3><p class="txt mt8">RG-028 · 领导临时调整工作要求</p><p class="meta mt8">查看 V1 的七项细则、易误判的地方，以及同一份模拟回答补三句前后的得分。</p>${btn('查看 V1 试评','example','minor mt full','compare')}</section></aside></div>`;
+    <aside class="col"><section class="card"><h3>细则打磨与试评</h3><p class="txt mt8">随时修订各题的观察点、分值与红线</p><p class="meta mt8">发布新版后自动保留历史版本；开启试用收到录音后，可直接对同一作答做 A/B 试评对比。</p>${btn('进入细则打磨','tune','minor mt full','pen')}</section></aside></div>`;
  }
  function nav(){
    const cur=sectionNav(),n=counts();
@@ -515,21 +515,30 @@ window.startStudio = async function startStudio(ctx) {
     <section class="card"><div class="spread"><h3>待老师点评</h3>${btn('全部作答','qa','link','next')}</div>${audits.slice(0,5).map(pendingRow).join('')||empty(records.length?'所有作答均已点评':'考生提交后，录音会出现在这里','headphones')}</section></div>
     <aside class="col"><section class="card casePick"><div class="row blue">${I(prompt?'message':'pen',19)}<b>${prompt?'点评反馈':'细则打磨'}</b></div>
     ${prompt?`<h2>${E(prompt.name)} 的反馈</h2><p class="stClamp">${E(prompt.text)}</p>${btn('对照原音和点评','audit:'+prompt.recordId,'btn mt full','headphones')}`:
-    `<h2>领导临时调整工作要求</h2><p>回看 RG-028 的七项评分依据，比较同一段模拟作答补充三句话前后的得分。</p>${btn('查看 V1 试评','example','btn mt full','compare')}`}</section>
+    `<h2>用真实作答校准细则</h2><p>挑选已收作答的题目，修订观察点或红线后，对同一段录音做新旧版本 A/B 试评对比。</p>${btn('进入细则打磨','tune','btn mt full','pen')}`}</section>
     <section class="card slim">${listItem('考生反馈',feedback.length+' 条 · 含点评与功能建议','feedback',I('message'))}${listItem('成员管理',accountLabel(),'invite',I('users'))}${admin?listItem('同意记录',stats.consents+' 份 · 核对版本及原文','consents',I('shield')):''}</section>
     <section class="card stNotice"><h4>本轮试用中</h4><p class="mt8">${E(dateRange())}</p><p class="meta mt8">${E(retentionText())}</p>${btn('查看试用批次','cycle','link mt8','calendar')}</section>
     </aside></div>`+runtimePanel();
  }
  function bank(){
-   const tuning=page==='tune',rows=questions.filter(x=>(!cat||x.cat===types[cat])&&(!state||state===(x.live?1:2))&&(!qKind||(qKind===1?isRealQ(x):!isRealQ(x))));
-   const realN=questions.filter(isRealQ).length,varN=questions.length-realN;
+   const tuning=page==='tune';
    const stat=new Map();for(const r of records)for(const id of r.qs)stat.set(id,(stat.get(id)||0)+1);
-   if(tuning||bankSort===1)rows.sort((a,b)=>(stat.get(b.id)||0)-(stat.get(a.id)||0)||b.updatedAt-a.updatedAt);
-   return lead(tuning?'细则打磨':'线上题库',tuning?btn('RG-028 试评对照','example','outline','compare'):btn(bankSort===1?'恢复默认排序':'按作答量排序','bankSort',bankSort===1?'minor':'outline','chart'),tuning?'优先看练习多的题。修订后保留旧版，已收录音仍按原版点评。':'考生与老师共用同一题库 · 真题 '+realN+' 道 · 变式题 '+varN+' 道')+
+   const answeredN=questions.filter(x=>(stat.get(x.id)||0)>0).length;
+   const revisedN=questions.filter(x=>x.version>1).length;
+   const rows=questions.filter(x=>(!cat||x.cat===types[cat])&&(!state||state===(x.live?1:2))&&(!qKind||(qKind===1?isRealQ(x):!isRealQ(x)))&&(!tuning||!tuneScope||(tuneScope===1?(stat.get(x.id)||0)>0:x.version>1)));
+   const realN=questions.filter(isRealQ).length,varN=questions.length-realN;
+   if(tuning){
+     if(tuneSort===0)rows.sort((a,b)=>(stat.get(b.id)||0)-(stat.get(a.id)||0)||b.updatedAt-a.updatedAt);
+     else if(tuneSort===1)rows.sort((a,b)=>(b.version>1)-(a.version>1)||b.updatedAt-a.updatedAt||(stat.get(b.id)||0)-(stat.get(a.id)||0));
+   }else if(bankSort===1){
+     rows.sort((a,b)=>(stat.get(b.id)||0)-(stat.get(a.id)||0)||b.updatedAt-a.updatedAt);
+   }
+   const tuneActions=choice(['全部题目','有作答 ('+answeredN+')','已修订 ('+revisedN+')'],tuneScope,'tuneScope')+choice(['按作答量','按最近修订','按题号'],tuneSort,'tuneSort');
+   return lead(tuning?'细则打磨':'线上题库',tuning?tuneActions:btn(bankSort===1?'恢复默认排序':'按作答量排序','bankSort',bankSort===1?'minor':'outline','chart'),tuning?'优先看练习多或正在迭代的题。修订后保留旧版，已收录音仍按原版点评。':'考生与老师共用同一题库 · 真题 '+realN+' 道 · 变式题 '+varN+' 道')+
    `<section class="card dList"><div class="spread tools">${searchBox('搜题号、真题/变式题、题干、来源或题型',query)}<div class="cluster gap6">${realN&&varN?choice(['全部来源','真题','变式题'],qKind,'qKind'):''}${choice(['全部','已上线','已下线'],state,'status')}</div></div>
     <div class="spread stTabs">${tabs(types,cat,'filter')}<span class="meta" id="stFound"></span></div>
     <div class="gridLine libRow gridHead"><span>题目</span><span class="lowKey">题型</span><span class="lowKey">状态</span><span>细则</span><span>作答</span><span></span></div>
-    ${rows.map(x=>`<button type="button" class="gridLine libRow" data-st="q:${E(x.id)}" data-find="${E([x.id,x.title,x.body,x.cat,kindLabel(x),x.examMeta,x.subcat,x.source,x.refTitle].join(' '))}"><span><b class="stTopicLine">${kindTag(x)}${E(x.topic)}</b><small>${E(x.id)}${x.examMeta?' · '+E(x.examMeta):x.subcat?' · '+E(x.subcat):''} · ${E(x.challenge)}<span class="stMini"> · ${E(x.cat)}${x.live?'':' · 已下线'}</span></small></span><span class="lowKey">${E(x.cat)}</span><span class="lowKey">${online(x)}</span><span>V${E(x.version)}</span><span class="nums">${stat.get(x.id)||0}</span>${I('next',16)}</button>`).join('')}${noRows()}</section>`;
+    ${rows.map(x=>`<button type="button" class="gridLine libRow" data-st="q:${E(x.id)}" data-find="${E([x.id,x.title,x.body,x.cat,kindLabel(x),x.examMeta,x.subcat,x.source,x.refTitle].join(' '))}"><span><b class="stTopicLine">${kindTag(x)}${E(x.topic)}</b><small>${E(x.id)}${x.examMeta?' · '+E(x.examMeta):x.subcat?' · '+E(x.subcat):''} · ${E(x.challenge)}<span class="stMini"> · ${E(x.cat)}${x.live?'':' · 已下线'}</span></small></span><span class="lowKey">${E(x.cat)}</span><span class="lowKey">${online(x)}</span><span>V${E(x.version)}</span><span class="nums">${stat.get(x.id)||0}</span>${I('next',16)}</button>`).join('')}${rows.length?noRows():empty(tuning&&tuneScope===1?'暂时还没有收到作答的题目':tuning&&tuneScope===2?'暂时还没有发布过 V2 及以上修订的题目':'当前筛选下没有题目','books')}</section>`;
  }
  const currentRubric=()=>draft||q.rubric;
  const isPrototype=()=>q.version===1&&q.id==='RG-028'&&Array.isArray(q.rubric.trial);
@@ -1289,7 +1298,7 @@ window.startStudio = async function startStudio(ctx) {
    if(sectionName==='consents'&&active())receipts=await api('/consents');else receipts=[];
    if(!preserve){
     if(sectionName==='qa'){qaQuery='';qaById='';qaMember='';check=0}
-    if(sectionName==='bank'||sectionName==='tune'){query='';cat=0;state=0;qKind=0;bankSort=0}
+    if(sectionName==='bank'||sectionName==='tune'){query='';cat=0;state=0;qKind=0;bankSort=0;tuneScope=0;tuneSort=0}
     if(sectionName==='feedback')kind=0;
     if(sectionName==='events')historyScope=0;
     memberQuery='';memberScope=0;memberPage=0;
@@ -1422,6 +1431,8 @@ window.startStudio = async function startStudio(ctx) {
      notify('已下线并移除该成员');return;
    }
    case 'bankSort':bankSort=bankSort===1?0:1;break;
+   case 'tuneScope':tuneScope=+b;break;
+   case 'tuneSort':tuneSort=+b;break;
     case 'pickSample':{
       trialRecordId=b;trialResult=null;
       const r=findR(b);if(r&&q){trialLeftVer=sampleVer(r);await ensureVerRubric(trialLeftVer).catch(()=>{})}
