@@ -1063,7 +1063,7 @@ function segmentLabel(s,end){
  const precise=t=>fmt(t)+'.'+String(Math.floor(t*10)%10);
  if(!end)return fmt(s.start);
  const clock=fmt(s.start)===fmt(s.end)?precise:fmt;
- return clock(s.start)+' – '+clock(s.end);
+ return clock(s.start)+'-'+clock(s.end);
 }
 function sentences(ai,r){
  const seen=new Set();
@@ -1074,9 +1074,7 @@ function sentences(ai,r){
  }).sort((a,b)=>a.start-b.start);
 }
 function playLine(i,s,quote=false){
- return `<button class="aiLine ${quote?'aiQuote':''}" data-a="${quote?'quote':'line'}:${i}:${s.id}" data-sentence="${i}-${s.id}" data-start="${s.start}" data-end="${s.end}" aria-label="回听 ${segmentLabel(s,quote)} ${E(s.text)}">
- <span class="aiClock nums">${I('play',13)}${I('pause',13)}${segmentLabel(s,quote)}</span>
- <span>${quote?'“':''}${E(s.text)}${quote?'”':''}</span></button>`;
+ return `<button class="aiLine ${quote?'aiQuote':''}" data-a="${quote?'quote':'line'}:${i}:${s.id}" data-sentence="${i}-${s.id}" data-start="${s.start}" data-end="${s.end}" aria-label="回听 ${segmentLabel(s,quote)} ${E(s.text)}"><span class="aiClock nums">${I('play',12)}${I('pause',12)}${segmentLabel(s,quote)}</span><span class="aiText">${quote?'“':''}${E(s.text)}${quote?'”':''}</span></button>`;
 }
 function evidence(i,ids,lines){
  return [...new Set(asList(ids))].map(id=>lines.find(s=>s.id===id)).filter(Boolean).map(s=>playLine(i,s,true)).join('');
@@ -1184,7 +1182,6 @@ function teacherReview(v,i){
 function autoPanel(ai,i,lines){
  if(!ai)return '';
  const notes=ready(ai)?ai.report:null;
- const meta=[ai.asrModel,ai.reviewModel].filter(Boolean).join(' · ');
  if(!notes){
   const message=labels[ai.status]||'暂时没有自动点评';
   return `<section class="card aiPending"><h3 role="status">${I(working(ai)?'clock':'info',20)} ${E(message)}</h3>
@@ -1206,8 +1203,7 @@ function autoPanel(ai,i,lines){
  ${deliveryCard(notes.delivery)}
  ${dims.length?`<div class="cluster gap6 mt8">${dims.map(x=>tag(x.name+' '+x.level+'/5','gray')).join('')}</div>`:''}
  ${ruleReview(i,notes.rules,lines,notes.levelScale)}
- <div class="spread cluster mt8"><span class="meta">AI 生成，仅供练习参考</span>${btn('反馈 AI 点评','aiFlag:'+i,'link','message')}</div>
- ${meta?`<p class="meta aiModels">${E(meta)}</p>`:''}</section>
+ <div class="spread cluster mt8"><span class="meta">AI 生成，仅供练习参考</span>${btn('反馈 AI 点评','aiFlag:'+i,'link','message')}</div></section>
  ${insight(i,notes.strengths,lines,true)}${insight(i,notes.gaps,lines,false)}${rewrite(i,lines,notes)}`;
 }
 function reportPart(r,i){

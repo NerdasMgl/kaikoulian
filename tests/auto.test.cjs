@@ -212,7 +212,7 @@ test('首次明确授权须核验说明和身份，学员只看到自己的作�
  const id=await a.submit(),id2=await b.submit();
  const answer=await waitFor(a,id,'ready'),[ai]=answer.ai;
  assert.equal(ai.report.score,72);assert.equal(ai.report.rules.length,bank[0].rubric.rules.length);
- assert.equal(ai.segments[0].text,'模拟作答0');assert.equal(ai.reviewModel,'点评替身');
+ assert.equal(ai.segments[0].text,'模拟作答0');assert.equal(ai.asrModel,undefined);assert.equal(ai.reviewModel,undefined);
  assert.equal(ai.problem,undefined);assert.equal(ai.canRetry,undefined);
  assert.equal(calls.reviews.length,1);assert.equal(calls.speech.length,1);
  const input=calls.reviews[0];
@@ -224,7 +224,8 @@ test('首次明确授权须核验说明和身份，学员只看到自己的作�
  await b('/records/'+id,undefined,404);await b('/records?id='+id,undefined,404);await b('/audio/'+id,undefined,404);
  await b(retry(id),{qid:qs[0]},403);await a(retry(id),{qid:qs[0]},403);
  await teacher('/consents',undefined,403);await a('/consents',undefined,403);
- assert.equal((await teacher('/records/'+id)).ai[0].canRetry,false);
+ const tRec=(await teacher('/records/'+id)).ai[0];
+ assert.equal(tRec.canRetry,false);assert.equal(tRec.reviewModel,'点评替身');
  await teacher('/records/'+id+'/review',{qid:qs[0],score:82,text:'老师复核结果'});
  const reviewed=await a('/records?id='+id);
  assert.equal(reviewed.reviews[0].score,82);assert.equal(reviewed.ai[0].report.score,72)

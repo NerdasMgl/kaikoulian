@@ -126,14 +126,14 @@
 .studentApp .aiPart .aiAnswer h3{font-size:18px;line-height:1.56}
 .studentApp .aiTranscriptHead{margin:16px 0 2px;padding-top:14px;border-top:1px solid var(--line)}
 .studentApp .aiTranscript{position:relative;max-height:min(62vh,420px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#aabedb transparent;scroll-padding-block:8px}
-.studentApp .aiLine{display:flex;align-items:baseline;justify-content:start;text-align:left;gap:14px;font-weight:400;width:100%;padding:14px 8px;line-height:1.85;overflow-wrap:anywhere;font-size:16px;white-space:pre-wrap}
+.studentApp .aiLine{display:flex;align-items:flex-start;justify-content:start;text-align:left;gap:10px;font-weight:400;width:100%;padding:11px 8px;line-height:1.72;overflow-wrap:anywhere;font-size:15px;white-space:normal}
+.studentApp .aiLine .aiText{flex:1;min-width:0;white-space:pre-wrap}
 .studentApp .aiLine+.aiLine:not(.aiQuote){border-top:1px solid var(--line)}
-.studentApp .aiLine .aiClock{color:#375c8d;display:inline-flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap;flex-shrink:0}
-.studentApp .aiClock svg{width:11px;fill:currentColor}
+.studentApp .aiLine .aiClock{color:#375c8d;display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:1.72;padding-top:2px;white-space:nowrap;flex-shrink:0}
+.studentApp .aiClock svg{width:10px;fill:currentColor;flex-shrink:0}
 .studentApp .aiClock svg:nth-child(2),.studentApp .aiLine.isPlaying .aiClock svg:first-child{display:none}
 .studentApp .aiLine.isPlaying .aiClock svg:nth-child(2){display:inline}
-.studentApp .aiLine.aiQuote{display:block;background:#f5f8fc;border-radius:3px 12px 12px 3px;border-left:3px solid #a4b9d3;margin:11px 0 0;padding:11px 16px}
-.studentApp .aiLine.aiQuote .aiClock{display:flex;margin-bottom:4px}
+.studentApp .aiLine.aiQuote{display:flex;align-items:flex-start;gap:10px;background:#f5f8fc;border-radius:4px 10px 10px 4px;border-left:3px solid #a4b9d3;margin:8px 0 0;padding:10px 12px}
 .studentApp .aiLine.isHere{color:#164399;background:#ecf2ff;border-radius:9px}
 .studentApp .aiLine.isHere.aiQuote{border-left-color:#2e60d8}
 .studentApp .aiLine.isHere .aiClock{color:#1b50cd;font-weight:650}
@@ -179,8 +179,8 @@ button.aiEdit:focus-visible{outline:2px solid currentColor}
  .studentApp .aiPart{gap:13px;margin-top:13px}
  .studentApp .aiPart .card{padding:18px 16px}
  .studentApp .aiPart .aiAnswer{padding:9px 16px 13px}
- .studentApp .aiLine{padding:13px 3px;gap:9px}
- .studentApp .aiLine.aiQuote{padding:10px 12px}
+ .studentApp .aiLine{padding:10px 4px;gap:8px}
+ .studentApp .aiLine.aiQuote{padding:9px 10px;gap:8px}
  .studentApp .aiSummary h3,.studentApp .aiInsight h3,.studentApp .aiPending h3{font-size:18px}
  .studentApp .aiPart .switcher button{padding:8px 12px}
  .studentApp .aiPart .aiRewrite>.spread{align-items:flex-start;flex-direction:column}

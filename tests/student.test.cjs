@@ -181,6 +181,7 @@ test('AI 逐句回听、引文片段、标色修改和完整稿，保留老师�
  records[0].ai=[sampleAI()];await load();await action('report','attempt2');
  const html=view();
  assert(html.includes('老师点评'));assert(html.includes('AI 点评'));assert(html.includes('68 / 100'));
+ assert(!html.includes('转写器')&&!html.includes('测试模型')&&!html.includes('aiModels'));
  assert(!html.includes('<img src=x>'));assert(html.includes('&lt;img src=x&gt;'));
  assert(html.includes('data-a="line:0:2"'));assert(html.includes('data-a="quote:0:2"'));assert(!html.includes('quote:0:33'));
  for(const k of ['keep','delete','add'])assert(html.includes('class="aiEdit '+k+'"'));
