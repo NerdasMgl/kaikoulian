@@ -207,3 +207,10 @@
 .work .stAiAlert{margin-top:14px;padding:12px 14px;border-radius:12px;background:#fff6eb;border:1px solid #f4d6b0;color:#8a4f12;font-size:14px;line-height:1.65}
 .work .stAiAlert.severe{background:#fff2f1;border-color:#f2c3bf;color:#a0332b}
 .work .stAiAlert p{margin:0;color:inherit}
+.work .stStemCard{background:#f8faff;border:1px solid #dfe7f6}
+.work .stStemCard h3,.work .stStemCard>summary{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:650;color:#23447c}
+.work .stStemCard>summary{justify-content:space-between;cursor:pointer;list-style:none}
+.work .stStemCard>summary::-webkit-details-marker{display:none}
+.work .stStemCard>summary:after{content:'收起';font-size:13px;font-weight:500;color:var(--blue)}
+.work .stStemCard:not([open])>summary:after{content:'展开'}
+.work .stStemText{margin-top:10px;font-size:16px;line-height:1.85;color:#1b2a44;white-space:pre-line;overflow-wrap:anywhere}

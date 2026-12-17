@@ -313,7 +313,9 @@ window.startStudio = async function startStudio(ctx) {
  }
  function sourceCard(x){
    let url='';try{const ref=new URL(x.sourceUrl);if(ref.protocol==='https:')url=ref.href}catch{}
-   return `<section class="card"><div class="spread"><h3>题目来源</h3>${kindTag(x)}</div><p class="mt8">${E(x.source||kindLabel(x))}${x.examMeta?' · '+E(x.examMeta):''}</p>${x.subcat?`<p class="meta">细分题型 · ${E(x.subcat)}</p>`:''}${x.refTitle&&x.refTitle!==x.examMeta?`<p class="meta">参考备注 · ${E(x.refTitle)}</p>`:''}${url?`<a href="${E(url)}" class="link" target="_blank" rel="noopener noreferrer">查看参考来源 ${I('link',14)}</a>`:''}</section>`;
+   const src=x.source||kindLabel(x),meta=x.examMeta||'';
+   const dup=meta&&src.replace(/\s|·/g,'').includes(meta.replace(/\s|·/g,''));
+   return `<section class="card"><div class="spread"><h3>题目来源</h3>${kindTag(x)}</div><p class="mt8">${E(dup?src:[src,meta].filter(Boolean).join(' · '))}</p>${x.subcat?`<p class="meta">细分题型 · ${E(x.subcat)}</p>`:''}${x.refTitle&&x.refTitle!==x.examMeta?`<p class="meta">参考备注 · ${E(x.refTitle)}</p>`:''}${url?`<a href="${E(url)}" class="link" target="_blank" rel="noopener noreferrer">查看参考来源 ${I('link',14)}</a>`:''}</section>`;
  }
  function redlineCard(a){
    if(!Array.isArray(a.redlines)||!a.redlines.length)return '';
@@ -335,7 +337,8 @@ window.startStudio = async function startStudio(ctx) {
  function detail(){
    const proto=isPrototype(),a=currentRubric(),dirty=modified();
    return `<div class="rgPage">${back(origin==='audit'?'返回质检':origin==='tune'?'细则打磨':'线上题库','qback')}
-   ${lead(q.topic,kindTag(q)+online(findQ(q.id))+btn('查看题干','stem','outline sm','book')+btn('导出细则','export','outline sm','download'),[q.id,q.cat,q.examMeta||q.subcat,q.challenge,(old()?'历史版 ':'')+'V'+q.version].filter(Boolean).join('　·　'))}
+   ${lead(q.topic,kindTag(q)+online(findQ(q.id))+btn('弹窗看题','stem','outline sm','book')+btn('导出细则','export','outline sm','download'),[q.id,q.cat,q.examMeta||q.subcat,q.challenge,(old()?'历史版 ':'')+'V'+q.version].filter(Boolean).join('　·　'))}
+   <section class="card stStemCard mb"><div class="spread cluster"><h3>${I('book',17)} 题干原文</h3><span class="meta">${E(q.id)} · ${E(q.cat)}</span></div><p class="stStemText">${E(q.body)}</p></section>
    ${dirty?`<div class="info spread cluster mb stDraft"><b>修订尚未发布 · 拟发布 V${q.version+1}</b><div class="actions">${btn('放弃修改','revert','quiet')}${btn('确认发版','publish','btn sm','upload')}</div></div>`:''}
    ${old()?`<div class="info spread cluster mb">正在查看历史版本，内容只读。${btn('查看最新 V'+latest(),'version:'+latest(),'link')}</div>`:''}
    <div class="rgNav">${tabs(['评分细则',proto?'打磨过程':'判分边界',proto?'模拟试评':'试评', '版本记录'],section,'section')}<span class="meta">${q.version===1?'考官初版 · V1':'教研修订 · V'+q.version}</span></div>
@@ -651,9 +654,10 @@ window.startStudio = async function startStudio(ctx) {
    ${lead(r.name+' 的'+recordLabel(r)+'作答',reviewedTag(r),[date(r.createdAt,true),'录音 '+fmt(r.duration),r.studentId].join(' · '))}
    ${r.mode==='mock'?`<div class="stRecordTabs">${tabs(r.qs.map((id,i)=>'第 '+(i+1)+' 题'+(hasReview(r,id)?' · 已评':'')),current,'part')}</div>`:''}
    <div class="dCols"><div class="col">
-   <section class="card stAudio"><div class="spread cluster"><h3>${E(x.topic)}</h3>${btn('查看题干','originalStem','link','book')}</div><p class="meta mt8">${E(x.id)} · ${E(x.cat)} · V${E(x.version)} · ${E(x.challenge)}</p>
+   <section class="card stAudio"><div class="spread cluster"><div class="row gap6">${kindTag(x)}<h3>${E(x.topic)}</h3></div>${btn('弹窗看题','originalStem','link','book')}</div><p class="meta mt8">${E(x.id)} · ${E(x.cat)} · V${E(x.version)} · ${E(x.challenge)}</p>
     <audio id="studAudio" controls controlsList="nodownload" preload="metadata" src="./api/audio/${idUrl(r.id)}?studio=1"></audio><p class="meta bad" id="stAudioError" hidden>无法播放这条录音，可能已撤回或设备不支持此格式。</p>
     <div class="spread cluster">${r.mode==='mock'?r.marks.length===r.qs.length?btn('约 '+fmt(r.marks[current])+' 起听本题','locate','link','play'):'<span class="meta">整场录音 · 无分段标记</span>':'<span class="meta">原始录音</span>'}${btn('在点评里标记时间','stamp','quiet','pin')}</div></section>
+    <details class="card stStemCard" open><summary><span class="row gap6">${I('book',16)} 题干原文</span></summary><p class="stStemText">${E(x.body)}</p></details>
     ${msgs.length?`<section class="card casePick"><h3>考生反馈</h3>${msgs.map(m=>`<p class="txt mt8">${E(m.text)}</p><p class="meta">${E(date(m.at,true))}</p>`).join('')}</section>`:''}
     <div id="stAI">${aiPanel()}</div>
     <section class="card stReview"><div class="spread cluster"><h3>${v?'修订老师点评':'给考生的点评'}</h3>${tag('提交后考生可见','good')}</div>
