@@ -2,6 +2,8 @@
 'use strict';
 const $=id=>document.getElementById(id),root=$('root'),modal=$('explain'),staff=/\/studio(?:\.html)?\/?$/.test(location.pathname);
 const base=location.pathname.startsWith('/kkl-pilot/')?'/kkl-pilot':'';
+const inviteParam=(/(?:^\?|&)invite=([^&]*)/.exec(location.search||'')||[])[1];
+const inviteCode=!staff?(inviteParam?decodeURIComponent(inviteParam):(location.hash?.startsWith('#register=')?decodeURIComponent(location.hash.slice(10)):'')):''.trim();
 window.kklBase=base;
 let state,expiry,ended=false,syncing=false,offset=0;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -239,11 +241,13 @@ function wireAccountForm(mode){
   lock(true);
   const old=submit.textContent;submit.textContent=bind?'正在保存…':mode==='register'?'正在注册…':'正在登录…';
   try{
-   const result=await api('/login',code?{code:secret.value.trim(),studio:staff}:{action:mode,studio:staff,username,password:secret.value});
+   const payload=code?{code:secret.value.trim(),studio:staff}:{action:mode,studio:staff,username,password:secret.value,...(!staff&&mode==='register'&&inviteCode?{invite:inviteCode}:{})};
+   const result=await api('/login',payload);
    secret.value='';
    if(ended)return;
    if(result.pending&&staff)return waitingForApproval(username);
    if(bind){modal.close();location.reload();return}
+   if(!staff&&mode==='register'&&inviteCode){try{history.replaceState?.(null,'',location.pathname)}catch{}}
    suggestBind=code;
    await init()
   }catch(err){
@@ -257,25 +261,39 @@ function waitingForApproval(username){
  panel('等待管理员通过','<div class="entryStatus" role="status"><p>教研账号 <strong>'+esc(username)+'</strong> 的申请已提交。管理员通过后，用刚才的用户名和密码登录即可。</p><button id="toLogin" class="btn mt">返回登录</button></div>');
  $('toLogin').onclick=()=>signIn('password',username)
 }
-function signIn(mode=location.hash==='#register'?'register':'password',name=''){
+function signIn(mode=(inviteCode||location.hash==='#register')?'register':'password',name=''){
  const legacy=mode==='code',create=mode==='register';
  const title=staff?'教研工作台':'面试练习';
  const summary=legacy?'使用已有账号进入，原来的记录会保留。':staff?
   (create?'管理员通过后，才能进入工作台查看题库和录音。':'教研老师和管理员请用自己的工作台账号登录。'):
-  (create?'注册后先阅读试用说明，再决定是否参加。':'300 道练习题 · 15 分钟模考 · 基础入门');
+  (create?'注册后先阅读试用说明，再决定是否参加。':'425 道真题与变式题 · 15 分钟模考 · 基础入门');
  const tabs='<div class="entryModes" role="group" aria-label="选择登录或注册">'+
   '<button type="button" id="modeLogin" aria-pressed="'+(!create&&!legacy)+'">登录</button>'+
   '<button type="button" id="modeRegister" aria-pressed="'+create+'">'+(staff?'注册教研账号':'注册')+'</button></div>';
  const foot=staff?'':'<div class="entryFoot"><button type="button" id="viewPolicy" class="link">查看试用说明</button><button type="button" id="decline" class="quiet">不参加，退出</button></div>';
- panel(title,'<p class="entrySubtitle">'+summary+'</p>'+(legacy?'':tabs)+accountForm(mode,name)+
+ const needInvite=!staff&&create&&state?.inviteRequired===true;
+ const invStatus=state?.inviteStatus;
+ let inviteBanner='',canRegister=true;
+ if(needInvite){
+  if(!inviteCode){
+   canRegister=false;
+   inviteBanner='<div class="entryInviteGate" role="status"><strong>需要专属邀请链接才能注册</strong><p>本练习仅限通过老师发放的邀请链接注册（每条链接限额注册，满员后自动失效）。已有账号请点击上方「登录」。</p></div>';
+  }else if(invStatus&&!invStatus.valid){
+   canRegister=false;
+   inviteBanner='<div class="entryInviteGate errBox" role="alert"><strong>邀请链接不可用</strong><p>'+esc(invStatus.message||'该邀请链接已失效，请联系老师获取新链接。')+'</p></div>';
+  }else if(invStatus?.valid){
+   inviteBanner='<div class="entryInviteGate okBox" role="status"><strong>'+(invStatus.label?esc(invStatus.label)+' · ':'')+'邀请链接有效</strong><p>当前剩余 '+esc(invStatus.remaining)+' / '+esc(invStatus.maxUses)+' 个注册名额，满员后链接自动失效。</p></div>';
+  }
+ }
+ panel(title,'<p class="entrySubtitle">'+summary+'</p>'+(legacy?'':tabs)+inviteBanner+(canRegister?accountForm(mode,name):'')+
   '<button class="quiet entryAlt" id="modeLegacy" type="button">'+(legacy?'返回用户名登录':create?'已有登录码？用原账号进入':'使用原登录码')+'</button>'+foot);
  if(!legacy){
-  $('modeLogin').onclick=()=>{if(create)signIn('password',$('username').value)};
-  $('modeRegister').onclick=()=>{if(!create)signIn('register',$('username').value)}
+  $('modeLogin').onclick=()=>{if(create)signIn('password',$('username')?.value||name)};
+  $('modeRegister').onclick=()=>{if(!create)signIn('register',$('username')?.value||name)}
  }
  $('modeLegacy').onclick=()=>signIn(legacy?'password':'code');
  if(!staff){$('viewPolicy').onclick=()=>receipt(false);$('decline').onclick=()=>closeApp()}
- wireAccountForm(mode)
+ if(canRegister)wireAccountForm(mode)
 }
 window.bindAccount=()=>{
  const u=state?.user;
@@ -376,7 +394,7 @@ async function checkSession(){
 }
 async function init(){
  try{
-  state=await api('/me');
+  state=await api('/me'+(!staff&&inviteCode?'?invite='+encodeURIComponent(inviteCode):''));
   const {user,notice}=state;
   clearTimeout(expiry);
   if(!staff){

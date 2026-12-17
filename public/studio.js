@@ -136,7 +136,7 @@ window.startStudio = async function startStudio(ctx) {
  const kindLabel=x=>isRealQ(x)?'真题':'变式题';
  const kindTag=x=>tag(kindLabel(x),isRealQ(x)?'hot':'');
  const kindMeta=x=>[kindLabel(x),x?.examMeta||x?.subcat||''].filter(Boolean).join(' · ');
- let members=[],memberScope=0,memberQuery='',memberPage=0,approval=null,historyScope=0;
+ let members=[],inviteLinks=[],memberScope=0,memberQuery='',memberPage=0,approval=null,historyScope=0;
  const memberRoles={student:'考生',teacher:'教研老师',admin:'管理员',pending:'待审核老师'};
  const accountName=m=>m.username||m.name;
  const pendingTeachers=()=>admin&&Number.isInteger(stats.pendingTeachers)?stats.pendingTeachers:0;
@@ -188,7 +188,7 @@ window.startStudio = async function startStudio(ctx) {
     <h2>${pending?'请稍候':on?'试用正在进行':stats.ended?(admin?endedLabel():'本轮试用已结束'):'准备好后开放注册'}</h2>
     ${dateRange()?`<p class="stRange">${E(dateRange())}</p>`:''}
     <p>${pending?'暂时隐藏考生数据，待同步后再操作。':on?retentionText():'开启后可持续收集数据。正式上线前由管理员结束试用，清理考生数据并核验结果。'}</p>
-    <div class="cluster mt">${pending?btn('重新同步','refresh','outline'):on?btn('复制考生注册链接','registerLink:student','btn','copy')+btn('查看作答','qa','outline','headphones'):admin?launchButton():tag('请管理员开启试用','gray')}</div>
+    <div class="cluster mt">${pending?btn('重新同步','refresh','outline'):on?btn('生成考生邀请链接','newInviteLink','btn','plus')+btn('查看作答','qa','outline','headphones'):admin?launchButton():tag('请管理员开启试用','gray')}</div>
     </section>
     ${on&&admin?`<section class="card"><h3>正式上线前清理</h3><p class="txt mt8">停用本轮所有考生账号，清理本轮数据。此操作无法撤销，完成后需核验结果。</p>${btn('结束试用并清理本轮数据','endCycle','danger mt','trash')}</section>`:cleanupReport()}</div>
     <aside class="col"><section class="card"><h3>结束时清理</h3><p class="txt mt8">本轮考生账号、登录资料、同意记录、AI 授权选择、录音、作答、转写、AI 与老师点评、反馈和本轮操作日志。</p><div class="rule"></div><h3>继续保留</h3><p class="txt mt8">团队账号、题库、历次细则、修订说明和题目上下线状态。</p></section>
@@ -275,7 +275,7 @@ window.startStudio = async function startStudio(ctx) {
    const cards=[['已上线题目',live,'bank',realN&&varN?'真题 '+realN+' · 变式题 '+varN:'共 '+questions.length+' 道题','books'],['已同意考生',stats.consents,admin?'consents':'invite','已作答 '+new Set(records.map(r=>r.studentId)).size+' 人','users'],['已收录音',records.length,'qa','累计 '+stats.minutes+' 分钟 · '+n+' 题次','waveform'],['待老师评题次',wait,'openQueue','已点评 '+(n-wait)+' 题次','headphones']];
    const days=stats.days.slice(-9),maximum=Math.max(1,...days.map(d=>d.records));
    const bars=days.map(d=>`<div class="stBar" aria-label="${E(d.day+'，'+d.records+' 条录音，'+d.students+' 人，'+d.minutes+' 分钟')}"><b class="nums">${E(d.records)}</b><div class="stTrack"><div style="height:${Math.round(d.records*100/maximum)}%"></div></div><small>${E(d.day.slice(5).replace('-','/'))}</small></div>`).join('');
-   return lead('工作概览',btn('复制考生注册链接','registerLink:student','btn','copy'),'新疆结构化面试 · '+date(refreshed)+' 同步')+
+   return lead('工作概览',btn('生成考生邀请链接','newInviteLink','btn','plus'),'新疆结构化面试 · '+date(refreshed)+' 同步')+
     `<div class="stat4 flowCards">${cards.map(([name,num,k,desc,ic])=>`<button type="button" class="card" data-st="${k}"><div class="spread"><span>${E(name)}</span>${I(ic,19)}</div><strong class="nums">${E(num)}</strong><small>${E(desc)}</small></button>`).join('')}</div>
     <div class="dCols overviewGrid"><div class="col"><section class="card"><div class="spread"><h3>近 9 天收回的录音</h3>${tag('共 '+days.reduce((a,d)=>a+d.records,0)+' 条','gray')}</div>
     <div class="stTrend"><div class="stChart" style="--bars:${Math.max(1,days.length)}">${bars}</div></div><p class="meta">按北京时间统计。模考一次记一条录音。累计数据覆盖本轮全部时间。</p></section>
@@ -679,22 +679,93 @@ window.startStudio = async function startStudio(ctx) {
     ${rows.map(f=>`<article class="stMessage" data-find="${E([f.name,f.studentId,f.text].join(' '))}"><div class="spread cluster"><div class="row">${tag(f.kind==='review'?'点评意见':'功能建议',f.kind==='review'?'hot':'purple')}<b>${E(f.name)}</b><small class="meta">${E(date(f.at,true))}</small></div>${f.recordId&&findR(f.recordId)?btn('查看录音和点评','audit:'+f.recordId,'link','headphones'):''}</div><p class="txt mt8">${E(f.text)}</p></article>`).join('')}${rows.length?noRows():empty('暂时没有收到相关反馈','message')}</section>`;
  }
  const registerPath=role=>location.origin+(window.kklBase||'')+(role==='teacher'?'/studio':'/')+'#register';
+ const inviteLinkUrl=code=>location.origin+(window.kklBase||'')+'/?invite='+encodeURIComponent(code);
+ async function copyTextOrSheet(url,title,okMsg){
+   try{await navigator.clipboard.writeText(url);notify(okMsg)}
+   catch{
+     sheet(title,`<p class="meta">按住下方链接或选中复制。</p><p class="stHash mt8">${E(url)}</p>`,btn('关闭','close','outline'));
+   }
+ }
  async function copyRegistration(role){
    if(!['teacher','student'].includes(role)||pending)return;
    if(role==='student'&&!active())return notify('当前尚未开放考生注册。',true);
    const url=registerPath(role),label=role==='student'?'考生':'老师';
-   try{await navigator.clipboard.writeText(url);notify('已复制'+label+'注册链接')}
-   catch{
-     sheet(label+'注册链接',`<p class="meta">按住下方链接或选中复制。</p><p class="stHash mt8">${E(url)}</p>`,btn('关闭','close','outline'));
-   }
+   return copyTextOrSheet(url,label+'注册链接','已复制'+label+'注册链接');
  }
  function registrationCard(role){
    const teacher=role==='teacher',open=!pending&&(teacher||active()),name=teacher?'教研老师':'考生';
+   if(!teacher){
+     const liveCount=inviteLinks.filter(x=>x.active).length;
+     return `<section class="card stRegistration">
+      <div class="row"><span class="stamp">${I('phone',20)}</span><div class="grow"><h3>考生邀请链接</h3>
+        <p class="meta">${open?'每条链接默认限 100 人注册，满员自动失效，未持有效链接无法注册。':'开启试用后可生成考生邀请链接。'}</p></div></div>
+      ${open?`<div class="spread cluster mt8"><span class="meta">当前有效链接 ${liveCount} 条</span>${btn('生成邀请链接','newInviteLink','btn sm','plus')}</div>`:btn('查看试用批次','cycle','link mt8','calendar')}
+     </section>`;
+   }
    return `<section class="card stRegistration">
-    <div class="row"><span class="stamp">${I(teacher?'users':'phone',20)}</span><div class="grow"><h3>${name}注册</h3>
-      <p class="meta">${teacher?'老师自行申请，管理员核实身份后开通。':open?'考生自行注册，确认试用说明后即可练习。':'开启试用后可注册。'}</p></div></div>
+    <div class="row"><span class="stamp">${I('users',20)}</span><div class="grow"><h3>${name}注册</h3>
+      <p class="meta">老师自行申请，管理员核实身份后开通。</p></div></div>
     ${open?`<div class="row stEntry"><span class="grow">${E(registerPath(role))}</span>${btn('复制链接','registerLink:'+role,'minor sm','copy',`aria-label="复制${name}注册链接"`)}</div>`:btn('查看试用批次','cycle','link mt8','calendar')}
    </section>`
+ }
+ async function loadInviteLinks(){
+   if(!active()||pending){inviteLinks=[];return}
+   const rows=await api('/invite-links').catch(()=>[]);
+   if(Array.isArray(rows))inviteLinks=rows;
+ }
+ function inviteLinksPanel(){
+   if(!active()||pending)return '';
+   return `<section class="card stInviteLinks">
+    <div class="spread cluster"><div><h3>考生邀请链接管理</h3><p class="meta mt8">每条链接按上限计数，满员后自动失效；如发现外传可立即停用。</p></div>${btn('生成邀请链接','newInviteLink','btn sm','plus')}</div>
+    ${inviteLinks.length?`<div class="stLinkList">${inviteLinks.map(x=>{
+      const url=inviteLinkUrl(x.code),pct=Math.min(100,Math.round(x.usedCount*100/Math.max(1,x.maxUses)));
+      const badge=x.revokedAt!=null?tag('已停用','warn'):x.remaining<=0?tag('已满员','gray'):tag('有效中','good');
+      return `<article class="stLinkRow">
+       <div class="spread cluster"><div class="row gap6">${badge}<strong>${E(x.label||'考生邀请链接')}</strong><span class="meta nums">已注册 ${E(x.usedCount)} / ${E(x.maxUses)} 人</span></div>
+        <div class="actions">${x.active?btn('复制链接','copyInviteLink:'+x.id,'minor sm','copy')+btn('停用','revokeInviteLink:'+x.id,'quiet sm'):'<span class="meta">'+(x.revokedAt!=null?'已于 '+E(date(x.revokedAt))+' 停用':'名额已用完')+'</span>'}</div></div>
+       <div class="stLinkBar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+       <div class="row stEntry"><span class="grow">${E(url)}</span></div>
+       <p class="meta mt8">由 ${E(x.createdBy)} 创建于 ${E(date(x.createdAt,true))}</p>
+      </article>`;
+    }).join('')}</div>`:empty('还没有生成考生邀请链接，点右上角「生成邀请链接」创建 100 人限额链接。','link')}
+   </section>`;
+ }
+ function newInviteLinkModal(){
+   if(!active()||pending)return notify('请管理员先开启试用批次',true);
+   sheet('生成考生邀请链接',
+    `<p class="info">考生必须通过有效邀请链接才能注册。达到人数上限后链接自动失效，也可随时在工作台手动停用。</p>
+     <label for="stLinkLabel">备注名称（可选）</label><input id="stLinkLabel" maxlength="40" placeholder="例如：2026春季一班 / 微信群1">
+     <label for="stLinkMax">可注册人数上限</label><input id="stLinkMax" type="number" min="1" max="1000" step="1" value="100" inputmode="numeric">
+     <p class="meta mt8">默认 100 人，范围 1 至 1000 人。</p>`,
+    btn('取消','close','outline')+btn('确认生成','createInviteLink','btn','plus'));
+ }
+ async function createInviteLinkAction(){
+   if(!active()||pending)return;
+   const maxUses=Number($('stLinkMax')?.value);
+   if(!Number.isInteger(maxUses)||maxUses<1||maxUses>1000)return notify('人数上限请填写 1 至 1000 的整数',true);
+   const label=($('stLinkLabel')?.value||'').trim();
+   const created=await api('/invite-links',{maxUses,label});
+   inviteLinks=[created,...inviteLinks.filter(x=>x.id!==created.id)];
+   const url=inviteLinkUrl(created.code);
+   draw(true);
+   sheet('邀请链接已生成',
+    `<p class="info">限 <b>${E(created.maxUses)}</b> 人注册，满员自动失效${created.label?' · '+E(created.label):''}。</p>
+     <p class="stHash mt8">${E(url)}</p>
+     <p class="meta mt8">可将此链接发给班级学员；后续可在「成员管理」查看已注册人数或随时停用。</p>`,
+    btn('关闭','close','outline')+btn('复制邀请链接','copyInviteLink:'+created.id,'btn','copy'));
+ }
+ function revokeInviteLinkConfirm(linkId){
+   const item=inviteLinks.find(x=>x.id===linkId);
+   if(!item||!item.active)return;
+   confirm('停用这条邀请链接？',
+    `<p class="txt"><b>${E(item.label||'考生邀请链接')}</b> · 已注册 ${E(item.usedCount)} / ${E(item.maxUses)} 人</p>
+     <p class="info mt8">停用后该链接立即失效，未注册的人无法再使用它注册。已注册的考生账号不受影响。</p>`,
+    'doRevokeInviteLink:'+linkId,'确认停用',true);
+ }
+ async function doRevokeInviteLink(linkId){
+   await api('/invite-links/revoke',{id:linkId});
+   inviteLinks=inviteLinks.map(x=>x.id===linkId?{...x,active:false,revokedAt:Date.now()}:x);
+   close();draw(true);notify('已停用该邀请链接');
  }
  async function loadMembers(){
    if(!admin||pending)return;
@@ -784,6 +855,7 @@ window.startStudio = async function startStudio(ctx) {
     ${admin?teacherRequests():''}
     ${!ctx.username?`<section class="card stBind spread cluster"><div class="grow"><h3>设置自己的登录账号</h3><p class="meta">今后使用用户名和密码登录，保留已有工作记录。</p></div>${btn('设置用户名和密码','bindAccount','minor sm','user')}</section>`:''}
     <div class="diffGrid stInvite">${registrationCard('student')}${registrationCard('teacher')}</div>
+    ${inviteLinksPanel()}
     ${admin?membersPanel():''}
     ${admin||active()?`<details class="stLegacy"><summary>旧版登录码</summary><p class="meta mt8">仅供仍使用旧版的成员。登录后可以设置用户名和密码。</p>
       <div class="cluster mt8">${active()?btn('生成考生登录码','issue:student','outline sm','plus'):''}${admin?btn('生成老师登录码','issue:teacher','outline sm','plus'):''}</div></details>`:''}
@@ -848,7 +920,7 @@ window.startStudio = async function startStudio(ctx) {
    if(page==='audit')page='qa';
    if(origin==='audit')origin='tune';
    closingId=null;readyToEnd=false;inviteCycle=null;
-   members=[];memberQuery='';memberScope=0;memberPage=0;historyScope=0;
+   members=[];inviteLinks=[];memberQuery='';memberScope=0;memberPage=0;historyScope=0;
    records=[];receipts=[];feedback=[];events=[];record=null;historical=null;issued=[];reviewScores=[];reviewDraft={};
    qaQuery='';qaById='';qaMember='';kind=0;check=0;
    clearTimeout(toastTimer);flash.className='';flash.textContent='';
@@ -869,8 +941,8 @@ window.startStudio = async function startStudio(ctx) {
  async function sync(){
    const summary=await api('/summary');
    applyCycle(summary);
-   const [list,recs,msgs]=await Promise.all([api('/questions'),active()?api('/records'):[],active()?api('/feedback'):[]]);
-   questions=list;records=recs;feedback=msgs;refreshed=Date.now();
+   const [list,recs,msgs,links]=await Promise.all([api('/questions'),active()?api('/records'):[],active()?api('/feedback'):[],active()?api('/invite-links').catch(()=>[]):[]]);
+   questions=list;records=recs;feedback=msgs;inviteLinks=Array.isArray(links)?links:[];refreshed=Date.now();
  }
  async function watch(){
    if(stopped||watching)return;
@@ -932,7 +1004,7 @@ window.startStudio = async function startStudio(ctx) {
    if(sectionName==='consents'&&!admin)return;
    if(Date.now()-refreshed>12000&&['home','bank','tune','qa','feedback','cycle','consents','invite'].includes(sectionName))await sync();
    if(sectionName==='events')events=await api('/events');else events=[];
-   if(sectionName==='invite'&&admin&&!pending)await loadMembers();else members=[];
+   if(sectionName==='invite'&&!pending){await loadInviteLinks();if(admin)await loadMembers()}else members=[];
    if(sectionName==='consents'&&active())receipts=await api('/consents');else receipts=[];
    if(!preserve){
     if(sectionName==='qa'){qaQuery='';qaById='';qaMember='';check=0}
@@ -1016,6 +1088,15 @@ window.startStudio = async function startStudio(ctx) {
      if(typeof window.bindAccount==='function')return window.bindAccount();
      return notify('请刷新页面后再设置账号。',true);
    case 'registerLink':return copyRegistration(b);
+   case 'newInviteLink':return newInviteLinkModal();
+   case 'createInviteLink':return createInviteLinkAction();
+   case 'copyInviteLink':{
+     const item=inviteLinks.find(x=>x.id===b);
+     if(!item)return;
+     return copyTextOrSheet(inviteLinkUrl(item.code),'考生邀请链接','已复制考生邀请链接（剩余 '+item.remaining+' / '+item.maxUses+' 名额）');
+   }
+   case 'revokeInviteLink':return revokeInviteLinkConfirm(b);
+   case 'doRevokeInviteLink':return doRevokeInviteLink(b);
    case 'memberRole':
      if(!admin||page!=='invite')return;
      memberScope=+b;memberPage=0;return draw(true);

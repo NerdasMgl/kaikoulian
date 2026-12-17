@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),os=require('node:os'),path=require('node:path');
 const {start}=require('../server.cjs'),{loadBank}=require('../lib/bank.cjs'),{token}=require('../lib/store.cjs');
 const bank=loadBank().filter(q=>q.id==='RG-028'),DAY=86400000;
-const form=(action,username,studio=false)=>({action,username,password:'A-'+tokenForTest,studio}),tokenForTest=token();
+const form=(action,username,studio=false,invite)=>({action,username,password:'A-'+tokenForTest,studio,...(invite?{invite}:{})}),tokenForTest=token();
 const cookieName='__Secure-kklPilot';
 async function browser(t){
  const conf={dir:fs.mkdtempSync(path.join(os.tmpdir(),'kkl-surface-')),admin:token(),origin:'https://test.invalid',operator:'测试',contact:'x@example.invalid',prefix:'/kkl-pilot'};
@@ -36,10 +36,11 @@ async function browser(t){
  const a=go('studio'),s=go('student'),media=go('');
  await a('/login',{studio:true,code:conf.admin});
  const admin=(await a('/me')).user;await a('/cycle/start',{});
- return {a,s,media,jar,admin,restart,advance:n=>now+=n}
+ const invite=(await a('/invite-links',{maxUses:100},201)).code;
+ return {a,s,media,jar,admin,invite,restart,advance:n=>now+=n}
 }
 test('同一浏览器，工作台发码→考生答题→回到原工作台，切后台和重启均不串号',async t=>{
- const {a,s,media,admin,advance,restart,jar}=await browser(t);
+ const {a,s,media,admin,invite,advance,restart,jar}=await browser(t);
  const {codes:[code]}=await a('/invite',{count:1,role:'student'});
  const first=jar.get(cookieName+'-studio');
  await s('/login',{code,studio:false});
@@ -67,15 +68,15 @@ test('同一浏览器，工作台发码→考生答题→回到原工作台，�
  assert.equal((await a('/me')).user.id,admin.id);
  await media('/audio/'+id+'?studio=0',undefined,401);
  assert.deepEqual(await media('/audio/'+id+'?studio=1'),wav);
- await s('/login',form('register','新考生'));
+ await s('/login',form('register','新考生',false,invite));
  await s('/me');await s('/consent',{hash:notice.hash,version:notice.version,agree:true,audio:true});
  await media('/audio/'+id+'?studio=0',undefined,404);
  assert.deepEqual(await media('/audio/'+id+'?studio=1'),wav);
 });
 test('先考生后工作台，密码登录、独立退出、30 天失效、账号撤回',async t=>{
- const {a,s,admin,advance}=await browser(t);
+ const {a,s,admin,invite,advance}=await browser(t);
  await a('/login',form('bind','主管人员',true));await a('/logout',{});
- await s('/login',form('register','同学甲'));const pupil=(await s('/me')).user;
+ await s('/login',form('register','同学甲',false,invite));const pupil=(await s('/me')).user;
  await s('/logout',{});await s('/login',form('password','同学甲'));
  await a('/login',form('password','主管人员',true));
  assert.equal((await a('/me')).user.id,admin.id);assert.equal((await s('/me')).user.id,pupil.id);
@@ -90,10 +91,10 @@ test('先考生后工作台，密码登录、独立退出、30 天失效、账�
  assert.equal((await s('/me')).user,null)
 });
 test('升级时兼容旧管理员会话，旧页面复查、绑定及切换不注销考生',async t=>{
- const {a,s,media,jar,admin}=await browser(t);
+ const {a,s,media,jar,admin,invite}=await browser(t);
  jar.set(cookieName,jar.get(cookieName+'-studio'));jar.delete(cookieName+'-studio');
  assert.equal((await s('/me')).user,null);
- await s('/login',form('register','同学乙'));const pupil=(await s('/me')).user;
+ await s('/login',form('register','同学乙',false,invite));const pupil=(await s('/me')).user;
  assert.equal((await media('/me',undefined,200,{'X-Account':admin.id})).user.id,admin.id);
  assert.equal((await a('/me')).user.id,admin.id);
  await a('/login',form('bind','旧管理员',true));

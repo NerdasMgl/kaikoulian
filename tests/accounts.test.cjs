@@ -6,7 +6,7 @@ const {loadBank}=require('../lib/bank.cjs');
 const {openDb,id,hash,token,buildAiNotice,checkRelease}=require('../lib/store.cjs');
 const bank=loadBank().filter(q=>q.id==='RG-028');
 const password='蓝天'+token();
-const form=(action,username,studio=false,pass=password)=>({action,username,password:pass,studio});
+const form=(action,username,studio=false,pass=password,invite)=>({action,username,password:pass,studio,...(invite?{invite}:{})});
 async function fixture(t,{before}={}){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'kkl-accounts-'));
  let now=Date.UTC(2026,11,17,8),app,port;
@@ -52,11 +52,16 @@ test('考生自助注册、同意前后权限、规范化唯一、登录记录�
  const name='班级-Ａ１·小马',key='班级-a1·小马';
  await s('/login',form('register',name),410);
  await admin('/cycle/start',{});
- const m=await s.login({...form('register',name),role:'admin',approved:true});
+ await s('/login',form('register',name),403); // 无有效邀请链接拒绝注册
+ const link=await admin('/invite-links',{},201);
+ assert.equal(link.maxUses,100);assert.equal(link.remaining,100);assert.equal(link.active,true);
+ const checkOk=await s('/me?invite='+link.code);
+ assert.equal(checkOk.inviteRequired,true);assert.equal(checkOk.inviteStatus.valid,true);assert.equal(checkOk.inviteStatus.remaining,100);
+ const m=await s.login({...form('register',name,false,password,link.code),role:'admin',approved:true});
  assert.equal(m.name,'班级-A1·小马');assert.equal(m.username,m.name);assert.equal(m.role,'student');
  assert.equal(m.acceptedAt,null);
  await s('/accounts',undefined,403);await s('/questions',undefined,403);await s('/records',undefined,403);
- await other('/login',form('register',key),409);
+ await other('/login',form('register',key,false,password,link.code),409);
  await other('/login',form('register',name,true),409);
  const first=await s.consent();assert.equal((await s('/questions')).length,1);
  await s('/feedback',{kind:'feature',text:'反馈'});
@@ -70,7 +75,7 @@ test('考生自助注册、同意前后权限、规范化唯一、登录记录�
  assert.equal(entry.lastLoginAt-entry.createdAt,10000);
  assert.deepEqual(Object.keys(entry).sort(),['createdAt','id','lastLoginAt','name','role','username']);
  assert.equal((await admin('/events')).filter(e=>e.by===m.name&&e.action==='密码登录').length,1);
- const p=await other.login(form('register','第二位'));
+ const p=await other.login(form('register','第二位',false,password,link.code));
  const auth=store().get('SELECT * FROM account_logins WHERE uid=?',m.id),second=store().get('SELECT * FROM account_logins WHERE uid=?',p.id);
  assert.notDeepEqual(auth.salt,second.salt);assert.notDeepEqual(auth.verifier,second.verifier);
  assert.equal(auth.verifier.length,32);assert.equal(auth.salt.length,16);
@@ -178,12 +183,13 @@ test('旧库升级保留授权和历史录音，绑定轮换凭据，注销其�
 test('账号校验、错误响应一致、节流、并发抢注和登录时切换批次',async t=>{
  const {admin,client,advance,store}=await fixture(t),s=client(),d=client();
  const {cycleId}=await admin('/cycle/start',{});
+ const link=await admin('/invite-links',{maxUses:100,label:'测试班'},201);
  for(const key of ['x','管理员','a b','<script>','abc\u202e12','abc\u200b123','a'.repeat(25)]){
-  await s('/login',form('register',key),400)
+  await s('/login',form('register',key,false,password,link.code),400)
  }
- for(const p of ['太短','        ','a'.repeat(129),'abcdefgh'])await s('/login',form('register','abcdefgh',false,p),400);
- await s('/login',form('register','学员99'),403,{origin:'https://invalid.example'});
- const register=form('register','学员99');
+ for(const p of ['太短','        ','a'.repeat(129),'abcdefgh'])await s('/login',form('register','abcdefgh',false,p,link.code),400);
+ await s('/login',form('register','学员99',false,password,link.code),403,{origin:'https://invalid.example'});
+ const register=form('register','学员99',false,password,link.code);
  const race=await Promise.allSettled([s('/login',register),d('/login',register)]);
  assert.equal(race.filter(x=>x.status==='fulfilled').length,1);
  assert.equal(race.find(x=>x.status==='rejected').reason.actual,409);
@@ -201,6 +207,7 @@ test('管理员独享运行状态，注册共用地址限额可调，改配置�
   conf.limits={AUTH_CONCURRENCY:1,AUTH_SIGNUPS_PER_IP_MINUTE:1,UPLOAD_CONCURRENCY:3,ASR_WORKERS:2,DEEPSEEK_CONCURRENCY:4}
  }});
  await admin('/cycle/start',{});
+ const link=await admin('/invite-links',{maxUses:100},201);
  await client()('/runtime',undefined,401);
  const status=await admin('/runtime');
  assert.equal((await admin('/summary')).runtime.auth.limit,1);
@@ -210,9 +217,9 @@ test('管理员独享运行状态，注册共用地址限额可调，改配置�
  assert.ok(status.system.totalMemoryBytes>0);
  assert.ok(!JSON.stringify(status).includes(conf.admin));
  const user=client();
- const {id}=await user.login(form('register','并发学员'));
+ const {id}=await user.login(form('register','并发学员',false,password,link.code));
  await user('/runtime',undefined,403);
- await client()('/login',form('register','临时同学'),429);
+ await client()('/login',form('register','临时同学',false,password,link.code),429);
  const teacher=client();
  const {codes}=await admin('/invite',{role:'teacher',count:1});
  await teacher.login({code:codes[0],studio:true});
@@ -223,6 +230,34 @@ test('管理员独享运行状态，注册共用地址限额可调，改配置�
  assert.equal((await admin('/runtime')).auth.limit,4);
  assert.equal((await user('/me')).user.id,id);
  assert.equal((await admin('/questions')).length,1);
- await client().login(form('register','临时同学'));
- await client().login(form('register','同一出口'))
+ await client().login(form('register','临时同学',false,password,link.code));
+ await client().login(form('register','同一出口',false,password,link.code))
+});
+
+test('邀请链接并发限额满员自动失效、支持手动停用、结束批次自动清理',async t=>{
+ const {client,admin,store}=await fixture(t);
+ const {cycleId}=await admin('/cycle/start',{});
+ // 1) 满额并发抢注：限额 2 人，5 人并发注册，只能成功 2 人
+ const cap2=await admin('/invite-links',{maxUses:2,label:'冲刺小班'},201);
+ const racers=Array.from({length:5},(_,i)=>client()('/login',form('register','抢注同学'+i,false,password,cap2.code)));
+ const settled=await Promise.allSettled(racers);
+ assert.equal(settled.filter(x=>x.status==='fulfilled').length,2);
+ assert.equal(settled.filter(x=>x.status==='rejected').length,3);
+ assert.equal(store().get("SELECT count(*) n FROM members WHERE role='student'").n,2);
+ const checkFull=await client()('/me?invite='+cap2.code);
+ assert.equal(checkFull.inviteStatus.valid,false);
+ assert.equal(checkFull.inviteStatus.reason,'full');
+ // 2) 手动停用：未满员提前停用后立刻失效
+ const revLink=await admin('/invite-links',{maxUses:100,label:'外泄测试'},201);
+ await client().login(form('register','正常同学',false,password,revLink.code));
+ await admin('/invite-links/revoke',{id:revLink.id});
+ await client()('/login',form('register','晚来同学',false,password,revLink.code),403);
+ const checkRev=await client()('/me?invite='+revLink.code);
+ assert.equal(checkRev.inviteStatus.valid,false);
+ assert.equal(checkRev.inviteStatus.reason,'revoked');
+ // 3) 列表可见且结束批次清空邀请链接
+ const listed=await admin('/invite-links');
+ assert.equal(listed.length,2);
+ await admin('/cycle/end',{cycleId,confirm:true});
+ assert.equal(store().get('SELECT count(*) n FROM invite_links').n,0);
 });

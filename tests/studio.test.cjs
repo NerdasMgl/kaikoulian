@@ -185,7 +185,7 @@ test('管理员手动开启试用，9 天只决定图表范围，试用前可发
  assert.match(panel,/手动结束/);assert.doesNotMatch(panel,/stDays|到期|预计截止/);
  const v=await run('startNow');
  assert.deepEqual(calls.find(c=>c.url==='/cycle/start').data,{});
- assert.match(v,/试用正在进行/);assert.match(v,/data-st="registerLink:student"/);
+ assert.match(v,/试用正在进行/);assert.match(v,/data-st="newInviteLink"/);
 });
 test('第十天仍可回听和点评，结束确认与清理核验，重新开启保留题库',async()=>{
  const {run,calls,contents,fill}=await boot();
@@ -351,25 +351,24 @@ function accountFixture(){
     {by:'Brason团队',action:'通过教研申请',target:'赵老师',at:now},{by:'老师A',action:'设置用户名及密码',target:'教研工作台',at:now}]
  }
 }
-test('首页和成员页展示当前登录名，复制两端的注册链接不发码，不携带个人信息',async()=>{
+test('首页和成员页展示当前登录名，生成限额考生邀请链接并复制老师注册链接，不携带个人信息',async()=>{
  const {contents,run,calls,stub}=await boot('admin','',true,accountFixture());
  assert.match(contents(),/成员管理/);assert.match(contents(),/当前登录 · Brason团队/);
- assert.match(contents(),/有 2 位老师待审核/);assert.doesNotMatch(contents(),/发码|复制邀请|生成考生登录码/);
+ assert.match(contents(),/有 2 位老师待审核/);assert.doesNotMatch(contents(),/发码|生成考生登录码/);
  stub.kklBase='/kkl-pilot';stub.location.pathname='/kkl-pilot/studio';
  const links=[];stub.navigator={clipboard:{writeText:async s=>links.push(s)}};
- await run('registerLink:student');
  assert.match(await run('profile'),/发布细则和提交点评时会显示你的用户名/);await run('close');
  const v=await run('invite');
- assert.match(v,/https:\/\/example.org\/kkl-pilot\/#register/);
+ assert.match(v,/data-st="newInviteLink"/);
  assert.match(v,/https:\/\/example.org\/kkl-pilot\/studio#register/);
- assert.ok(v.indexOf('旧版登录码')>v.indexOf('复制链接'));
+ assert.ok(v.indexOf('旧版登录码')>v.indexOf('生成邀请链接'));
  assert.doesNotMatch(v,/data-st="bindAccount"/);
  await run('registerLink:teacher');
- assert.deepEqual(links,['https://example.org/kkl-pilot/#register','https://example.org/kkl-pilot/studio#register']);
+ assert.deepEqual(links,['https://example.org/kkl-pilot/studio#register']);
  assert.ok(!calls.some(c=>c.url==='/invite'||c.data));
  stub.navigator={};
- const fallback=await run('registerLink:student');
- assert.match(fallback,/按住下方链接/);assert.match(fallback,/https:\/\/example.org\/kkl-pilot\/#register/);
+ const fallback=await run('registerLink:teacher');
+ assert.match(fallback,/按住下方链接/);assert.match(fallback,/https:\/\/example.org\/kkl-pilot\/studio#register/);
 });
 test('老师只能设置自己的旧码账号，无法读取成员列表、批准老师或查看待审数量',async()=>{
  const fixture=accountFixture();fixture.staff={name:'老师 123ABC',username:null};

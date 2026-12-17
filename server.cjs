@@ -188,8 +188,11 @@ function start(conf,bank=loadBank(),clock=Date.now){
    if(current?.role==='student')current.aiAccepted=auto.choice(current.id);
    const notice=round.active?store.notice():null;
    const uploadCacheKey=notice&&current?.acceptedHash===notice.hash?req.uploadCacheKey:undefined;
+   const inviteParam=url.searchParams.get('invite');
+   const inviteStatus=inviteParam!==null?accounts.checkInvite(inviteParam,round):undefined;
    return out(res,{...round,user:current,notice,uploadTickets:true,uploadTimeoutSeconds:limits.UPLOAD_TIMEOUT_SECONDS,
-    uploadCacheKey,aiEnabled:auto.enabled,aiNotice:auto.enabled?auto.notice:null})
+    uploadCacheKey,aiEnabled:auto.enabled,aiNotice:auto.enabled?auto.notice:null,
+    inviteRequired:true,...(inviteStatus!==undefined?{inviteStatus}:{})})
   }
   if(p==='/api/login'&&post){
    const address=conf.proxy?(req.headers['x-real-ip']||req.socket.remoteAddress):req.socket.remoteAddress;
@@ -417,6 +420,15 @@ function start(conf,bank=loadBank(),clock=Date.now){
    if(Object.hasOwn(body,'expectedAt'))need(body.expectedAt===(prior?.at??null),'其他老师已更新点评，请刷新后再提交',409);
    run('INSERT OR REPLACE INTO reviews VALUES(?,?,?,?,?,?)',r.id,body.qid,str(body.text,5000),body.score??null,u.name,clock());event(u,'提交点评',body.qid+' · '+r.id,r.studentId);
    return out(res,{ok:true})
+  }
+  if(p==='/api/invite-links'&&!post){
+   return out(res,accounts.listInviteLinks(round))
+  }
+  if(p==='/api/invite-links'&&post){
+   return out(res,accounts.createInviteLink(u,body,round),201)
+  }
+  if(p==='/api/invite-links/revoke'&&post){
+   return out(res,accounts.revokeInviteLink(u,body.id,round))
   }
   if(p==='/api/invite'&&post){
    need(body.role==='student'||(body.role==='teacher'&&admin),'仅管理员能邀请老师',403);

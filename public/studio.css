@@ -214,3 +214,9 @@
 .work .stStemCard>summary:after{content:'收起';font-size:13px;font-weight:500;color:var(--blue)}
 .work .stStemCard:not([open])>summary:after{content:'展开'}
 .work .stStemText{margin-top:10px;font-size:16px;line-height:1.85;color:#1b2a44;white-space:pre-line;overflow-wrap:anywhere}
+.work .stInviteLinks .stLinkList{margin-top:14px;display:grid;gap:14px}
+.work .stLinkRow{padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:#fafcff}
+.work .stLinkRow .stEntry{margin-top:10px;background:white}
+.work .stLinkRow .actions .quiet{color:var(--red)}
+.work .stLinkBar{height:6px;border-radius:6px;background:#e6edf8;margin-top:10px;overflow:hidden}
+.work .stLinkBar i{display:block;height:100%;background:linear-gradient(90deg,#4c7df4,#265af3);border-radius:6px}

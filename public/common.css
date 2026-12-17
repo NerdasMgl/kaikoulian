@@ -59,3 +59,9 @@
  .entryBind{padding-bottom:calc(17px + env(safe-area-inset-bottom))}
  #explain{margin:auto}
 }
+
+.entryInviteGate{margin-top:16px;padding:13px 15px;border-radius:14px;background:#f4f7fc;border:1px solid #dce5f4;color:#274473}
+.entryInviteGate strong{display:block;font-size:.95rem;margin-bottom:4px}
+.entryInviteGate p{font-size:.88rem;line-height:1.6;margin:0;color:inherit}
+.entryInviteGate.okBox{background:#eefaf5;border-color:#c6ebd9;color:#116447}
+.entryInviteGate.errBox{background:#fff3f2;border-color:#f3c8c4;color:#a5322a}
