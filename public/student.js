@@ -918,12 +918,33 @@ function summary(){
 function recordTitle(r){
  return r.mode==='mock'?'模拟考试 · '+r.qs.length+' 道题':(Q(r.qs[0])?.title||r.qs[0]);
 }
+function fmtScore(n){return String(Number(Number(n).toFixed(1)))}
+function scoreTone(s){return s>=75?'good':s>=60?'mid':s>=45?'hot':'warn'}
+function recScoreInfo(r){
+ const mock=r.mode==='mock';
+ const tList=r.qs.map(id=>{const s=r.reviews.find(v=>v.qid===id)?.score;return validScore(s)?s:null});
+ const aList=r.qs.map(id=>{const x=autoReview(r,id);return ready(x)&&validScore(x.report.score)?x.report.score:null});
+ const tValid=tList.filter(x=>x!=null),aValid=aList.filter(x=>x!=null);
+ if(!tValid.length&&!aValid.length)return {badge:'',detail:''};
+ const useTeacher=tValid.length>0,primary=useTeacher?tValid:aValid,perQ=useTeacher?tList:aList;
+ const avg=Number((primary.reduce((a,b)=>a+b,0)/primary.length).toFixed(1));
+ const src=useTeacher?'老师':'AI';
+ const badge=`<span class="recScore ${scoreTone(avg)} nums"><b>${fmtScore(avg)}</b><small>${mock?'均分':'分'} · ${src}</small></span>`;
+ const parts=[];
+ if(mock&&perQ.length>1)parts.push('各题 '+perQ.map(x=>x==null?'—':fmtScore(x)).join(' / ')+' 分');
+ if(useTeacher&&aValid.length){
+  const aiAvg=Number((aValid.reduce((a,b)=>a+b,0)/aValid.length).toFixed(1));
+  parts.push('AI '+(mock?'均 ':'')+fmtScore(aiAvg)+' 分');
+ }
+ return {badge,detail:parts.join(' · ')};
+}
 function recRow(r){
  const mock=r.mode==='mock',reviewed=r.reviews.length;
  const auto=feedbackReady(r).length;
- const status=[reviewed?(mock?reviewed+' 题有老师点评':'老师已点评'):'',auto?(mock?auto+' 题有 AI 点评':'AI 已点评'):'',waitingForAI(r)?'处理中':''].filter(Boolean).join(' · ');
+ const {badge,detail}=recScoreInfo(r);
+ const status=[detail,reviewed?(mock?reviewed+' 题有老师点评':'老师已点评'):'',auto?(mock?auto+' 题有 AI 点评':'AI 已点评'):'',waitingForAI(r)?'处理中':''].filter(Boolean).join(' · ');
  return listItem(recordTitle(r),dateText(r.createdAt)+' · '+fmt(r.duration)+' · '+(status||'已提交'),'report:'+r.id,
-  `<span class="modeWord ${mock?'mo':''}">${mock?'模考':'单题'}</span>`);
+  `<span class="modeWord ${mock?'mo':''}">${mock?'模考':'单题'}</span>`,badge+I('next',17));
 }
 function historyPage(){
  const filtered=db.records.filter(r=>r.mode===(tab===1?'mock':'single'));

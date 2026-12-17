@@ -633,6 +633,16 @@ window.startStudio = async function startStudio(ctx) {
    if(mode===5)return failedAI(job);
    return compareGap(r,id)>0;
  }
+ function qaScoreBadge(r){
+   const tScores=r.qs.map(id=>hasReview(r,id)?.score).filter(scoreOK);
+   const aScores=r.qs.map(id=>aiReport(aiOf(r,id))?.score).filter(scoreOK);
+   if(!tScores.length&&!aScores.length)return '';
+   const avg=arr=>Number((arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(1));
+   const bits=[];
+   if(tScores.length)bits.push(tag('师 '+(r.mode==='mock'?'均 ':'')+avg(tScores)+' 分','good'));
+   if(aScores.length)bits.push(tag('AI '+(r.mode==='mock'?'均 ':'')+avg(aScores)+' 分',avg(aScores)<45?'warn':''));
+   return `<span class="stQaScores nums">${bits.join('')}</span>`;
+ }
  function qa(){
    if(!active())return dormant('点评质检');
    const filtered=records.filter(r=>(!qaMember||r.studentId===qaMember)&&(!qaById||r.qs.includes(qaById))&&(!check||(check===1?missing(r).length:check===2?!missing(r).length:check===3?feedbackFor(r).length:r.qs.some(id=>(!qaById||qaById===id)&&aiIssue(r,id,check)))));
@@ -645,7 +655,7 @@ window.startStudio = async function startStudio(ctx) {
     <div class="spread tools stQaTools">${tabs(['全部','待老师评','老师已评','收到反馈',...flags],check,'check')}${searchBox('考生用户名、题号或题目',qaQuery)}</div>
     ${filtered.map(r=>{
       const n=feedbackFor(r).length,i=qaById?r.qs.indexOf(qaById):check>=4?r.qs.findIndex(id=>aiIssue(r,id,check)):firstOpen(r);
-      return `<div data-find="${E([r.name,r.studentId,...r.qs,...r.qs.map(qTitle)].join(' '))}">${listItem(r.name+'　'+r.qs.map(qTitle).join(' / '),audioStamp(r)+(n?' · '+n+' 条反馈':'')+' · '+aiBrief(r),'audit:'+r.id+':'+i,reviewedTag(r))}</div>`;
+      return `<div data-find="${E([r.name,r.studentId,...r.qs,...r.qs.map(qTitle)].join(' '))}">${listItem(r.name+'　'+r.qs.map(qTitle).join(' / '),audioStamp(r)+(n?' · '+n+' 条反馈':'')+' · '+aiBrief(r),'audit:'+r.id+':'+i,reviewedTag(r),qaScoreBadge(r)+I('next',17))}</div>`;
     }).join('')}${filtered.length?noRows():empty(records.length?'当前筛选下没有作答':'还没有收到考生录音','headphones')}</section>`;
  }
  function audit(){
