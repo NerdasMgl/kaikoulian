@@ -928,14 +928,9 @@ function recScoreInfo(r){
  if(!tValid.length&&!aValid.length)return {badge:'',detail:''};
  const useTeacher=tValid.length>0,primary=useTeacher?tValid:aValid,perQ=useTeacher?tList:aList;
  const avg=Number((primary.reduce((a,b)=>a+b,0)/primary.length).toFixed(1));
- const src=useTeacher?'老师':'AI';
- const badge=`<span class="recScore ${scoreTone(avg)} nums"><b>${fmtScore(avg)}</b><small>${mock?'均分':'分'} · ${src}</small></span>`;
+ const badge=`<span class="recScore ${scoreTone(avg)} nums"><b>${fmtScore(avg)}</b><small>分</small></span>`;
  const parts=[];
  if(mock&&perQ.length>1)parts.push('各题 '+perQ.map(x=>x==null?'—':fmtScore(x)).join(' / ')+' 分');
- if(useTeacher&&aValid.length){
-  const aiAvg=Number((aValid.reduce((a,b)=>a+b,0)/aValid.length).toFixed(1));
-  parts.push('AI '+(mock?'均 ':'')+fmtScore(aiAvg)+' 分');
- }
  return {badge,detail:parts.join(' · ')};
 }
 function recRow(r){

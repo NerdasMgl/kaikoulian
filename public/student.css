@@ -237,9 +237,9 @@ button.aiEdit:focus-visible{outline:2px solid currentColor}
 .studentApp .aiAlert b{font-weight:650}
 .studentApp .aiAlert p{margin:0;color:inherit}
 
-.studentApp .recScore{display:inline-flex;flex-direction:column;align-items:flex-end;justify-content:center;flex-shrink:0;padding:4px 10px;border-radius:10px;line-height:1.2;background:#eef3ff;color:#1e4fc9}
-.studentApp .recScore b{font-size:16px;font-weight:750}
-.studentApp .recScore small{font-size:11px;font-weight:500;opacity:.88;white-space:nowrap}
+.studentApp .recScore{display:inline-flex;align-items:baseline;gap:2px;flex-shrink:0;padding:4px 10px;border-radius:9px;line-height:1.3;white-space:nowrap;background:#eef3ff;color:#1e4fc9}
+.studentApp .recScore b{font-size:15px;font-weight:700}
+.studentApp .recScore small{font-size:12px;font-weight:500;opacity:.85}
 .studentApp .recScore.good{background:#e4f7ef;color:#0a7558}
 .studentApp .recScore.hot{background:#fff2df;color:#a45811}
 .studentApp .recScore.warn{background:#ffefee;color:#b2372f}
