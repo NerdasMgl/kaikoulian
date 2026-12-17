@@ -1,0 +1,28 @@
+[Unit]
+Description=Kaikoulian private rubric scoring for the pilot
+After=network.target kkl-phone-try-1126.service
+[Service]
+Type=simple
+User=kkl-phone-try
+Group=kklpilot
+EnvironmentFile=-/etc/kkl-concurrency.env
+WorkingDirectory=/opt/kkl-pilot
+RuntimeDirectory=kkl-coach
+RuntimeDirectoryMode=0750
+UMask=0007
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+InaccessiblePaths=-/var/lib/kkl-phone-try-1126 -/var/lib/kkl-pilot -/var/lib/kaikoulian-desk
+LimitCORE=0
+ExecStart=/opt/kkl-pilot/node lib/coach-service.cjs
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

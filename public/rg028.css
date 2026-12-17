@@ -1,0 +1,74 @@
+.rgPage{--rgText:#394960;--rgMuted:#596b84}
+.rgPage p,.rgPage li,.rgPage blockquote{color:var(--rgText);font-size:15px;line-height:1.82;overflow-wrap:anywhere}
+.rgPage p.meta{font-size:13px;color:var(--rgMuted);line-height:1.7}
+.rgPage h4{font-size:16px;line-height:1.6}
+.rgPage h3{font-size:18px}
+.rgPage .dCols{grid-template-columns:minmax(0,1.63fr) minmax(310px,1fr);gap:18px}
+.rgNav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 19px;flex-wrap:wrap;border-bottom:1px solid #dce4f0}
+.rgNav .tabs{margin:0;border-bottom:0}
+.rgNav .tabs button{font-size:16px;padding:0 3px 14px}
+.rgNav>.meta{margin-bottom:13px}
+.rgPage summary{cursor:pointer;list-style:none}
+.rgPage summary::-webkit-details-marker{display:none}
+.rgPage .rgIdea{background:#eff5ff;border:1px solid #dce7ff}
+.rgIdea .row,.rgIdea summary{color:#204fb7}
+.rgIdea summary{font-size:14px;font-weight:590;margin-top:9px;display:inline-block}
+.rgIdea summary:after{content:'＋';margin-left:6px}
+.rgIdea details[open] summary:after{content:'－'}
+.rgIdea p,.rgSide p{margin-top:10px}
+.rgSide .switcher{margin-top:14px;width:100%}
+.rgSide ol{padding-left:20px;margin:12px 0 18px}
+.rgSide li+li{margin-top:9px}
+.rgSide li::marker{color:var(--blue);font-weight:600}
+.rgPage .rgRubric{padding-bottom:8px}
+.rgRule{border-bottom:1px solid var(--line);scroll-margin-top:26px}
+.rgRule:last-child{border-bottom:none}
+.rgRule>summary{display:flex;align-items:flex-start;gap:12px;padding:18px 0}
+.rgRule>summary h4{letter-spacing:-.2px}
+.rgRule>summary b{font-size:14px;color:#2754ba;white-space:nowrap;line-height:26px}
+.rgRule>summary p{font-size:14px;color:var(--rgMuted);margin-top:3px}
+.rgRule>summary:hover h4,.rgRule[open]>summary h4{color:#1c50cb}
+.rgRule>summary svg{margin-top:5px;transition:transform .2s}
+.rgRule[open]>summary svg{transform:rotate(180deg)}
+.rgIdx{color:#2458da;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:8px;width:26px;height:26px;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;background:#edf3ff}
+.rgBands{padding-bottom:16px}
+.rgBands .spread{margin-top:6px}
+.rgRow{display:grid;grid-template-columns:108px minmax(0,1fr);align-items:start;gap:10px;padding:9px 0 10px}
+.rgRow b{font-size:13px;font-weight:600;background:#f0f3f8;color:#455a77;border-radius:7px;padding:4px 7px;justify-self:start}
+.rgRow.rgBand0 b{background:#e4f6ec;color:#076952}
+.rgRow.rgBand1 b{background:#fff1d7;color:#915909}
+.rgRow.rgBand2 b{background:#ffebe9;color:#ac4040}
+.rgBoundary{margin-top:4px;border-top:1px dashed #dae3f2;padding-top:13px}
+.rgQuote,.rgEvidence{background:#f5f8fd;border-radius:12px;padding:13px 16px;margin:10px 0}
+.rgPage blockquote{padding:0;margin:5px 0 0;color:#2c4568}
+.rgQuote small{font-size:13px;color:#48679b;font-weight:600}
+.rgChange{padding-top:21px}
+.rgChange h4{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.rgChange .rgRow{grid-template-columns:48px minmax(0,1fr);margin-top:11px}
+.rgModes{margin:18px 0}
+.rgModes .switcher{width:100%}
+.rgModes .switcher .sel,.rgSide .switcher .sel{color:#194ec8}
+.rgAnswer p{line-height:1.93;font-size:16px}
+.rgAnswer p+p{margin-top:15px}
+.rgAnswer mark,.rgAnswer ins.rgCurrent{background:#fff1bd;color:#533f09}
+.rgAnswer ins{color:#076b53;background:#e4f7ee;text-decoration:none}
+.rgEvidence{margin:20px 0 0}
+.rgEvidence blockquote{border-left:3px solid #9cb5ed;padding-left:11px;margin:13px 0}
+.rgEvidence .spread{align-items:flex-start}
+.rgEvidence .tag{flex-shrink:0}
+.rgScore{font-size:28px;color:var(--blue)}
+.rgGrade{display:flex;width:100%;padding:11px 8px;gap:8px;text-align:left;font-weight:500;font-size:14px;line-height:1.5;border-radius:9px}
+.rgGrade:first-of-type{margin-top:12px}
+.rgGrade:hover,.rgGrade[aria-pressed=true]{background:#edf3ff;color:#194fbf}
+.rgGrade[aria-pressed=true] .rgIdx{background:#285bed;color:white}
+.rgGrade strong{font-size:13px;white-space:nowrap}
+.rgDelta{margin-top:19px;padding:15px;border-radius:13px;background:#f4f8fd}
+.rgDelta p{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.rgDelta b{color:#047356}
+.rgTest .link,.rgEvidence .link{margin-top:8px}
+.rgPage .rgSide .card{padding:22px}
+.rgPage .rline p,.rline p{white-space:pre-line}
+@media(max-width:1120px){.rgPage .dCols{grid-template-columns:minmax(0,1.5fr) minmax(274px,1fr)}.rgPage .rgSide .card{padding:18px}.rgRow{grid-template-columns:96px minmax(0,1fr);gap:8px}.rgGrade{font-size:13px;padding:10px 2px}.rgGrade .rgIdx{font-size:11px;width:21px;height:21px}}
+@media(max-width:800px){.rgPage .dCols{grid-template-columns:minmax(0,1fr);gap:14px}.rgRule{scroll-margin-top:10px}.rgNav{display:block}.rgNav .tabs{justify-content:space-around;gap:12px}.rgNav .tabs button{font-size:15px;padding-bottom:10px}.rgNav>.meta{display:block;margin:10px 0 12px}.rgRule>summary{gap:8px}.rgPage .dCols .card{padding:17px}.rgPage .rgRow{grid-template-columns:1fr;gap:7px}.rgRule>summary h4{font-size:15px}.rgSide ol{margin-bottom:11px}.rgModes .switcher button{font-size:13px;padding-inline:6px}.rgNav .tabs{width:100%}.rgPage .actions{flex-wrap:wrap}}
+@media(max-width:420px){.rgRule>summary{gap:6px}.rgRule>summary p{font-size:13px}.rgRule>summary b{font-size:13px}.rgPage .actions{gap:6px}.rgPage .actions button{font-size:13px;padding:8px 10px}.rgPage .deskTitle h1{font-size:22px}.rgPage .rgNav .tabs button{font-size:14px}}
+

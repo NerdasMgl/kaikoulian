@@ -1,0 +1,13 @@
+private/
+recordings/
+*.env
+*.db*
+.env*
+*.pem
+*.p12
+*.mobileprovision
+*.keystore
+*.jks
+.build/
+dist/
+node_modules/

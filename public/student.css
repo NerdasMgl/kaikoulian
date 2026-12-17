@@ -1,0 +1,231 @@
+/* Student-specific layout. Scope rules to keep the consent page independent. */
+.studentApp {display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.studentApp .reading:not(.inExam) {margin:0 auto}
+.studentApp main.wide {margin:0 auto}
+.studentApp .reading.inExam {margin:0 auto;min-height:100vh;min-height:100dvh}
+.studentApp .topActions {margin-left:auto}
+.studentApp .wkCard .kpis {gap:10px}
+.studentApp .wkCard .kpis strong {font-size:clamp(21px,2.2vw,28px)}
+.studentApp .studentUpload {max-width:520px;margin:12vh auto 0}
+.studentApp progress {height:9px;border-radius:8px;accent-color:var(--blue)}
+.studentApp .playback audio {display:block;min-height:48px}
+.studentApp .item .meta {overflow-wrap:anywhere}
+.studentApp .studentIdentity h2,.studentApp .hello h1 {min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.studentApp .studentIdentity .pfp {flex-shrink:0}
+.studentApp .hello .small {flex-shrink:0;white-space:nowrap}
+.studentApp .hello h1 {flex:1}
+@media(max-width:450px){.studentApp .hello .weekName{display:none}}
+.studentApp .stemTitle {overflow-wrap:anywhere}
+.studentApp .botNav button {min-height:44px}
+.studentApp .studentCue {padding:14px 0;border-bottom:1px solid var(--line)}
+.studentApp .studentCue summary {cursor:pointer;color:var(--blue);font-weight:600}
+.studentApp .studentCue p {margin-top:8px}
+.studentApp .eduExercise p,.studentApp .txt {white-space:pre-wrap}
+.studentApp .question .link {white-space:nowrap}
+.studentApp .question .meta {line-height:1.4}
+.studentApp .hello {flex-wrap:wrap}
+.studentApp .examBar {padding-top:calc(10px + env(safe-area-inset-top))}
+.studentApp .globalNav {padding-top:env(safe-area-inset-top)}
+.studentApp .recordDock .waves {height:42px}
+.studentApp .recordDock {border-top:1px solid #dfe4ed}
+.studentApp .answerBar {padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.studentApp .hero h2 {text-wrap:balance}
+.studentApp .subHead {min-height:42px}
+.studentApp .recordDock,.studentApp .answerBar {margin-inline:0}
+.studentApp .reading:not(.inExam) {padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.studentApp details>summary {overflow-wrap:anywhere}
+.studentApp .stemTitle,.studentApp .heroIn {text-wrap:pretty}
+.studentApp .inExam .examBar .link {min-width:50px;flex-shrink:0}
+.studentApp .heroBtns {white-space:nowrap}
+.studentApp .mockIntro .item {margin-top:8px}
+.studentApp .tag {white-space:normal}
+.studentApp .eduFooter {flex-wrap:wrap}
+.studentApp .reading.edu .eduLesson h1 {overflow-wrap:anywhere}
+.studentApp .reading.edu .eduLesson .eduLead {text-wrap:pretty}
+.studentApp .histList .tabs {justify-content:space-around}
+.studentApp .histList .tabs button {min-height:46px}
+.studentApp .playback .cluster button {flex-grow:1}
+.studentApp .inExam .examBar {padding-bottom:8px}
+.studentApp .inExam .activeCard {margin-block:10px}
+.studentApp .inExam .waves {overflow:hidden}
+.studentApp .reading>.card+.card {margin-top:14px}
+.studentApp .subHead .ib,.studentApp .link,.studentApp .quiet {min-height:42px}
+.studentApp .studentUpload audio {display:block}
+.studentApp .mode small {white-space:nowrap}
+.studentApp .recordDock .nums {font-size:16px}
+.studentApp .heroBtns .btn {flex-shrink:0}
+.studentApp .heroBtns .swap {flex-shrink:0}
+.studentApp .recent .item:last-child {border-bottom:0}
+@media(max-width:790px){
+ .studentApp.innerPage .globalNav {display:none}
+ .studentApp.innerPage .reading:not(.inExam) {padding-top:env(safe-area-inset-top)}
+ .studentApp .hello h1 {max-width:100%;font-size:23px}
+ .studentApp .globalNav>.wide {height:46px;margin-top:6px}
+ .studentApp .hello {padding-top:8px;padding-bottom:16px}
+ .studentApp .reading {width:calc(100% - 32px)}
+ .studentApp .reading .card {padding:18px}
+ .studentApp .reading .slim {padding-block:6px}
+ .studentApp .reading .subHead {position:sticky;top:0;background:var(--base);z-index:4;padding-top:env(safe-area-inset-top);margin-top:calc(4px - env(safe-area-inset-top));padding-bottom:4px}
+ .studentApp .inExam .recordDock {padding-top:9px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+ .studentApp .inExam .recordDock .waves {height:36px;margin-bottom:7px}
+ .studentApp .reading .stem {letter-spacing:.01em}
+ .studentApp.big .reading .stem,.studentApp.big .txt {font-size:20px}
+ .studentApp .mode img {max-height:80px}
+ .studentApp .tag {line-height:1.4}
+ .studentApp .histList .tabs {gap:8px}
+ .studentApp .reading .mockIntro .ruleText {align-items:flex-start}
+ .studentApp .reading .mockIntro .ruleText .ico {margin-top:3px}
+}
+@media(max-width:365px){
+ .studentApp .catGrid button {font-size:13px}
+ .studentApp .catGrid button small {display:none}
+ .studentApp .heroBtns .swap .ico {display:none}
+ .studentApp .heroArt {height:66%;bottom:19%}
+ .studentApp .inExam .examBar .row.gap6 .meta {font-size:11px}
+ .studentApp .heroBtns .btn {padding-inline:10px}
+ .studentApp .histList .tabs button {font-size:13px}
+ .studentApp .reading .card {padding-inline:14px}
+}
+@media(max-height:540px){
+ .studentApp .inExam .recordDock .waves,.studentApp .recordDock .meta {display:none}
+ .studentApp .inExam .recordDock {display:flex;align-items:center;gap:8px}
+ .studentApp .recordDock .pair,.studentApp .recordDock .btn {flex:1}
+ .studentApp .inExam .examBar {padding-block:4px}
+ .studentApp .inExam .recordDock .btn,.studentApp .inExam .recordDock .outline {font-size:14px;min-height:40px}
+}
+.studentApp .studentMark{display:inline-flex;align-items:center;vertical-align:middle;gap:4px;min-height:32px;padding:4px 9px;margin:2px 5px 2px 0;border-radius:9px;background:var(--tint);color:var(--blue);font-size:14px;font-variant-numeric:tabular-nums}
+.studentApp .studentMark .ico{width:13px;fill:currentColor}
+.studentApp .studentMark:active{background:#ceddff}
+
+.studentSkills{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.studentSkills button{background:#f1f4f9;color:#53657f;font-size:14px;padding:9px 12px;border-radius:10px;min-height:40px}
+.studentSkills button.selected{background:#e8f0ff;color:#1f53db;font-weight:650}
+.studentPracticeCue,.studentObservation{background:#f4f7fc;border-radius:15px;padding:16px;line-height:1.75}
+.studentApp .studentObservation{background:#f0f7ff;padding-bottom:8px}
+.studentObservation b{color:#224ea7}
+.studentApp .studentObservation .txt{font-size:15px}
+.studentChart{position:relative;display:flex;gap:10px;margin:16px 0 33px;color:var(--blue)}
+.studentLevels{display:grid;grid-template-rows:repeat(4,1fr);flex-shrink:0;align-items:center;color:#637188;font-size:12px}
+.studentSeries{flex:1;display:flex;height:148px;position:relative;background:repeating-linear-gradient(180deg,transparent 0,transparent calc(12.5% - .5px),var(--line) calc(12.5% - .5px),var(--line) calc(12.5% + .5px),transparent calc(12.5% + .5px),transparent 25%)}
+.studentSeries svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.studentSeries button{position:relative;flex:1;height:100%;border-radius:7px;align-items:flex-end}
+.studentSeries button:hover,.studentSeries button.selected{background:#356ce60a}
+.studentSeries button i{position:absolute;left:50%;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;background:white;border:2px solid var(--blue)}
+.studentSeries button.selected i{background:var(--blue);box-shadow:0 0 0 5px #265af31e}
+.studentSeries button small{position:absolute;bottom:-22px;font-size:12px;color:#6c798f}
+.studentSeries button.selected small{font-weight:700;color:var(--blue)}
+@media(max-width:390px){.studentSkills button{font-size:13px;padding:7px 9px}.studentChart{gap:4px}.studentLevels{font-size:11px}.studentSkills{gap:6px}}
+.studentRates .switcher button{min-width:44px;padding:6px 10px;font-variant-numeric:tabular-nums}
+.studentRates .switcher .sel{color:var(--blue)}
+@media(max-width:365px){.studentRates .switcher button{min-width:34px;padding-inline:6px}}
+/* Keep one native player. The report and evidence rows all address the same absolute time. */
+.studentApp .aiPart{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px;scroll-margin-top:90px}
+.studentApp .aiPart+.aiPart{border-top:1px solid #d7deeb;margin-top:30px;padding-top:24px}
+.studentApp .aiPart .card{padding:24px}
+.studentApp .aiPart .aiAnswer{padding-top:14px;padding-bottom:14px}
+.studentApp .aiPart .aiAnswer h3{font-size:18px;line-height:1.56}
+.studentApp .aiTranscriptHead{margin:16px 0 2px;padding-top:14px;border-top:1px solid var(--line)}
+.studentApp .aiTranscript{position:relative;max-height:min(62vh,420px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#aabedb transparent;scroll-padding-block:8px}
+.studentApp .aiLine{display:flex;align-items:baseline;justify-content:start;text-align:left;gap:14px;font-weight:400;width:100%;padding:14px 8px;line-height:1.85;overflow-wrap:anywhere;font-size:16px;white-space:pre-wrap}
+.studentApp .aiLine+.aiLine:not(.aiQuote){border-top:1px solid var(--line)}
+.studentApp .aiLine .aiClock{color:#375c8d;display:inline-flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap;flex-shrink:0}
+.studentApp .aiClock svg{width:11px;fill:currentColor}
+.studentApp .aiClock svg:nth-child(2),.studentApp .aiLine.isPlaying .aiClock svg:first-child{display:none}
+.studentApp .aiLine.isPlaying .aiClock svg:nth-child(2){display:inline}
+.studentApp .aiLine.aiQuote{display:block;background:#f5f8fc;border-radius:3px 12px 12px 3px;border-left:3px solid #a4b9d3;margin:11px 0 0;padding:11px 16px}
+.studentApp .aiLine.aiQuote .aiClock{display:flex;margin-bottom:4px}
+.studentApp .aiLine.isHere{color:#164399;background:#ecf2ff;border-radius:9px}
+.studentApp .aiLine.isHere.aiQuote{border-left-color:#2e60d8}
+.studentApp .aiLine.isHere .aiClock{color:#1b50cd;font-weight:650}
+.studentApp .aiLine:focus-visible{outline-offset:-3px}
+.studentApp .aiPart .aiObservation+.aiObservation{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.studentApp .aiObservation h4{margin:12px 0 8px;line-height:1.6}
+.studentApp .aiObservation h4 .tag{padding:6px 10px;font-size:15px;white-space:normal;overflow-wrap:anywhere}
+.studentApp .aiObservation .txt{color:#48566d}
+.studentApp .aiNext{font-size:15px;line-height:1.85;color:#365170;margin-top:13px;white-space:pre-wrap}
+.studentApp .aiNext b{display:inline-block;color:#233f61;font-weight:600;margin-right:10px}
+.studentApp .aiSummary h3,.studentApp .aiInsight h3,.studentApp .aiPending h3{display:flex;align-items:center;gap:9px;font-size:19px}
+.studentApp .aiSummary h3 .ico,.studentApp .aiPending h3 .ico{color:var(--blue)}
+.studentApp .made h3 .ico{border:1.7px solid currentColor;color:#127255;border-radius:50%;padding:2px}
+.studentApp .nextTime h3 .ico{color:#9e6818}
+.studentApp .aiSummary .aiModels{overflow-wrap:anywhere;font-size:12px}
+.studentApp .aiPending .txt{color:var(--muted);font-size:14px}
+.studentApp .aiRules{margin-top:16px;border-block:1px solid var(--line)}
+.studentApp .aiRules>summary{display:flex;align-items:center;justify-content:space-between;min-height:46px;cursor:pointer;font-size:15px;color:var(--blue);font-weight:550}
+.studentApp .aiRules>summary::-webkit-details-marker{display:none}
+.studentApp .aiRules[open]>summary .ico{transform:rotate(180deg)}
+.studentApp .aiRules[open]{padding-bottom:16px}
+.studentApp .aiRules .spread h4{margin:0;flex:1;overflow-wrap:anywhere}
+.studentApp .aiRules .spread{margin-bottom:6px}
+.studentApp .aiRules .txt{font-size:15px}
+.studentApp .aiRewrite [hidden]{display:none!important}
+.studentApp .aiRewrite .txt{margin-top:14px;line-height:2.04;font-size:17px;white-space:pre-wrap}
+.studentApp .aiRewrite .txt+.txt{margin-top:16px}
+.studentApp .aiLegend{margin-top:14px;gap:12px;font-size:14px}
+.studentApp .aiLegend small{font-size:13px;color:var(--muted)}
+.aiEdit{display:inline;padding:2px 0;font:inherit;text-align:inherit;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.aiEdit.keep{color:#146342;background:#e2f5eb}
+.aiEdit.delete{color:#a53639;background:#ffebec;text-decoration:line-through;text-decoration-thickness:1px}
+.aiEdit.add{color:#174dad;background:#deebff;text-decoration:underline;text-underline-offset:3px}
+button.aiEdit:focus-visible{outline:2px solid currentColor}
+.studentApp.big .aiLine,.studentApp.big .aiRewrite .txt{font-size:20px}
+.studentChart.aiScale .studentLevels{grid-template-rows:repeat(5,1fr)}
+.studentChart.aiScale .studentSeries{background:repeating-linear-gradient(180deg,transparent 0,transparent calc(10% - .5px),var(--line) calc(10% - .5px),var(--line) calc(10% + .5px),transparent calc(10% + .5px),transparent 20%)}
+@media(hover:hover){
+ .studentApp .aiLine:hover{background:#edf3ff;color:#1e469a}
+ button.aiEdit:hover{box-shadow:0 1.5px currentColor;filter:saturate(1.4)}
+}
+@media(max-width:790px){
+ .studentApp .aiPart{gap:13px;margin-top:13px}
+ .studentApp .aiPart .card{padding:18px 16px}
+ .studentApp .aiPart .aiAnswer{padding:9px 16px 13px}
+ .studentApp .aiLine{padding:13px 3px;gap:9px}
+ .studentApp .aiLine.aiQuote{padding:10px 12px}
+ .studentApp .aiSummary h3,.studentApp .aiInsight h3,.studentApp .aiPending h3{font-size:18px}
+ .studentApp .aiPart .switcher button{padding:8px 12px}
+ .studentApp .aiPart .aiRewrite>.spread{align-items:flex-start;flex-direction:column}
+ .studentApp .aiModels{margin-bottom:-2px}
+ .studentApp .aiPart .aiRewrite .aiLegend{gap:9px}
+}
+
+/* Shared player for submitted answers and temporary recordings. */
+.studentApp .replayPanel:not([hidden]){
+ display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px 14px 7px 12px;
+ background:#f2f6fc;border-radius:16px
+}
+.studentApp #replayToggle{
+ width:44px;height:44px;flex:none;border-radius:50%;background:var(--blue);color:#fff;margin-bottom:5px
+}
+.studentApp #replayToggle .ico{fill:currentColor}
+.studentApp #replayToggle[aria-label="重新播放录音"] .ico{fill:none}
+.studentApp .replayPanel .nums{font-size:13px;color:#53647d;white-space:nowrap}
+.studentApp #replayNow{color:#234b93;font-weight:600}
+.studentApp #replaySeek{
+ --played:0%;display:block;margin:-4px 0 -5px;width:100%;height:40px;padding:0;
+ background:transparent;border:0;min-width:0;appearance:none;-webkit-appearance:none;
+ touch-action:pan-y;cursor:pointer;box-shadow:none
+}
+.studentApp #replaySeek:focus-visible{outline:2px solid #265af3;outline-offset:1px}
+.studentApp #replaySeek::-webkit-slider-runnable-track{
+ background:linear-gradient(to right,var(--blue) var(--played),#ccd8ee var(--played));height:5px;border-radius:6px
+}
+.studentApp #replaySeek::-webkit-slider-thumb{
+ appearance:none;-webkit-appearance:none;margin-top:-6.5px;border:2px solid white;background:var(--blue);
+ height:18px;width:18px;border-radius:50%;box-shadow:0 1px 4px #284b903d
+}
+.studentApp #replaySeek::-moz-range-track{background:#ccd8ee;height:5px;border-radius:6px}
+.studentApp #replaySeek::-moz-range-progress{background:var(--blue);height:5px;border-radius:6px}
+.studentApp #replaySeek::-moz-range-thumb{border:2px solid white;background:var(--blue);height:15px;width:15px;border-radius:50%}
+@media(max-width:370px){
+ .studentApp .replayPanel:not([hidden]){gap:9px;padding-inline:8px}
+ .studentApp .replayPanel .spread{gap:2px;flex-wrap:wrap}
+ .studentApp .replayPanel .meta,.studentApp .replayPanel .nums{font-size:12px}
+}
+
+.studentApp .previewHint{font-size:14px;color:#526580;line-height:1.65;margin:0 0 14px}
+.studentApp .previewQuestion .stemTitle{font-size:clamp(18px,4.8vw,21px);margin:12px 0 10px}
+.studentApp .reading .subHead #speakBtn{gap:5px;flex-shrink:0}
+.studentApp .reading .previewQuestion+.previewQuestion{margin-top:14px}
+.studentApp .previewQuestion .blue{font-size:15px}
+.studentApp .answerBar .btn{width:100%;white-space:normal}
+.studentUpload button[hidden]{display:none}

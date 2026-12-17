@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>开口练 · 代码执行顺序</title>
+</head>
+<body>
+<div id="kkl-node-paths">
+  <style>
+    #kkl-node-paths {
+      --background:#fff; --foreground:#182333; --muted-foreground:#516070; --border:#d8e1eb;
+      --viz-series-1:#08756b; --viz-series-2:#245bc2; --viz-series-3:#b35a0f; --viz-series-4:#7146ad;
+      container-type:inline-size; color:var(--foreground); background:var(--background);
+      font:16px/1.55 system-ui,sans-serif; max-width:880px; margin:16px auto; padding:0 8px
+    }
+    #kkl-node-paths .pathline { display:grid; gap:14px }
+    #kkl-node-paths .heading { margin:0 }
+    #kkl-node-paths .viz-controls { display:flex; flex-wrap:wrap; gap:8px }
+    #kkl-node-paths .btn { color:inherit; border:1px solid var(--border); background:none; border-radius:8px; font:inherit; cursor:pointer; padding:6px 12px }
+    #kkl-node-paths .btn[aria-pressed=true] { background:var(--viz-series-2); border-color:var(--viz-series-2); color:#fff }
+    #kkl-node-paths .text-muted { color:var(--muted-foreground); margin-bottom:12px }
+    #kkl-node-paths .trace { list-style:none; padding:0; margin:0; display:grid }
+    #kkl-node-paths .hop { display:grid; grid-template-columns:26px minmax(0,1fr); gap:12px; position:relative; padding:10px 0; align-items:center }
+    #kkl-node-paths .hop:not(:last-child)::after { content:""; position:absolute; width:2px; left:12px; top:calc(50% + 14px); bottom:calc(-50% + 14px); background:var(--border) }
+    #kkl-node-paths .num { color:var(--foreground); background:color-mix(in srgb,var(--tone) 17%,var(--background)); border:1px solid color-mix(in srgb,var(--tone) 68%,var(--border)); display:grid; place-items:center; width:26px; height:26px; box-sizing:border-box; border-radius:50%; font-weight:500 }
+    #kkl-node-paths .meta { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:4px 18px; align-items:center; overflow-wrap:anywhere }
+    #kkl-node-paths .meta b { font-weight:500 }
+    #kkl-node-paths .meta code { font-size:0.9em; white-space:normal; overflow-wrap:anywhere; color:var(--foreground) }
+    #kkl-node-paths .kind { display:inline-block; font-weight:500; margin-right:9px; border-bottom:2px solid var(--tone) }
+    #kkl-node-paths .subline { font-size:0.9em; margin-top:3px; color:var(--muted-foreground) }
+    #kkl-node-paths .breakline { border-top:1px dashed var(--border); padding-top:15px; margin-top:4px }
+    @container (max-width:535px) {
+      #kkl-node-paths .meta { grid-template-columns:minmax(0,1fr) }
+      #kkl-node-paths .hop { gap:10px }
+    }
+  </style>
+  <div class="pathline">
+    <h3 class="heading">开口练 · 代码执行顺序</h3>
+    <div class="viz-controls" role="group" aria-label="运行场景">
+      <button class="btn" type="button" data-flow="boot" aria-pressed="false">启动服务</button>
+      <button class="btn" type="button" data-flow="read" aria-pressed="true">读取题库</button>
+      <button class="btn" type="button" data-flow="queue" aria-pressed="false">300 人同时交卷</button>
+      <button class="btn" type="button" data-flow="send" aria-pressed="false">交卷与点评</button>
+      <button class="btn" type="button" data-flow="clean" aria-pressed="false">回听与清理</button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div id="kkl-conditions" class="text-small text-muted">考生已登录，试用和录音授权有效</div>
+      <ol id="kkl-trace" class="trace"></ol>
+    </div>
+  </div>
+</div>
+<script>
+(()=>{
+  const root=document.getElementById('kkl-node-paths')
+  const trace=root.querySelector('#kkl-trace')
+  const conditions=root.querySelector('#kkl-conditions')
+  const controls=Array.from(root.querySelectorAll('[data-flow]'))
+  const flows={
+    boot:[
+      '首次启动，数据库中还没有题目。启用 AI 后，未设置 ASR_WORKERS 时默认有 2 个 SenseVoice 转写进程。',
+      ['终端','执行启动命令','npm start → node server.cjs','package.json · 8'],
+      ['Node','加载内置工具和本地模块','require(…)','server.cjs · 2–11'],
+      ['Node','读取配置，调用启动函数','start(…)','server.cjs · 495–497'],
+      ['Node','加载并检查 300 道题','loadBank()','lib/bank.cjs · 17–26'],
+      ['SQLite','建表，写入初始题库','openDb() → seed()','lib/store.cjs · 46、143–148'],
+      ['Node','检查并清理服务意外中断时留下的待处理文件','recoverAudio()','server.cjs · 50'],
+      ['Node','准备录音读写、AI 和上传名额','createUploads(…) · createAudioReader(…) · createAI(…) · createUploadQueue(…)','server.cjs · 52–60'],
+      ['Node','登记请求处理函数','http.createServer(…)','server.cjs · 460'],
+      ['Node','监听本机端口，等待请求','server.listen(…) → 127.0.0.1:4298','server.cjs · 498']
+    ],
+    read:[
+      '考生已登录，试用和录音授权有效',
+      ['浏览器','核对当前登录状态','GET /api/me','public/common.js · 377–379'],
+      ['浏览器','同时索取题库和作答记录，检查本机暂存','Promise.all(…)','public/student.js · 1600'],
+      ['浏览器','发出其中的题库请求','GET /api/questions','public/common.js · 22–27'],
+      ['Node','识别账号、角色和授权','route(req, res)','server.cjs · 152、198、260'],
+      ['Node','分开保存考生和教研两种题目列表，按身份取缓存','sendCatalog(res, staff)','server.cjs · 129–132、261–262'],
+      ['SQLite','考生缓存为空或失效时，只查已上线题目','WHERE live=1','server.cjs · 133–136'],
+      ['Node','把缓存的题目列表发回网页','res.end(entry.bytes) → HTTP 200','server.cjs · 138–139'],
+      ['浏览器','数据到齐，更新界面','render(…)','public/student.js · 1602–1607']
+    ],
+    queue:[
+      '假设开始时没有其他上传，300 人都用新版网页。以下按配置计算名额，实际上传耗时需要压测。',
+      ['浏览器','先报题号和提交编号，录音留在设备上','POST /api/uploads/prepare','public/common.js · 70–75'],
+      ['Node','扩容模板有 20 个上传名额，另有 300 个等候位','UPLOAD_CONCURRENCY=20 · UPLOAD_QUEUE_MAX=300','deploy/concurrency.env.example · 10–12'],
+      ['Node','前 20 人获得名额，另外 280 人排队。未配置时可同时上传 8 份、排队 300 份，首批有 292 人等待','prepare(…) → ready / queued','lib/upload-queue.cjs · 58'],
+      ['浏览器','排队时只问进度，默认约每秒一次','queued → position','public/common.js · 98–103'],
+      ['Node','有空位便依次发放凭证，默认需在 30 秒内开始上传','advance(…) → reserve(…)','lib/upload-queue.cjs · 26–56'],
+      ['浏览器','获准后才发送录音，停止等待可释放名额','POST /api/recordings 或 POST /api/uploads/cancel','public/common.js · 105–118'],
+      ['Node','排队已满或设为 0 时，若无空位则请用户稍后重试','UPLOAD_QUEUE_MAX=0 · HTTP 429','lib/upload-queue.cjs · 65–66']
+    ],
+    send:[
+      '单题 RG-028 · 服务端已启用 AI，考生已单独同意',
+      ['浏览器','尝试加密暂存未确认的录音，同一登录会话和批次内最多可恢复 24 小时','uploadCache.save(…)','public/upload-cache.js · 61–75'],
+      ['浏览器','用同一提交编号申请名额，已保存则直接取回作答编号','POST /api/uploads/prepare → saved / ready / queued / uploading','public/common.js · 82–107'],
+      ['浏览器','拿到名额后发送录音和凭证','POST /api/recordings · X-Upload-Ticket','public/common.js · 34–56'],
+      ['Node','分块写入文件，确认已存好后再核对账号和批次','uploads.receive(…) → commit(…)','lib/upload.cjs · 50–76，server.cjs · 323–332'],
+      ['SQLite','保存作答、录音路径和获授权的待办任务','records · audio_files · ai_tasks','server.cjs · 334–339'],
+      ['Node','返回作答编号，网页收到确认后移除本机暂存','HTTP 201 → { id }','server.cjs · 351，public/student.js · 1314–1319'],
+      ['后台','按空闲名额领取转写任务','queued → transcribing','lib/auto.cjs · 127–150'],
+      ['Node','在线程中读取录音，和回听共用可调名额','audioReader.read(…)','lib/audio-reader.cjs · 22–35、90'],
+      ['Python','常驻进程转写本题，随后可接下一题','SenseVoice → 带时间的文字','lib/speech.py · 112–176、193–210'],
+      ['后台','保存转写文字，进入独立的点评队列','transcribing → queued','lib/auto.cjs · 226–228'],
+      ['后台','请求 DeepSeek 点评，检查并保存结果','reviewing → ready','lib/auto.cjs · 190–195、230'],
+      ['浏览器','按编号定期查询，显示新报告','GET /api/records?id=…','public/student.js · 1540']
+    ],
+    clean:[
+      '新录音是独立文件，旧录音仍可从数据库读取。迁移或备份时应一起保留 kkl.db 和 recordings/。',
+      ['浏览器','选择已提交的作答，整段回听或拖到某一位置','GET /api/audio/作答编号','server.cjs · 366–382'],
+      ['Node','有文件路径就按需读取新录音，否则读取旧表中的二进制录音','audio_files → recordings/ 或 audio.data（BLOB）','lib/audio-reader.cjs · 22–35'],
+      ['Node','回复前再核对权限，返回完整录音或指定片段','HTTP 200 / 206','server.cjs · 387–391'],
+      ['Node','考生撤回试用或管理员结束批次时，启动清理流程','removeStudent(…) / store.finish(…)','server.cjs · 62–76、221–230'],
+      ['SQLite','删除相应作答和旧录音，登记需要删除的新文件','audio_after_delete → audio_pending','lib/store.cjs · 62–68'],
+      ['Node','停止相关上传和后台任务，清除待删文件，重启时再处理意外中断留下的文件','stopUploads(…) · flushDeletes() · recoverAudio()','server.cjs · 62–76，lib/store.cjs · 92–114']
+    ]
+  }
+  function piece(parent,tag,style,value){
+    const element=document.createElement(tag)
+    if(style)element.className=style
+    if(value!==undefined)element.textContent=value
+    parent.appendChild(element)
+    return element
+  }
+  function draw(choice){
+    const key=typeof choice==='string'&&Object.hasOwn(flows,choice)?choice:'read'
+    const [note,...steps]=flows[key]
+    controls.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.flow===key)))
+    conditions.textContent=note
+    trace.replaceChildren()
+    steps.forEach(([who,action,what,where],n)=>{
+      const row=piece(trace,'li','hop'+(n===({send:6,clean:3})[key]?' breakline':''))
+      const number=({'浏览器':1,'终端':1,'Node':2,'SQLite':3,'后台':4,'Python':4})[who]
+      row.style.setProperty('--tone','var(--viz-series-'+number+')')
+      piece(row,'span','num text-small tabular-nums',String(n+1))
+      const info=piece(row,'div','meta')
+      const title=piece(info,'div')
+      piece(title,'span','kind text-small',who)
+      piece(title,'b','',action)
+      const detail=piece(info,'div')
+      piece(detail,'code','',what)
+      piece(detail,'div','subline',where)
+    })
+  }
+  const restore=state=>draw(state?.privateContent?.flow)
+  controls.forEach(button=>button.addEventListener('click',()=>{
+    const flow=button.dataset.flow
+    draw(flow)
+    window.openai?.setWidgetState?.({modelContent:null,privateContent:{flow}}).catch(()=>{})
+  }))
+  window.addEventListener('openai:set_globals',event=>{
+    const globals=event.detail?.globals
+    if(globals&&'widgetState' in globals)restore(globals.widgetState)
+  })
+  restore(window.openai?.widgetState)
+})()
+</script>
+</body></html>
