@@ -148,7 +148,7 @@
 .work .stBind .minor{background:white}
 .work .stLegacy{padding:5px;color:var(--muted);font-size:14px}
 .work .stLegacy summary{color:var(--muted)}
-.work .stMemberHead,.work .stMemberRow{display:grid;grid-template-columns:minmax(120px,1.25fr) minmax(76px,.6fr) minmax(118px,.9fr) repeat(2,minmax(126px,.95fr)) 68px 56px;gap:10px;align-items:center;padding:13px 8px}
+.work .stMemberHead,.work .stMemberRow{display:grid;grid-template-columns:minmax(116px,1.2fr) minmax(72px,.55fr) minmax(126px,.95fr) repeat(2,minmax(124px,.9fr)) 66px 64px;gap:10px;align-items:center;padding:13px 8px}
 .work .stMemberHead{color:#5a6983;background:#f6f8fc;border-radius:9px;font-size:13px;font-weight:550}
 .work .stMemberHead>:last-child,.work .stMemberRow>:last-child{text-align:right;padding-right:5px}
 .work .stMemberRow{font-size:15px;min-height:67px;border-bottom:1px solid var(--line)}
@@ -239,7 +239,7 @@
 .work .stQaScore.warn{background:#ffefee;color:#b2372f}
 .work .stAiDelivery{margin-top:12px;padding:11px 14px;border-radius:12px;background:#f5f8fd;border:1px solid #e2eaf6}
 .work .stAiDelivery .txt{font-size:14px;line-height:1.7;color:#344a6b}
-.work .stDangerLink{color:var(--red)}
+.work .stDangerLink{color:var(--red);white-space:nowrap}
 .work .stCalibrate .stSampleBox{padding:14px 16px;border-radius:12px;background:#f7f9fd;border:1px solid #e1e8f5}
 .work .stDryCompare{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .work .stTraceCard{padding:16px 0;border-bottom:1px solid var(--line)}
