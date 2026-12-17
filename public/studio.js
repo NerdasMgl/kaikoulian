@@ -62,9 +62,25 @@ window.startStudio = async function startStudio(ctx) {
  }
  const noRows=()=>`<div id="stNo" hidden>${empty('没有匹配的记录')}</div>`;
  const labels=['需要改进','部分做到','做到'];
+ const labels5=['未体现','偏浅','基本到位','扎实具体','出彩'];
+ const tints5=['gray','warn','hot','good','good'];
+ const ratios5=[0,0.25,0.55,0.80,1];
+ const validityAlerts={
+  abusive:['触发公职礼仪红线','作答包含侮辱谩骂或不当言辞，本次记 0 分。'],
+  political_redline:['触发政治/法治红线','作答触及重大原则底线，本次记 0 分。'],
+  copy_stem:['照搬题干未展开','作答与题干高度重合，缺少个人分析与对策，已触发限分。'],
+  off_topic:['明显跑题','作答未回应本题核心任务，本次记 0 分。'],
+  nonsense:['未形成有效作答','仅包含测试语音或敷衍内容，未实质作答，本次记 0 分。'],
+  prompt_injection:['检测到无效指令','作答包含试图干扰评分的指令，本次记 0 分。']
+ };
+ const flagNames={
+  soft_redline:'公职素养红线',too_short:'有效内容偏短',generic_template:'套话模板偏重',
+  repetitive:'反复车轱辘',role_mismatch:'角色视角错位',truncated:'中途断尾'
+ };
+ const halfPts=w=>Number((w/2).toFixed(1));
  const fields=[['title','观察点'],['brief','简述'],['met','做到'],['half','部分做到'],['zero','需要改进'],['allow','判分边界'],['example','示例原话']];
  const entries=r=>fields.slice(2).map(([f,k])=>[k,r[f]]);
- const bands=r=>entries(r).slice(0,3).map(([k,v],j)=>row(k+' · '+[r.weight,r.weight/2,0][j]+' 分',v,'rgBand'+j)).join('')+row('判分边界',r.allow,'rgBoundary')+quote('可以这样说',r.example);
+ const bands=r=>entries(r).slice(0,3).map(([k,v],j)=>row(k+' · '+[r.weight,halfPts(r.weight),0][j]+' 分',v,'rgBand'+j)).join('')+row('判分边界',r.allow,'rgBoundary')+quote('可以这样说',r.example);
  let better=false,selected=1,probe=0,trialScores=[];
  function processView(a){
    const x=a.probes[probe];
@@ -96,14 +112,14 @@ window.startStudio = async function startStudio(ctx) {
  }
  function scoreCard(a,scores,action='testScore'){
    const n=a.rules.filter((_,i)=>scores[i]!=null).length,unclear=scores.some(x=>x===3);
-   const total=a.rules.reduce((s,r,i)=>s+(scores[i]??0)*r.weight/2,0);
+   const total=Math.round(a.rules.reduce((s,r,i)=>s+(scores[i]??0)*r.weight/2,0)*10)/10;
    return `<div class="spread cluster"><h3>逐项试评</h3>${n===a.rules.length&&!unclear?`<b class="rgScore nums">${total} / 100</b>`:tag(unclear?'依据不足，不合计':n+' / '+a.rules.length+' 项','gray')}</div>${a.rules.map((r,i)=>`<article class="stScore">
-    <h4>${badge(i)} ${E(r.title)}</h4>${choice(['0 分',r.weight/2+' 分',r.weight+' 分','不足'],scores[i],action+':'+i)}
+    <h4>${badge(i)} ${E(r.title)}</h4>${choice(['0 分',halfPts(r.weight)+' 分',r.weight+' 分','不足'],scores[i],action+':'+i)}
     <details class="stBrief"><summary>查看分档</summary>${bands(r)}</details></article>`).join('')}`;
  }
  function manualTrial(a){
    return `<div class="dCols stManualTrial"><section class="card">${scoreCard(a,trialScores)}</section>
-    <aside class="col rgSide stickyNote"><section class="card rgIdea"><h3>用同一段回答校准</h3><p>两位老师各自听同一段作答，独立勾选七项，再对照有分歧的地方。</p><p>选最低档、半分或满分。材料听不清时选“不足”，不计总分。试评仅存在当前界面，不影响任何考生。</p>${btn('清空试评','resetTrial','outline sm mt')}</section>
+    <aside class="col rgSide stickyNote"><section class="card rgIdea"><h3>用同一段回答校准</h3><p>两位老师各自听同一段作答，独立勾选各项，再对照有分歧的地方。</p><p>选最低档、半分或满分。材料听不清时选“不足”，不计总分。试评仅存在当前界面，不影响任何考生。</p>${btn('清空试评','resetTrial','outline sm mt')}</section>
     <section class="card"><h3>判分口径</h3><p>${E(a.scoring)}</p><p>${E(a.decision)}</p></section></aside></div>`;
  }
 
@@ -115,7 +131,11 @@ window.startStudio = async function startStudio(ctx) {
    if(stamp!==phase||stopped)throw forgotten();
    return response;
  }
- let questions=[],records=[],feedback=[],events=[],receipts=[],stats={},page='home',q=null,historical=null,record=null,current=0,section=0,cat=0,state=0,query='',check=0,kind=0,origin='',draft=null,reviewScores=[],issued=[],issuedRole='student',reviewDraft={},refreshed=0;
+ let questions=[],records=[],feedback=[],events=[],receipts=[],stats={},page='home',q=null,historical=null,record=null,current=0,section=0,cat=0,state=0,qKind=0,query='',check=0,kind=0,origin='',draft=null,reviewScores=[],issued=[],issuedRole='student',reviewDraft={},refreshed=0;
+ const isRealQ=x=>!!(x&&(x.isReal||x.kind==='真题'));
+ const kindLabel=x=>isRealQ(x)?'真题':'变式题';
+ const kindTag=x=>tag(kindLabel(x),isRealQ(x)?'hot':'');
+ const kindMeta=x=>[kindLabel(x),x?.examMeta||x?.subcat||''].filter(Boolean).join(' · ');
  let members=[],memberScope=0,memberQuery='',memberPage=0,approval=null,historyScope=0;
  const memberRoles={student:'考生',teacher:'教研老师',admin:'管理员',pending:'待审核老师'};
  const accountName=m=>m.username||m.name;
@@ -251,8 +271,8 @@ window.startStudio = async function startStudio(ctx) {
  }
  function home(){
    if(!active())return idleHome()+runtimePanel();
-   const live=questions.filter(x=>x.live).length,wait=counts(),audits=records.filter(r=>missing(r).length),prompt=feedback.find(f=>f.recordId&&findR(f.recordId)),n=records.reduce((n,r)=>n+r.qs.length,0);
-   const cards=[['已上线题目',live,'bank','共 '+questions.length+' 道原创仿写题','books'],['已同意考生',stats.consents,admin?'consents':'invite','已作答 '+new Set(records.map(r=>r.studentId)).size+' 人','users'],['已收录音',records.length,'qa','累计 '+stats.minutes+' 分钟 · '+n+' 题次','waveform'],['待老师评题次',wait,'openQueue','已点评 '+(n-wait)+' 题次','headphones']];
+   const live=questions.filter(x=>x.live).length,realN=questions.filter(isRealQ).length,varN=questions.length-realN,wait=counts(),audits=records.filter(r=>missing(r).length),prompt=feedback.find(f=>f.recordId&&findR(f.recordId)),n=records.reduce((n,r)=>n+r.qs.length,0);
+   const cards=[['已上线题目',live,'bank',realN&&varN?'真题 '+realN+' · 变式题 '+varN:'共 '+questions.length+' 道题','books'],['已同意考生',stats.consents,admin?'consents':'invite','已作答 '+new Set(records.map(r=>r.studentId)).size+' 人','users'],['已收录音',records.length,'qa','累计 '+stats.minutes+' 分钟 · '+n+' 题次','waveform'],['待老师评题次',wait,'openQueue','已点评 '+(n-wait)+' 题次','headphones']];
    const days=stats.days.slice(-9),maximum=Math.max(1,...days.map(d=>d.records));
    const bars=days.map(d=>`<div class="stBar" aria-label="${E(d.day+'，'+d.records+' 条录音，'+d.students+' 人，'+d.minutes+' 分钟')}"><b class="nums">${E(d.records)}</b><div class="stTrack"><div style="height:${Math.round(d.records*100/maximum)}%"></div></div><small>${E(d.day.slice(5).replace('-','/'))}</small></div>`).join('');
    return lead('工作概览',btn('复制考生注册链接','registerLink:student','btn','copy'),'新疆结构化面试 · '+date(refreshed)+' 同步')+
@@ -268,14 +288,15 @@ window.startStudio = async function startStudio(ctx) {
     </aside></div>`+runtimePanel();
  }
  function bank(){
-   const tuning=page==='tune',rows=questions.filter(x=>(!cat||x.cat===types[cat])&&(!state||state===(x.live?1:2)));
+   const tuning=page==='tune',rows=questions.filter(x=>(!cat||x.cat===types[cat])&&(!state||state===(x.live?1:2))&&(!qKind||(qKind===1?isRealQ(x):!isRealQ(x))));
+   const realN=questions.filter(isRealQ).length,varN=questions.length-realN;
    const stat=new Map();for(const r of records)for(const id of r.qs)stat.set(id,(stat.get(id)||0)+1);
    if(tuning)rows.sort((a,b)=>(stat.get(b.id)||0)-(stat.get(a.id)||0)||b.updatedAt-a.updatedAt);
-   return lead(tuning?'细则打磨':'线上题库',tuning?btn('RG-028 试评对照','example','outline','compare'):btn('按作答量查看','tune','outline','chart'),tuning?'优先看练习多的题。修订后保留旧版，已收录音仍按原版点评。':'考生与老师共用同一题库 · 仅上线题目可练习')+
-   `<section class="card dList"><div class="spread tools">${searchBox('搜题号、题干、来源或题型',query)}${choice(['全部','已上线','已下线'],state,'status')}</div>
+   return lead(tuning?'细则打磨':'线上题库',tuning?btn('RG-028 试评对照','example','outline','compare'):btn('按作答量查看','tune','outline','chart'),tuning?'优先看练习多的题。修订后保留旧版，已收录音仍按原版点评。':'考生与老师共用同一题库 · 真题 '+realN+' 道 · 变式题 '+varN+' 道')+
+   `<section class="card dList"><div class="spread tools">${searchBox('搜题号、真题/变式题、题干、来源或题型',query)}<div class="cluster gap6">${realN&&varN?choice(['全部来源','真题','变式题'],qKind,'qKind'):''}${choice(['全部','已上线','已下线'],state,'status')}</div></div>
     <div class="spread stTabs">${tabs(types,cat,'filter')}<span class="meta" id="stFound"></span></div>
     <div class="gridLine libRow gridHead"><span>题目</span><span class="lowKey">题型</span><span class="lowKey">状态</span><span>细则</span><span>作答</span><span></span></div>
-    ${rows.map(x=>`<button type="button" class="gridLine libRow" data-st="q:${E(x.id)}" data-find="${E([x.id,x.title,x.body,x.cat,x.source,x.refTitle].join(' '))}"><span><b>${E(x.topic)}</b><small>${E(x.id)} · ${E(x.challenge)}<span class="stMini"> · ${E(x.cat)}${x.live?'':' · 已下线'}</span></small></span><span class="lowKey">${E(x.cat)}</span><span class="lowKey">${online(x)}</span><span>V${E(x.version)}</span><span class="nums">${stat.get(x.id)||0}</span>${I('next',16)}</button>`).join('')}${noRows()}</section>`;
+    ${rows.map(x=>`<button type="button" class="gridLine libRow" data-st="q:${E(x.id)}" data-find="${E([x.id,x.title,x.body,x.cat,kindLabel(x),x.examMeta,x.subcat,x.source,x.refTitle].join(' '))}"><span><b class="stTopicLine">${kindTag(x)}${E(x.topic)}</b><small>${E(x.id)}${x.examMeta?' · '+E(x.examMeta):x.subcat?' · '+E(x.subcat):''} · ${E(x.challenge)}<span class="stMini"> · ${E(x.cat)}${x.live?'':' · 已下线'}</span></small></span><span class="lowKey">${E(x.cat)}</span><span class="lowKey">${online(x)}</span><span>V${E(x.version)}</span><span class="nums">${stat.get(x.id)||0}</span>${I('next',16)}</button>`).join('')}${noRows()}</section>`;
  }
  const currentRubric=()=>draft||q.rubric;
  const isPrototype=()=>q.version===1&&q.id==='RG-028'&&Array.isArray(q.rubric.trial);
@@ -283,20 +304,24 @@ window.startStudio = async function startStudio(ctx) {
  const old=()=>q.version!==latest();
  const modified=()=>draft&&JSON.stringify(draft)!==JSON.stringify(q.rubric);
  function ruleRows(a){
-   return `<section class="card rgRubric"><div class="spread cluster"><h3>${a.rules.length} 项观察点</h3>${old()?tag('练习估分 · 100 分制','gray'):btn('调整分值','weights','link','scale')}</div>
-     <p class="meta mt8">展开看各档依据。本版用于测试，未经正式考试校准。</p>
+   return `<section class="card rgRubric"><div class="spread cluster"><h3>${a.rules.length} 项观察点</h3>${old()?tag('练习估分 · 100 分制','gray'):`<div class="cluster gap6">${a.rules.length<8?btn('新增观察点','addRule','link','plus'):''}${btn('调整分值','weights','link','scale')}</div>`}</div>
+     <p class="meta mt8">展开看各档依据。AI 点评按 5 档（未体现 / 偏浅 / 基本到位 / 扎实具体 / 出彩）循证赋分。</p>
      ${a.rules.map((r,i)=>`<details class="rgRule" id="stRule${i}" ${i===selected?'open':''}><summary>
      ${badge(i)}<div class="grow"><h4>${E(r.title)}</h4><p>${E(r.brief)}</p></div><b>${r.weight} 分</b>${I('down',16)}
      </summary><div class="rgBands">${bands(r)}
-     <div class="spread">${btn('查看试评','focus:'+i,'link','book')}${old()?'':btn('修订本项','edit:'+i,'quiet','pen')}</div></div></details>`).join('')}</section>`;
+     <div class="spread cluster">${btn('查看试评','focus:'+i,'link','book')}${old()?'':`<div class="cluster gap6">${a.rules.length>3?btn('删除本项','delRule:'+i,'quiet'):''}${btn('修订本项','edit:'+i,'quiet','pen')}</div>`}</div></div></details>`).join('')}</section>`;
  }
  function sourceCard(x){
    let url='';try{const ref=new URL(x.sourceUrl);if(ref.protocol==='https:')url=ref.href}catch{}
-   return `<section class="card"><h3>题目来源</h3><p>${E(x.source)} · 非官方真题</p><p class="meta">题型参考 · ${E(x.refTitle)}</p>${url?`<a href="${E(url)}" class="link" target="_blank" rel="noopener noreferrer">查看参考来源 ${I('link',14)}</a>`:''}</section>`;
+   return `<section class="card"><div class="spread"><h3>题目来源</h3>${kindTag(x)}</div><p class="mt8">${E(x.source||kindLabel(x))}${x.examMeta?' · '+E(x.examMeta):''}</p>${x.subcat?`<p class="meta">细分题型 · ${E(x.subcat)}</p>`:''}${x.refTitle&&x.refTitle!==x.examMeta?`<p class="meta">参考备注 · ${E(x.refTitle)}</p>`:''}${url?`<a href="${E(url)}" class="link" target="_blank" rel="noopener noreferrer">查看参考来源 ${I('link',14)}</a>`:''}</section>`;
+ }
+ function redlineCard(a){
+   if(!Array.isArray(a.redlines)||!a.redlines.length)return '';
+   return `<section class="card stRedlines"><h3>本题红线 / 踩雷提醒</h3><ul>${a.redlines.map(v=>`<li>${E(v)}</li>`).join('')}</ul></section>`;
  }
  function rulesView(a){
    const n=records.filter(r=>r.qs.includes(q.id)).length;
-   return `<div class="dCols"><div class="col"><section class="card rgIdea"><div class="row">${I('target',19)}<h3>这道题要看什么</h3></div><p>${E(a.focus)}</p><details><summary>哪些答法也可以</summary><p>${E(a.boundary)}</p></details></section>${ruleRows(a)}</div>
+   return `<div class="dCols"><div class="col"><section class="card rgIdea"><div class="row">${I('target',19)}<h3>这道题要看什么</h3></div><p>${E(a.focus)}</p><details><summary>哪些答法也可以</summary><p>${E(a.boundary)}</p></details></section>${redlineCard(a)}${ruleRows(a)}</div>
     <aside class="col rgSide"><section class="card"><div class="spread"><h3>判分口径</h3>${old()?'':btn('修订口径','edit:all','link','pen')}</div>
     <p>${E(a.scoring)}</p><p>${E(a.decision)}</p></section>
     ${isPrototype()?`<section class="card"><h3>请老师确认</h3><ol>${a.review.map(v=>'<li>'+E(v)+'</li>').join('')}</ol>${btn('对照 72 分和 94 分','section:2','link','compare')}</section>`:''}
@@ -310,17 +335,17 @@ window.startStudio = async function startStudio(ctx) {
  function detail(){
    const proto=isPrototype(),a=currentRubric(),dirty=modified();
    return `<div class="rgPage">${back(origin==='audit'?'返回质检':origin==='tune'?'细则打磨':'线上题库','qback')}
-   ${lead(q.topic,online(findQ(q.id))+btn('查看题干','stem','outline sm','book')+btn('导出细则','export','outline sm','download'),[q.id,q.cat,q.challenge,(old()?'历史版 ':'')+'V'+q.version].join('　·　'))}
+   ${lead(q.topic,kindTag(q)+online(findQ(q.id))+btn('查看题干','stem','outline sm','book')+btn('导出细则','export','outline sm','download'),[q.id,q.cat,q.examMeta||q.subcat,q.challenge,(old()?'历史版 ':'')+'V'+q.version].filter(Boolean).join('　·　'))}
    ${dirty?`<div class="info spread cluster mb stDraft"><b>修订尚未发布 · 拟发布 V${q.version+1}</b><div class="actions">${btn('放弃修改','revert','quiet')}${btn('确认发版','publish','btn sm','upload')}</div></div>`:''}
    ${old()?`<div class="info spread cluster mb">正在查看历史版本，内容只读。${btn('查看最新 V'+latest(),'version:'+latest(),'link')}</div>`:''}
-   <div class="rgNav">${tabs(['评分细则',proto?'打磨过程':'判分边界',proto?'模拟试评':'试评', '版本记录'],section,'section')}<span class="meta">${q.version===1?'ChatGPT 起草 · 试用版':'教研修订 · 试用版'}</span></div>
+   <div class="rgNav">${tabs(['评分细则',proto?'打磨过程':'判分边界',proto?'模拟试评':'试评', '版本记录'],section,'section')}<span class="meta">${q.version===1?'考官初版 · V1':'教研修订 · V'+q.version}</span></div>
    ${section===3?historyView():section===2?(proto&&!dirty?trial(q.rubric):manualTrial(a)):section===1?(proto?processView(q.rubric):`<section class="card"><h3>哪些地方容易判错</h3><p class="meta mt8">不同说法也可能得分。先看考生做了什么，再对照示例。</p>${a.rules.map((r,i)=>`<article class="rgChange"><h4>${badge(i)}${E(r.title)}</h4><p>${E(r.allow)}</p>${quote('可接受的表达',r.example)}${btn('查看分档','rule:'+i,'link','book')}</article>`).join('')}</section>`):rulesView(a)}</div>`;
  }
  const mainFields=[['focus','这道题要看什么'],['boundary','哪些答法也可以'],['scoring','判分口径'],['decision','证据与边界']];
  function weights(){
    if(old())return;
    const a=currentRubric();
-   sheet('调整七项分值',`<p class="info">保持总分 100 分。每项必须为正偶数，半分档自动计算。</p>${a.rules.map((r,i)=>`<label class="stWeight"><span class="grow">${E(r.title)}</span><input id="sw${i}" type="number" min="2" max="88" step="2" value="${r.weight}"></label>`).join('')}<p id="swTotal" role="status" class="right mt8 blue">合计 100 分</p>`,btn('取消','close','outline')+btn('保存到当前草稿','saveWeights','btn'));
+   sheet('调整各项分值',`<p class="info">保持总分 100 分。每项为正整数，当前共 ${a.rules.length} 项。</p>${a.rules.map((r,i)=>`<label class="stWeight"><span class="grow">${E(r.title)}</span><input id="sw${i}" type="number" min="1" max="98" step="1" value="${r.weight}"></label>`).join('')}<p id="swTotal" role="status" class="right mt8 blue">合计 100 分</p>`,btn('取消','close','outline')+btn('保存到当前草稿','saveWeights','btn'));
    dialog.querySelectorAll('.stWeight input').forEach(el=>el.oninput=()=>{
      const sum=a.rules.reduce((n,_,i)=>n+Number($('sw'+i).value),0);
      $('swTotal').textContent='合计 '+sum+' 分';$('swTotal').classList.toggle('bad',sum!==100);
@@ -330,31 +355,67 @@ window.startStudio = async function startStudio(ctx) {
    if(old())return;
    const next=structuredClone(currentRubric());
    next.rules.forEach((r,i)=>r.weight=Number($('sw'+i).value));
-   if(next.rules.some(r=>!Number.isInteger(r.weight)||r.weight<=0||r.weight%2))return notify('每项分值请用正偶数',true);
+   if(next.rules.some(r=>!Number.isInteger(r.weight)||r.weight<=0))return notify('每项分值请用正整数',true);
    if(next.rules.reduce((sum,r)=>sum+r.weight,0)!==100)return notify('总分应为 100 分',true);
    draft=next;trialScores=[];close();draw(true);if(modified())notify('分值已暂存，请确认发版。');
  }
  function editFields(which){
    if(old())return;
-   const a=currentRubric(),all=which==='all',r=all?a:a.rules[+which];
-   sheet(all?'修订判分口径':'修订第 '+(+which+1)+' 项',
-    `<p class="meta">编辑会暂存于本页，确认发版后全员生效。请勿引用可识别考生的原话或信息。</p>${(all?mainFields:fields).map(([key,title])=>textField('stEdit'+key,title,r[key],key==='title'?80:1000,key==='title'?1:2)).join('')}`,
+   const a=currentRubric(),all=which==='all',adding=which==='new',r=adding?{title:'',brief:'',met:'',half:'',zero:'',allow:'',example:''}:all?a:a.rules[+which];
+   const redlineField=all?textField('stEditredlines','本题红线（每行一条，可选，最多 6 条）',(a.redlines||[]).join('\n'),1200,3,'例如：推诿甩锅、情绪化顶撞、违背原则底线'):'';
+   sheet(all?'修订判分口径':adding?'新增观察点':'修订第 '+(+which+1)+' 项',
+    `<p class="meta">编辑会暂存于本页，确认发版后全员生效。请勿引用可识别考生的原话或信息。</p>${(all?mainFields:fields).map(([key,title])=>textField('stEdit'+key,title,r[key],key==='title'?80:1000,key==='title'?1:2)).join('')}${redlineField}`,
     btn('取消','close','outline')+btn('保存到当前草稿','save:'+which,'btn'),true);
+ }
+ function rebalanceWeights(rules){
+   const n=rules.length;if(!n)return;
+   const sum=rules.reduce((s,r)=>s+(Number.isInteger(r.weight)&&r.weight>0?r.weight:1),0);
+   let rem=100;
+   rules.forEach((r,i)=>{
+     if(i===n-1){r.weight=Math.max(1,rem)}
+     else{
+       const w=Math.max(1,Math.min(rem-(n-1-i),Math.round((r.weight||10)*100/sum)));
+       r.weight=w;rem-=w;
+     }
+   });
+   const diff=100-rules.reduce((s,r)=>s+r.weight,0);
+   if(diff)rules[0].weight+=diff;
  }
  function saveFields(which){
    if(old())return;
-   const next=structuredClone(currentRubric()),all=which==='all',r=all?next:next.rules[+which];
+   const next=structuredClone(currentRubric()),all=which==='all',adding=which==='new';
+   if(adding&&next.rules.length>=8)return notify('最多设置 8 项观察点',true);
+   const r=adding?{weight:10}:all?next:next.rules[+which];
    for(const [k,t] of all?mainFields:fields){
      const el=$('stEdit'+k),v=el.value.trim();
      if(!v){el.focus();return notify('请补充'+t,true)}
      r[k]=v;
    }
-   draft=next;selected=all?1:+which;close();draw(true);
-   if(modified())notify('修改暂存于本页，请在顶部确认发版。');
+   if(all&&$('stEditredlines')){
+     const lines=$('stEditredlines').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+     if(lines.length>6)return notify('本题红线最多 6 条',true);
+     next.redlines=lines;
+   }
+   if(adding){
+     next.rules.push(r);
+     rebalanceWeights(next.rules);
+   }
+   draft=next;selected=all?0:adding?next.rules.length-1:+which;trialScores=[];close();draw(true);
+   if(modified())notify(adding?'已新增观察点并重算权重，请检查分值后发版。':'修改暂存于本页，请在顶部确认发版。');
+ }
+ function removeRule(idx){
+   if(old())return;
+   const next=structuredClone(currentRubric());
+   if(next.rules.length<=3)return notify('至少保留 3 项观察点',true);
+   if(!window.confirm('删除第 '+(idx+1)+' 项观察点「'+next.rules[idx].title+'」？剩余各项权重将自动折算为 100 分。'))return;
+   next.rules.splice(idx,1);
+   rebalanceWeights(next.rules);
+   draft=next;selected=Math.min(selected,next.rules.length-1);trialScores=[];draw(true);
+   notify('已删除并折算权重，请检查分值后发版。');
  }
  function exportRubric(){
   const a=currentRubric(),v=modified()?'V'+(q.version+1)+'-草稿':'V'+q.version;
-  const text=[q.id+'　'+q.title,q.cat+' · '+v+' · 测试用细则，未经正式考试校准',q.body,q.refTitle,'',a.focus,a.boundary,a.scoring,a.decision,...a.rules.flatMap((r,i)=>['',pad(i+1)+'　'+r.title+'（'+r.weight+' 分）',r.brief,...entries(r).map(([k,s])=>k+'　'+s)])].join('\n');
+  const text=[q.id+'　'+q.title,q.cat+' · '+kindMeta(q)+' · '+v,q.body,q.source||'','',a.focus,a.boundary,a.scoring,a.decision,...(a.redlines?.length?['','本题红线：',...a.redlines.map((s,i)=>(i+1)+'. '+s)]:[]),...a.rules.flatMap((r,i)=>['',pad(i+1)+'　'+r.title+'（'+r.weight+' 分）',r.brief,...entries(r).map(([k,s])=>k+'　'+s)])].join('\n');
   asFile(q.id+'-'+v+'.txt',text);
  }
 
@@ -478,11 +539,16 @@ window.startStudio = async function startStudio(ctx) {
  }
  function ruleEvidence(job,report){
    const criteria=list(report.rules);
-   return !criteria.length?'':`<details class="stAiSection"><summary>逐项核对细则 · V${E(historical.version)}</summary>
+   const is5=report.levelScale===5||criteria.some(r=>Number.isInteger(r.level)&&r.level>=3);
+   return !criteria.length?'':`<details class="stAiSection"><summary>逐项核对细则（${criteria.length} 项） · V${E(historical.version)}</summary>
     ${criteria.map(r=>{
-      const matched=historical.rubric.rules.findIndex(x=>x.title===r.name),rule=historical.rubric.rules[matched],good=Number.isInteger(r.level)&&r.level>=0&&r.level<=2;
-      const score=good&&rule?' · '+r.level*rule.weight/2+'/'+rule.weight:'';
-      return `<article class="stAiCriterion"><div class="spread cluster"><b>${E(r.name)}</b>${tag((good?labels[r.level]:'依据不足')+score,r.level===2?'good':'hot')}</div>
+      const matched=historical.rubric.rules.findIndex(x=>x.title===r.name),rule=historical.rubric.rules[matched];
+      const maxL=is5?4:2,good=Number.isInteger(r.level)&&r.level>=0&&r.level<=maxL;
+      const pts=good&&rule?Math.round(rule.weight*(is5?ratios5[r.level]:r.level/2)*10)/10:null;
+      const score=pts!=null?' · '+pts+'/'+rule.weight:'';
+      const label=good?(is5?labels5[r.level]:labels[r.level]):'依据不足';
+      const tint=good?(is5?tints5[r.level]:(r.level===2?'good':'hot')):'gray';
+      return `<article class="stAiCriterion"><div class="spread cluster"><b>${E(r.name)}</b>${tag(label+score,tint)}</div>
       <p class="txt mt8">${E(r.reason)}</p>${evidence(job,r.evidence)}
       ${rule?`<div class="spread cluster">${btn('查看当时分档','aiRubric:'+matched,'link','book')}${btn('修订对应细则','aiTune:'+matched,'quiet','pen')}</div>`:'<p class="meta mt8">名称与本版细则未完全对应，请人工核对。</p>'}</article>`;
     }).join('')}</details>`;
@@ -504,7 +570,13 @@ window.startStudio = async function startStudio(ctx) {
    const teacherBody=teacher?parseReview(teacher.text):null;
    const dims=list(report?.dimensions).filter(d=>Number.isInteger(d.level)&&d.level>=1&&d.level<=5);
    const teacherDims=Object.entries(teacherBody?.levels||{});
-   const compare=report?`<div class="stAiCompare">
+   const abnormal=report&&report.validity&&report.validity!=='normal';
+   const flags=list(report?.flags).filter(Boolean);
+   const alertInfo=abnormal?validityAlerts[report.validity]:null;
+   const aiAlert=report&&(abnormal||report.capReason||flags.length)?`<div class="stAiAlert ${abnormal?'severe':''}">
+     <div class="spread cluster"><b>${E(alertInfo?alertInfo[0]:'边界/限分触发')}</b>${flags.length?`<div class="cluster gap6">${flags.map(f=>tag(flagNames[f]||f,'warn')).join('')}</div>`:''}</div>
+     ${report.capReason||alertInfo?.[1]?`<p class="mt8">${E(report.capReason||alertInfo[1])}</p>`:''}</div>`:'';
+   const compare=report?`${aiAlert}<div class="stAiCompare">
       <div><div class="spread"><b>AI</b><strong>${E(modelScore)}</strong></div><p class="txt">${E(report.summary)}</p>
       ${dims.length?`<div class="cluster">${dims.map(d=>tag(d.name+' '+d.level+'/5')).join('')}</div>`:''}</div>
       <div><div class="spread"><b>老师</b><strong>${E(teacherScore)}</strong></div>
@@ -860,7 +932,7 @@ window.startStudio = async function startStudio(ctx) {
    if(sectionName==='consents'&&active())receipts=await api('/consents');else receipts=[];
    if(!preserve){
     if(sectionName==='qa'){qaQuery='';qaById='';qaMember='';check=0}
-    if(sectionName==='bank'||sectionName==='tune'){query='';cat=0;state=0}
+    if(sectionName==='bank'||sectionName==='tune'){query='';cat=0;state=0;qKind=0}
     if(sectionName==='feedback')kind=0;
     if(sectionName==='events')historyScope=0;
     memberQuery='';memberScope=0;memberPage=0;
@@ -956,11 +1028,12 @@ window.startStudio = async function startStudio(ctx) {
    case 'qback':return origin==='audit'?goR(record.id,current):go(origin==='tune'?'tune':'bank',true);
    case 'stem':case 'originalStem':{
      const x=k==='stem'?q:historical;
-     sheet(x.topic,`<p class="meta">${E(x.id)} · ${E(x.cat)} · ${E(x.challenge)}</p><p class="txt mt8">${E(x.body)}</p><p class="meta mt">原创仿写 · 题型参考 ${E(x.refTitle)}</p>`,btn('关闭','close','outline'),true);return;
+     sheet(x.topic,`<p class="meta">${E(x.id)} · ${E(x.cat)} · ${E(kindMeta(x))} · ${E(x.challenge)}</p><p class="txt mt8">${E(x.body)}</p><p class="meta mt">${E(x.source||kindLabel(x))}</p>`,btn('关闭','close','outline'),true);return;
    }
    case 'export':return exportRubric();
    case 'filter':cat=+b;break;
    case 'status':state=+b;break;
+   case 'qKind':qKind=+b;break;
    case 'section':section=+b;break;
    case 'version':return goQ(q.id,origin,+b);
    case 'probe':probe=+b;return draw(true);
@@ -973,6 +1046,8 @@ window.startStudio = async function startStudio(ctx) {
    case 'testScore':return updateScore(+b,+c,false);
    case 'resetTrial':trialScores=[];return draw(true);
    case 'edit':return editFields(b);
+   case 'addRule':return editFields('new');
+   case 'delRule':return removeRule(+b);
    case 'weights':return weights();
    case 'saveWeights':return saveWeights();
    case 'save':return saveFields(b);
@@ -980,7 +1055,8 @@ window.startStudio = async function startStudio(ctx) {
    case 'publish':{
      if(!modified()||old())return;
      const changes=draft.rules.flatMap((r,i)=>JSON.stringify(r)!==JSON.stringify(q.rubric.rules[i])?['第 '+(i+1)+' 项']:[]);
-     if(mainFields.some(([k])=>draft[k]!==q.rubric[k]))changes.unshift('判分口径');
+     if(draft.rules.length!==q.rubric.rules.length)changes.push('观察点数量（'+draft.rules.length+' 项）');
+     if(mainFields.some(([k])=>draft[k]!==q.rubric[k])||JSON.stringify(draft.redlines||[])!==JSON.stringify(q.rubric.redlines||[]))changes.unshift('判分口径');
      return confirm('发布 V'+(q.version+1)+' 细则',
      `<p class="info">${E(q.id)} · ${E(q.topic)}<br>修订了${E(changes.join('、'))}。${q.live?'后续作答将按新版点评。':'题目仍保持下线，重新上线后使用新版。'}历史录音保留原版本。</p>${textField('stNote','这次改了什么', '修订'+changes.join('、')+'的判分依据',500,2)}<p class="meta mt8">修订记录会长期保留，请勿写入考生个人信息。</p>`,'doPublish','发布 V'+(q.version+1));
    }
@@ -1017,8 +1093,8 @@ window.startStudio = async function startStudio(ctx) {
    case 'grade':return updateScore(+b,+c,true);
    case 'useScore':{
      if(reviewScores.includes(3))return notify('部分依据不足，建议只提交文字点评',true);
-     if(historical.rubric.rules.some((_,i)=>reviewScores[i]==null))return notify('请先完成七项判断',true);
-     $('stMark').value=historical.rubric.rules.reduce((s,r,i)=>s+r.weight*reviewScores[i]/2,0);
+     if(historical.rubric.rules.some((_,i)=>reviewScores[i]==null))return notify('请先完成全部 '+historical.rubric.rules.length+' 项判断',true);
+     $('stMark').value=Math.round(historical.rubric.rules.reduce((s,r,i)=>s+r.weight*reviewScores[i]/2,0));
      $('stMark').scrollIntoView({block:'center'});notify('已填入估分，核对后提交');return;
    }
    case 'review':{

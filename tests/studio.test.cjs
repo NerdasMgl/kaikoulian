@@ -12,7 +12,7 @@ function element(id){
   addEventListener(k,f){this[k]=f},querySelectorAll(){return []},querySelector(){return null},scrollIntoView(){},focus(){},value:'',checkValidity(){return true}};
 }
 async function boot(role='admin',hash='',active=true,fixture={}){
- const bank=rows.map(([id,cat,title,body,,,source,refTitle,,sourceUrl])=>({id,cat,title,body,source,refTitle,sourceUrl,live:true,version:1,updatedAt:now,topic:title.split('｜')[0],challenge:title.split('｜')[1]}));
+ const bank=rows.map(([id,cat,title,body,isReal,kind,source,refTitle,subcat,sourceUrl])=>({id,cat,title,body,isReal:Boolean(isReal),kind:kind||(isReal?'真题':'变式题'),source,refTitle,examMeta:refTitle||'',subcat:subcat||'',sourceUrl,live:true,version:1,updatedAt:now,topic:title.split('｜')[0],challenge:title.split('｜')[1]}));
  const question={...bank.find(x=>x.id==='RG-028'),rubric:structuredClone(prototype),history:[{version:1,at:now,by:malicious,note:malicious}]};
  const records=[{id:'r123',studentId:'learner',name:malicious,createdAt:now,mode:'mock',duration:670,
    qs:['RG-028','ZH-001','ZZ-033'],versions:[1,1,1],marks:[0,240,400],reviews:[],mime:'audio/webm',size:12345}];
@@ -101,8 +101,8 @@ async function boot(role='admin',hash='',active=true,fixture={}){
 test('工作台导航、真实题库与 RG-028 校准示例',async()=>{
  const {run,calls,contents,stub}=await boot();
  assert.match(contents(),/工作概览/);
- assert.equal((await run('bank')).match(/data-st="q:/g).length,300);
- assert.equal((await run('filter:3')).match(/data-st="q:/g).length,75);
+ assert.equal((await run('bank')).match(/data-st="q:/g).length,rows.length);
+ assert.equal((await run('filter:3')).match(/data-st="q:/g).length,rows.filter(x=>x[1]==='人际沟通').length);
  assert.match(await run('q:RG-028'),/7 项观察点/);
  await run('stem');await run('close');
  assert.match(await run('section:1'),/四处容易误判/);
@@ -127,7 +127,7 @@ test('从模拟试评直达、先修订草稿再发版、上下线确认',async(
  assert.match(await run('save:0'),/修订尚未发布/);
  await run('weights');
  prototype.rules.forEach((r,i)=>fill('sw'+i,r.weight));
- fill('sw0',1);await run('saveWeights',/正偶数/);
+ fill('sw0',0);await run('saveWeights',/正整数/);
  fill('sw0',14);await run('saveWeights',/100/);
  fill('sw1',16);await run('saveWeights');
  await run('publish');fill('stNote','检查分档');
@@ -204,7 +204,7 @@ test('第十天仍可回听和点评，结束确认与清理核验，重新开�
  assert.match(v,/已核验 · 均无残留/);assert.match(v,/录音文件/);
  assert.match(await run('refresh'),/已核验 · 均无残留/);
  assert.doesNotMatch(await run('invite'),/data-st="issue:student"/);
- assert.equal(((await run('bank')).match(/data-st="q:/g)||[]).length,300);
+ assert.equal(((await run('bank')).match(/data-st="q:/g)||[]).length,rows.length);
  assert.match(await run('q:RG-028'),/7 项观察点/);
  await run('edit:0');for(const [k,val] of Object.entries(prototype.rules[0]))fill('stEdit'+k,val);
  fill('stEditexample','新一轮开始前可修订。');await run('save:0');await run('publish');

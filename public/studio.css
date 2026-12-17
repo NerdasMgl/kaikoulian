@@ -198,3 +198,12 @@
 .stRuntime th:first-child{padding-left:0;text-align:left}
 .stRuntime thead th{color:var(--muted);font-size:13px;font-weight:500}
 @media(max-width:430px){.stRuntime table,.stRuntime thead th{font-size:12px}.stRuntime .spread{flex-wrap:wrap}}
+
+.work .stTopicLine{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.work .stTopicLine .tag{font-size:11px;padding:1px 7px;flex-shrink:0}
+.work .stRedlines{background:#fff8f6;border:1px solid #f4d6d1}
+.work .stRedlines h3{color:#a1352d}
+.work .stRedlines ul{margin:10px 0 0;padding-left:18px;color:#5a3734;line-height:1.8;font-size:14px}
+.work .stAiAlert{margin-top:14px;padding:12px 14px;border-radius:12px;background:#fff6eb;border:1px solid #f4d6b0;color:#8a4f12;font-size:14px;line-height:1.65}
+.work .stAiAlert.severe{background:#fff2f1;border-color:#f2c3bf;color:#a0332b}
+.work .stAiAlert p{margin:0;color:inherit}

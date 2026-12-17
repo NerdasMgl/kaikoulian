@@ -211,13 +211,13 @@ test('首次明确授权须核验说明和身份，学员只看到自己的作�
  await b.submit({studentId:a.uid},409);
  const id=await a.submit(),id2=await b.submit();
  const answer=await waitFor(a,id,'ready'),[ai]=answer.ai;
- assert.equal(ai.report.score,72);assert.equal(ai.report.rules.length,7);
+ assert.equal(ai.report.score,72);assert.equal(ai.report.rules.length,bank[0].rubric.rules.length);
  assert.equal(ai.segments[0].text,'模拟作答0');assert.equal(ai.reviewModel,'点评替身');
  assert.equal(ai.problem,undefined);assert.equal(ai.canRetry,undefined);
  assert.equal(calls.reviews.length,1);assert.equal(calls.speech.length,1);
  const input=calls.reviews[0];
  assert.deepEqual(Object.keys(input).sort(),['question','segments','signal']);
- assert.deepEqual(Object.keys(input.question).sort(),['body','id','rubric']);assert.equal(input.question.rubric.trial,undefined);
+ assert.deepEqual(Object.keys(input.question).sort(),['body','id','kind','rubric']);assert.equal(input.question.rubric.trial,undefined);
  assert.deepEqual(input.segments,ai.segments);assert.equal(JSON.stringify(input).includes(a.uid),false);
  assert.ok(Buffer.from(calls.speech[0].data).equals(wav));
  assert.deepEqual((await b('/records')).map(x=>x.id),[id2]);assert.deepEqual((await b('/records?id='+id2)).ai,[]);

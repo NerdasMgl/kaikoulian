@@ -32,7 +32,7 @@ test('逐条按提交版本的权重计分，原句证据和改写可无损还�
   assert.equal(options.headers.Authorization,'Bearer PRIVATE_KEY');
   assert.doesNotMatch(options.body,/PRIVATE_|reviewer|sourceUrl|history|trial|studentId/);
   assert.deepEqual(data.answer,segments.map(({id,text})=>({id,text})));
-  assert.equal(data.rules.length,7);assert.equal(body.thinking.type,'disabled');
+  assert.equal(data.rules.length,question.rubric.rules.length);assert.equal(body.thinking.type,'disabled');
   assert.equal(body.response_format.type,'json_object');
   return response(ai)
  });
@@ -51,16 +51,17 @@ test('逐条按提交版本的权重计分，原句证据和改写可无损还�
  assert.deepEqual(r.edits[2].parts.map(x=>x.kind),['delete'])
 });
 test('百炼兼容请求，转写缺失不给伪总分，空 JSON 只纠错一次',async()=>{
- const ai=sample();ai.rules[3]={n:4,level:null,reason:'转写缺失，依据不足。',evidence:[]};
+ const ai=sample();const idx=Math.min(3,ai.rules.length-1);const ruleN=ai.rules[idx].n;
+ ai.rules[idx]={n:ruleN,level:null,reason:'转写缺失，依据不足。',evidence:[]};
  let calls=0;
  const result=await run(async(_,o)=>{
   const body=JSON.parse(o.body);assert.equal(body.enable_thinking,false);assert.equal(body.thinking,undefined);
   return response(++calls===1?'   ':JSON.stringify(ai))
  },{config:{...config,url:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',model:'qwen-plus'}});
- assert.equal(calls,2);assert.equal(result.score,null);assert.equal(result.rules[3].level,null)
+ assert.equal(calls,2);assert.equal(result.score,null);assert.equal(result.rules[ruleN-1].level,null)
 });
 test('不存在的句子、错位细则、伪造原文和越界能力都不能写入报告',async()=>{
- for(const mutate of [a=>a.rules.pop(),a=>a.rules[0].n=1,a=>a.rules[6].evidence=[],a=>a.strengths[0].evidence=[1],a=>a.revisions[0].id=1,a=>a.revisions[0].id=42,a=>a.dimensions[0].level=9]){
+ for(const mutate of [a=>a.rules.pop(),a=>a.rules[0].n=1,a=>a.rules[a.rules.length-1].evidence=[],a=>a.strengths[0].evidence=[1],a=>a.revisions[0].id=1,a=>a.revisions[0].id=42,a=>a.dimensions[0].level=9]){
   let calls=0;const ai=sample();mutate(ai);
   await assert.rejects(run(async()=>{calls++;return response(ai)}),/COACH_/);
   assert.equal(calls,2)
@@ -93,4 +94,96 @@ test('上游暂时限流、超时和服务异常可与凭证错误区分',async(
  for(const [status,code] of [[429,'COACH_RATE_LIMIT'],[408,'COACH_TIMEOUT'],[503,'COACH_UPSTREAM'],[401,'COACH_HTTP_401']]){
   await assert.rejects(run(async()=>new Response('PRIVATE_KEY',{status})),{code,message:code})
  }
+});
+
+test('顶级考官 5 档赋分、动态 5 项观察点及红线边界封顶',async()=>{
+ const q5={
+  id:'ZH-999',cat:'综合分析',kind:'真题',title:'基层减负｜防形式主义',
+  body:'近年来部分基层单位在推进数字化政务过程中出现指尖上的形式主义，要求社区干部每日多平台重复填表打卡，群众线下办事反而无人接待。对此你怎么看？',
+  rubric:{
+   id:'ZH-999',
+   focus:'考察透过数字化表象看基层治理实效的站位与破局思维。',
+   boundary:'允许结合基层走访案例展开。',
+   scoring:'5 档赋分',decision:'严格循证',
+   redlines:['将数字化一棍子打死','推诿指责上级或基层干部懒政'],
+   rules:[
+    {title:'政治站位与破题定调',weight:20,brief:'b',met:'m',half:'h',zero:'z',allow:'a',example:'e'},
+    {title:'直击危害与群众痛点',weight:20,brief:'b',met:'m',half:'h',zero:'z',allow:'a',example:'e'},
+    {title:'深挖考核与权责成因',weight:25,brief:'b',met:'m',half:'h',zero:'z',allow:'a',example:'e'},
+    {title:'分类施策与平台整合',weight:20,brief:'b',met:'m',half:'h',zero:'z',allow:'a',example:'e'},
+    {title:'长效监督与回归服务',weight:15,brief:'b',met:'m',half:'h',zero:'z',allow:'a',example:'e'}
+   ]
+  }
+ };
+ const longSegs=[
+  {id:1,start:0,end:12,text:'指尖上的形式主义本质上是重留痕轻实效的政绩观错位，既消耗了基层干部精力，又让窗口群众办事遇冷。'},
+  {id:2,start:12,end:28,text:'究其根源，一是部门条块分割导致数据不互通，二是考核过度依赖线上打卡率而非群众满意度。'},
+  {id:3,start:28,end:45,text:'整改上应清理合并重复政务应用，推行一次采集多方共享，同时把群众办结体验纳入实绩考核，让干部回到一线服务。'}
+ ];
+ // 1) Normal 5-level scoring: [4, 3, 2, 1, 0] => 20*1 + 20*0.8 + 25*0.55 + 20*0.25 + 15*0 = 54.75 -> 55
+ const normalPayload={
+  validity:'normal',flags:[],capReason:'',
+  summary:'站位准确，能从政绩观和数据孤岛剖析问题。',
+  dimensions:[{name:'审题聚焦',level:4},{name:'原因拆解',level:3}],
+  rules:[
+   {n:1,level:4,evidence:[1],reason:'定调准确。'},
+   {n:2,level:3,evidence:[1],reason:'点出干部和群众两头受损。'},
+   {n:3,level:2,evidence:[2],reason:'提到条块分割和考核导向。'},
+   {n:4,level:1,evidence:[3],reason:'提出整合应用但缺落地责任主体。'},
+   {n:5,level:0,evidence:[],reason:'未展开长效监督机制。'}
+  ],
+  strengths:[{title:'破题精准',reason:'直指政绩观错位。',next:'可补充具体场景。',evidence:[1]}],
+  gaps:[{title:'对策偏宏观',reason:'缺少牵头部门与节点。',next:'明确政数局牵头清理清单。',evidence:[3]}],
+  revisions:[{id:3,after:'整改上应由政数部门牵头清理合并重复应用，建立数据共享清单。',reason:'补齐责任主体。'}]
+ };
+ const r1=await coach({question:q5,segments:longSegs,config,fetch:async(_,o)=>{
+  const data=JSON.parse(JSON.parse(o.body).messages[1].content);
+  assert.deepEqual(data.redlines,q5.rubric.redlines);
+  assert.equal(data.kind,'真题');
+  return response(normalPayload);
+ }});
+ assert.equal(r1.levelScale,5);
+ assert.equal(r1.validity,'normal');
+ assert.equal(r1.score,54.8);
+
+ // 2) Hard validity gate: abusive -> 0分, empty edits
+ const abusivePayload={
+  ...normalPayload,validity:'abusive',flags:[],capReason:'出现侮辱谩骂言辞',revisions:[],
+  strengths:[],gaps:[{title:'触发红线',reason:'言语失当。',next:'保持公职礼仪。',evidence:[1]}],
+  rules:normalPayload.rules.map(x=>({...x,level:0,evidence:[]}))
+ };
+ const r2=await coach({question:q5,segments:[{id:1,start:0,end:3,text:'这破题目真垃圾，考官都是傻瓜。'}],config,fetch:async()=>response(abusivePayload)});
+ assert.equal(r2.validity,'abusive');
+ assert.equal(r2.score,0);
+ assert.deepEqual(r2.edits,[]);
+
+ // 3) Deterministic copy_stem gate even if model over-scores
+ const copySegs=[{id:1,start:0,end:15,text:'近年来部分基层单位在推进数字化政务过程中出现指尖上的形式主义，要求社区干部每日多平台重复填表打卡，群众线下办事反而无人接待。'}];
+ const r3=await coach({question:q5,segments:copySegs,config,fetch:async()=>response({
+  ...normalPayload,strengths:[],gaps:[{title:'照搬题干',reason:'未展开。',next:'给出观点。',evidence:[1]}],revisions:[],
+  rules:normalPayload.rules.map(x=>({...x,level:4,evidence:[1]}))
+ })});
+ assert.equal(r3.validity,'copy_stem');
+ assert.ok(r3.score<=10);
+
+ // 4) Soft caps: soft_redline <= 45, generic_template <= 58, too_short <= 25 / <= 10
+ const rSoft=await coach({question:q5,segments:longSegs,config,fetch:async()=>response({
+  ...normalPayload,flags:['soft_redline'],capReason:'提出违规敷衍做法',
+  rules:normalPayload.rules.map(x=>({...x,level:4,evidence:[1]}))
+ })});
+ assert.equal(rSoft.score,45);
+ assert.equal(rSoft.capApplied,45);
+
+ const rTemplate=await coach({question:q5,segments:longSegs,config,fetch:async()=>response({
+  ...normalPayload,flags:['generic_template'],capReason:'套话偏重',
+  rules:normalPayload.rules.map(x=>({...x,level:4,evidence:[1]}))
+ })});
+ assert.equal(rTemplate.score,58);
+
+ const rShort=await coach({question:q5,segments:[{id:1,start:0,end:4,text:'我认为应该加强整改。'}],config,fetch:async()=>response({
+  ...normalPayload,strengths:[],gaps:[{title:'篇幅过短',reason:'未展开。',next:'分层作答。',evidence:[1]}],revisions:[],
+  rules:normalPayload.rules.map(x=>({...x,level:3,evidence:[1]}))
+ })});
+ assert.ok(rShort.flags.includes('too_short'));
+ assert.ok(rShort.score<=10);
 });

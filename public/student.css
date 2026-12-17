@@ -229,3 +229,10 @@ button.aiEdit:focus-visible{outline:2px solid currentColor}
 .studentApp .previewQuestion .blue{font-size:15px}
 .studentApp .answerBar .btn{width:100%;white-space:normal}
 .studentUpload button[hidden]{display:none}
+.studentApp .bankKindRow .switcher{width:100%}
+.studentApp .bankKindRow .switcher button{flex:1}
+.studentApp .item>.tag{flex-shrink:0}
+.studentApp .aiAlert{margin-top:12px;padding:12px 14px;border-radius:12px;background:#fff6eb;border:1px solid #f4d6b0;color:#8a4f12;font-size:14px;line-height:1.65}
+.studentApp .aiAlert.severe{background:#fff2f1;border-color:#f2c3bf;color:#a0332b}
+.studentApp .aiAlert b{font-weight:650}
+.studentApp .aiAlert p{margin:0;color:inherit}

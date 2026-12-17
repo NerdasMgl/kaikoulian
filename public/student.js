@@ -331,7 +331,7 @@ function active() {
     </header>
     <article class="card activeCard flow">
       <div class="spread">
-        <div class="row">${s.mock?'<strong>第 '+(s.i+1)+' 题</strong>':''}${tag(q.cat,tints[cats.indexOf(q.cat)]||'')}</div>
+        <div class="row gap6">${s.mock?'<strong>第 '+(s.i+1)+' 题</strong>':''}${tag(q.cat,tints[cats.indexOf(q.cat)]||'')}${kindTag(q)}</div>
         <span class="meta">思考与作答</span>
       </div>
       <h1 class="stemTitle">${E(q.title)}</h1>
@@ -811,8 +811,12 @@ const courseAction=(a,b,c,d)=>{
 };
 return {courseAction,coursePage};
 })();
+const isRealQ=q=>!!(q&&(q.isReal||q.kind==='真题'));
+const kindLabel=q=>isRealQ(q)?'真题':'变式题';
+const kindTag=q=>tag(kindLabel(q),isRealQ(q)?'hot':'');
+const kindMeta=q=>[kindLabel(q),q?.examMeta||q?.subcat||''].filter(Boolean).join(' · ');
 function suggestedQuestions(pool){
- const byType=cats.map(c=>pool.filter(q=>q.cat===c).sort((a,b)=>(Number(a.id.slice(-3))%5)-(Number(b.id.slice(-3))%5)||a.id.localeCompare(b.id)));
+ const byType=cats.map(c=>pool.filter(q=>q.cat===c).sort((a,b)=>(Number(b.isReal)-Number(a.isReal))||(Number(a.id.slice(-3))%5)-(Number(b.id.slice(-3))%5)||a.id.localeCompare(b.id)));
  const ordered=Array.from({length:Math.max(...byType.map(xs=>xs.length))},(_,i)=>byType.map(xs=>xs[i]).filter(Boolean)).flat();
  const first=ordered.findIndex(q=>q.id==='RG-028');
  if(first>0)ordered.unshift(...ordered.splice(first,1));
@@ -820,33 +824,37 @@ function suggestedQuestions(pool){
 }
 function home(){
  const pool=visible(),q=suggestedQuestions(pool)[db.idx%pool.length],today=new Date(),h=today.getHours(),d=today.getDay();
+ const realCount=pool.filter(isRealQ).length,varCount=pool.length-realCount;
  return `<main class="wide"><div class="hello spread"><h1>${h<6||h>=18?'晚上':h<12?'上午':'下午'}好，${E(me.name)}</h1><span class="muted small">${today.getMonth()+1} 月 ${today.getDate()} 日<span class="weekName">星期${'日一二三四五六'[d]}</span></span></div>
  <div class="homeGrid"><div class="col features">
- ${q?`<section class="hero">${art('mic','heroArt')}<div class="heroIn"><div class="eyebrow row gap6">单题练习</div><h2>${E(q.topic)}</h2><p class="focusline">${E(q.cat)} · ${E(q.challenge)}</p><div class="row heroBtns">${btn('开始练习','question:'+q.id,'btn lg','play')}${btn('换一题','change','swap','refresh')}</div></div></section>`:empty('还没有上线的题目')}
+ ${q?`<section class="hero">${art('mic','heroArt')}<div class="heroIn"><div class="eyebrow row gap6">单题练习 ${kindTag(q)}</div><h2>${E(q.topic)}</h2><p class="focusline">${E(q.cat)}${q.examMeta?' · '+E(q.examMeta):''} · ${E(q.challenge)}</p><div class="row heroBtns">${btn('开始练习','question:'+q.id,'btn lg','play')}${btn('换一题','change','swap','refresh')}</div></div></section>`:empty('还没有上线的题目')}
  <div class="twoModes"><button class="mode orange" data-a="mock">${art('timer')}<span><b>模拟考试</b><small>3 道题 · 15 分钟</small></span></button><button class="mode mint" data-a="go:basics">${art('book')}<span><b>基础入门</b><small>从审题到开口</small></span></button></div>
- <section class="card categories"><div class="spread"><h3>按题型练习</h3>${btn(pool.length+' 道题','bank:0','link')}</div><div class="catGrid">${cats.map((n,i)=>`<button data-a="bank:${i+1}"><span>${n}</span><small>${['讲清观点','把事办好','化解分歧','处置突发'][i]}</small></button>`).join('')}</div></section></div>
+ <section class="card categories"><div class="spread"><h3>按题型练习</h3>${btn(pool.length+' 道题','bank:0','link')}</div>${realCount&&varCount?`<p class="meta mt8">含 ${realCount} 道真题 · ${varCount} 道变式题</p>`:''}<div class="catGrid">${cats.map((n,i)=>`<button data-a="bank:${i+1}"><span>${n}</span><small>${['讲清观点','把事办好','化解分歧','处置突发'][i]}</small></button>`).join('')}</div></section></div>
  <div class="col features">${summary()}<section class="card recent"><div class="spread"><h3>最近练习</h3>${btn('全部记录','go:history','link')}</div>${db.records.slice(0,3).map(recRow).join('')||empty('在这里回顾作答')}</section></div></div></main>`
 }
 
 
-let term='',bankScroll=0,historyScroll=0,speed=0;
+let term='',kindFilter=0,bankScroll=0,historyScroll=0,speed=0;
 function rows() {
- const needle=term.trim().toLowerCase(),list=visible().filter(q=>(cat===0||(cat===5?db.star.includes(q.id):cats[cat-1]===q.cat))&&(!needle||[q.title,q.cat,q.id,q.body].join(' ').toLowerCase().includes(needle)));
- if(!list.length)return empty(needle?'没有找到相关题目':cat===5?'还没有收藏。点题目右上角的书签可以收藏。':'这个题型暂时没有可练题目')+'<div class="center">'+btn('查看全部题目','bank:0','minor sm')+'</div>';
+ const needle=term.trim().toLowerCase(),list=visible().filter(q=>(cat===0||(cat===5?db.star.includes(q.id):cats[cat-1]===q.cat))&&(kindFilter===0||(kindFilter===1?isRealQ(q):!isRealQ(q)))&&(!needle||[q.title,q.cat,q.id,q.body,kindLabel(q),q.examMeta,q.subcat].join(' ').toLowerCase().includes(needle)));
+ if(!list.length)return empty(needle?'没有找到相关题目':cat===5?'还没有收藏。点题目右上角的书签可以收藏。':'这个筛选条件下暂时没有可练题目')+'<div class="center">'+btn('查看全部题目','bank:0','minor sm')+'</div>';
  return list.map(q=>{
   const times=answers(q.id).length;
-  return listItem(q.title,q.id+' · '+q.cat+' · '+(times?'练过 '+times+' 次':'尚未练习'),'question:'+q.id+':bank','',(db.star.includes(q.id)?'<span class="marked">'+I('bookmark',16)+'</span>':'')+I('next',17));
+  const sub=[q.id,q.cat,q.examMeta||q.subcat,times?'练过 '+times+' 次':'尚未练习'].filter(Boolean).join(' · ');
+  return listItem(q.title,sub,'question:'+q.id+':bank',kindTag(q),(db.star.includes(q.id)?'<span class="marked">'+I('bookmark',16)+'</span>':'')+I('next',17));
  }).join('');
 }
 function bank(){
+ const pool=visible(),realCount=pool.filter(isRealQ).length,varCount=pool.length-realCount;
  queueMicrotask(()=>{
   const active=$('bankFilters')?.querySelector('.sel');if(!active)return;
   const strip=active.parentElement;
   strip.scrollLeft+=active.getBoundingClientRect().left-strip.getBoundingClientRect().left-(strip.clientWidth-active.offsetWidth)/2;
  });
  return wrap(subHead('单题题库','go:home',ib('refresh','refresh','刷新题库'))+
-  `<div class="card"><div class="searchBox row"><label for="qSearch">${I('search',19)}</label><input id="qSearch" type="search" aria-label="搜索题目" placeholder="输入题号、题名或题干" value="${E(term)}"></div>
-  <div id="bankFilters" class="mt mb">${tabs(['全部 '+visible().length,...cats,'收藏'],cat,'bank','chips')}</div><div id="questions">${rows()}</div></div>`);
+  `<div class="card"><div class="searchBox row"><label for="qSearch">${I('search',19)}</label><input id="qSearch" type="search" aria-label="搜索题目" placeholder="输入题号、真题/变式题、题名或题干" value="${E(term)}"></div>
+  ${realCount&&varCount?`<div class="mt8 bankKindRow">${tabs(['全部','真题 '+realCount,'变式题 '+varCount],kindFilter,'kindFilter','switcher')}</div>`:''}
+  <div id="bankFilters" class="mt mb">${tabs(['全部 '+pool.length,...cats,'收藏'],cat,'bank','chips')}</div><div id="questions">${rows()}</div></div>`);
 }
 const cacheHint=()=>window.uploadCache?'<p class="meta center mt8">交卷后，未确认的录音会尝试在本机加密暂存，最多 24 小时。提交成功或退出登录即清除。</p>':'';
 function question(){
@@ -855,10 +863,10 @@ function question(){
  const past=answers(q.id),saved=db.star.includes(q.id);
  return wrap(subHead('单题练习','backQuestion',ib('bookmark','star',saved?'取消收藏':'收藏题目',saved?'marked':''))+
   `<article class="card question">
-   <div class="spread"><div class="cluster gap6">${tag(q.cat,'gray')}<span class="meta">思考与作答共 4 分钟</span></div>
+   <div class="spread"><div class="cluster gap6">${tag(q.cat,'gray')}${kindTag(q)}<span class="meta">思考与作答共 4 分钟</span></div>
    ${btn('读题','speak:'+q.id,'link','sound','id="speakBtn"')}</div>
    <h1 class="stemTitle">${E(q.title)}</h1><p class="stem">${E(q.body).replaceAll(' ','<br><br>')}</p>
-   <div class="spread cluster mt"><span class="meta">${E(q.id)} · 原创仿写</span>
+   <div class="spread cluster mt"><span class="meta">${E(q.id)} · ${E(kindMeta(q))}</span>
    ${past.length?btn('同题记录 · '+past.length+' 次','same:'+q.id,'link','history'):''}</div>
   </article><div class="answerBar">
    ${btn('开始思考与作答','record','btn lg full','mic')}
@@ -887,7 +895,7 @@ function mockPreview(){
  return wrap(subHead('模考看题','mock',btn('朗读三题','readAll','link','sound','id="speakBtn"'))+
   '<p class="previewHint">本场共 3 题。现在可以看题、听题，尚未录音或计时。</p>'+
   examPaper.map((q,i)=>`<article class="card question previewQuestion">
-   <div class="row"><strong class="blue">第 ${i+1} 题</strong>${tag(q.cat,'gray')}</div>
+   <div class="row gap6"><strong class="blue">第 ${i+1} 题</strong>${tag(q.cat,'gray')}${kindTag(q)}</div>
    <h2 class="stemTitle">${E(q.title)}</h2><p class="stem">${E(q.body).replaceAll(' ','<br><br>')}</p></article>`).join('')+
   `<div class="answerBar">${btn('开始思考与作答','examStart','btn lg full','mic')}
   <p class="meta center mt8">开麦成功后开始计时，三题共 15 分钟。</p>${cacheHint()}</div>`);
@@ -1076,11 +1084,31 @@ function chooseDraft(i,n){
  block.querySelectorAll('[data-copy]').forEach(el=>el.hidden=Number(el.dataset.copy)!==n);
  block.querySelectorAll('.switcher button').forEach((el,k)=>{el.classList.toggle('sel',k===n);el.setAttribute('aria-pressed',String(k===n))});
 }
-function ruleReview(i,rows,lines){
+const ruleLevels5=['未体现','偏浅','基本到位','扎实具体','出彩'];
+const ruleTints5=['gray','warn','hot','good','good'];
+const validityAlerts={
+ abusive:['触发公职礼仪红线','作答包含侮辱谩骂或不当言辞，本次记 0 分。'],
+ political_redline:['触发政治/法治红线','作答触及重大原则底线，本次记 0 分。'],
+ copy_stem:['照搬题干未展开','作答与题干高度重合，缺少个人分析与对策，已触发限分。'],
+ off_topic:['明显跑题','作答未回应本题核心任务，本次记 0 分。'],
+ nonsense:['未形成有效作答','仅包含测试语音或敷衍内容，未实质作答，本次记 0 分。'],
+ prompt_injection:['检测到无效指令','作答包含试图干扰评分的指令，本次记 0 分。']
+};
+const flagNames={
+ soft_redline:'公职素养红线',too_short:'有效内容偏短',generic_template:'套话模板偏重',
+ repetitive:'反复车轱辘',role_mismatch:'角色视角错位',truncated:'中途断尾'
+};
+function ruleReview(i,rows,lines,scale){
  if(!asList(rows).length)return '';
- return `<details class="aiRules"><summary>查看逐项依据 ${I('down',16)}</summary>
- ${rows.map(x=>`<div class="aiObservation"><div class="spread"><h4>${E(x.name)}</h4>${[0,1,2].includes(x.level)?tag(['需改进','部分做到','做到'][x.level],['gray','hot','good'][x.level]):tag('依据不足','gray')}</div>
- <p class="txt">${E(x.reason)}</p>${evidence(i,x.evidence,lines)}</div>`).join('')}</details>`;
+ const is5=scale===5||rows.some(x=>x&&Number.isInteger(x.level)&&x.level>=3);
+ return `<details class="aiRules"><summary>查看逐项依据（${rows.length} 项） ${I('down',16)}</summary>
+ ${rows.map(x=>{
+  const badge=is5
+   ?([0,1,2,3,4].includes(x.level)?tag(ruleLevels5[x.level],ruleTints5[x.level]):tag('依据不足','gray'))
+   :([0,1,2].includes(x.level)?tag(['需改进','部分做到','做到'][x.level],['gray','hot','good'][x.level]):tag('依据不足','gray'));
+  return `<div class="aiObservation"><div class="spread"><h4>${E(x.name)}</h4>${badge}</div>
+ <p class="txt">${E(x.reason)}</p>${evidence(i,x.evidence,lines)}</div>`;
+ }).join('')}</details>`;
 }
 function teacherReview(v,i){
  if(!v)return '';
@@ -1101,18 +1129,25 @@ function autoPanel(ai,i,lines){
   ${working(ai)?'':btn('反馈处理问题','aiFlag:'+i,'link','message')}</section>`;
  }
  const dims=asList(notes.dimensions).filter(d=>d?.name&&Number.isInteger(d.level)&&d.level>=1&&d.level<=5);
+ const abnormal=notes.validity&&notes.validity!=='normal';
+ const flags=asList(notes.flags).filter(Boolean);
+ const alertInfo=abnormal?validityAlerts[notes.validity]:null;
+ const alertBox=(abnormal||notes.capReason||flags.length)?`<div class="aiAlert ${abnormal?'severe':''}">
+  <div class="spread cluster"><b>${E(alertInfo?alertInfo[0]:'评分边界提醒')}</b>${flags.length?`<div class="cluster gap6">${flags.map(f=>tag(flagNames[f]||f,'warn')).join('')}</div>`:''}</div>
+  ${notes.capReason||alertInfo?.[1]?`<p class="mt8">${E(notes.capReason||alertInfo[1])}</p>`:''}</div>`:'';
  return `<section class="card aiSummary"><div class="spread cluster">
- <h3>${I('sparkles',19)} AI 点评</h3>${validScore(notes.score)?tag('练习估分 '+notes.score+' / 100'):tag('依据不足，不计总分','gray')}</div>
+ <h3>${I('sparkles',19)} AI 点评</h3>${validScore(notes.score)?tag('练习估分 '+notes.score+' / 100',abnormal?'warn':''):tag('依据不足，不计总分','gray')}</div>
+ ${alertBox}
  <p class="txt mt8">${E(notes.summary)}</p>
  ${dims.length?`<div class="cluster gap6 mt8">${dims.map(x=>tag(x.name+' '+x.level+'/5','gray')).join('')}</div>`:''}
- ${ruleReview(i,notes.rules,lines)}
+ ${ruleReview(i,notes.rules,lines,notes.levelScale)}
  <div class="spread cluster mt8"><span class="meta">AI 生成，仅供练习参考</span>${btn('反馈 AI 点评','aiFlag:'+i,'link','message')}</div>
  ${meta?`<p class="meta aiModels">${E(meta)}</p>`:''}</section>
  ${insight(i,notes.strengths,lines,true)}${insight(i,notes.gaps,lines,false)}${rewrite(i,lines,notes)}`;
 }
 function reportPart(r,i){
  const qid=r.qs[i],q=Q(qid),v=r.reviews.find(x=>x.qid===qid),ai=autoReview(r,qid),lines=sentences(ai,r);
- return `<section class="card aiAnswer"><div class="spread">${tag(r.mode==='mock'?'第 '+(i+1)+' 题':q?.cat||'单题','gray')}${btn('查看题干','stem:'+i,'link','file')}</div>
+ return `<section class="card aiAnswer"><div class="spread"><div class="cluster gap6">${tag(r.mode==='mock'?'第 '+(i+1)+' 题':q?.cat||'单题','gray')}${q?kindTag(q):''}</div>${btn('查看题干','stem:'+i,'link','file')}</div>
  <h3>${E(q?.title||qid)}</h3>
  ${lines.length?`<div class="spread cluster aiTranscriptHead"><h4>我的回答</h4><span class="meta">点原句回听 · 自动转写可能有误</span></div>
  <div class="aiTranscript">${lines.map(s=>playLine(i,s)).join('')}</div>`:''}
@@ -1590,7 +1625,7 @@ async function showStem(i){
  const r=R(reportId),id=r?.qs[i],v=r?.versions[i];if(!id)return;
  const q=Q(id)?.version===v?Q(id):await window.api('/questions/'+encodeURIComponent(id)+'?version='+encodeURIComponent(v));
  if(!live||page!=='report'||r.id!==reportId)return;
- sheet(q.title,`<p class="meta">${E(q.id)} · ${E(q.cat)} · V${E(v)}</p><p class="txt mt8">${E(q.body).replaceAll(' ','<br><br>')}</p>`,btn('回到复盘','close'));
+ sheet(q.title,`<p class="meta">${E(q.id)} · ${E(q.cat)} · ${E(kindMeta(q))} · V${E(v)}</p><p class="txt mt8">${E(q.body).replaceAll(' ','<br><br>')}</p>`,btn('回到复盘','close'));
 }
 async function refresh(initial=false){
  if(loading||session||submission||awaitingStart)return;
@@ -1642,7 +1677,8 @@ async function action(a,b,c){
   case 'point':focusPoint=Number(b);render(true);return;
   case 'mock':return go('mock');
   case 'change':if(db.qs.length<2)return toast('暂时没有其他题目');db.idx=(db.idx+1)%db.qs.length;render(true);return;
-  case 'bank':if(page!=='bank'||b==='0')term='';cat=Number(b);bankScroll=0;return go('bank');
+  case 'bank':if(page!=='bank'||b==='0'){term='';if(b==='0')kindFilter=0}cat=Number(b);bankScroll=0;return go('bank');
+  case 'kindFilter':kindFilter=Number(b);bankScroll=0;return render(true);
   case 'question':
    if(!canPractise(Q(b)))return toast('这道题已下架，请重新选题');
    if(page==='bank')bankScroll=window.scrollY;

@@ -280,7 +280,7 @@ function start(conf,bank=loadBank(),clock=Date.now){
    if(body.recordId)need(get('SELECT 1 FROM records r,json_each(r.qs) j WHERE r.id=? AND j.value=?',body.recordId,q),'质检样本与题目不符');
    try{validRubric(body.rubric,q)}catch(e){fail(400,e.message)}
    const next=cur.version+1;
-   const content=Object.fromEntries(['id','focus','boundary','scoring','decision','rules'].map(k=>[k,body.rubric[k]]));
+   const content=Object.fromEntries(['id','focus','boundary','scoring','decision','redlines','rules'].filter(k=>body.rubric[k]!==undefined).map(k=>[k,body.rubric[k]]));
    tx(()=>{
     run('INSERT INTO rubrics VALUES(?,?,?,?,?,?)',q,next,JSON.stringify(content),clock(),u.name,note);
     run('UPDATE questions SET version=?,updatedAt=? WHERE id=?',next,clock(),q);

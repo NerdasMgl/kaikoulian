@@ -66,14 +66,15 @@ function fixture(userAgent=''){
  return {...context.test,elements,user,context,uploads,feedback,records,ticks,view:()=>elements.root.innerHTML,
   granted:()=>granted,deny:v=>{deny=v},advance:ms=>{clock+=ms},load:()=>context.startStudent(user)};
 }
-test('学员同意及点击后才请求录音，首页、300 题和五门课程可访问',async()=>{
+test('学员同意及点击后才请求录音，首页、全部题目和五门课程可访问',async()=>{
  const {context,user,load,view,granted,action,elements}=fixture();
  await context.startStudent({...user,acceptedAt:null});assert(!view());
  await context.startStudent({...user,role:'teacher'});assert(!view());
- await load();assert(view().includes('300 道题'));assert(!view().includes('<script>'));
+ await load();assert(view().includes(questions.length+' 道题'));assert(!view().includes('<script>'));
+ const expected=[questions.length,...['综合分析','组织管理','人际沟通','应急应变'].map(c=>questions.filter(q=>q.cat===c).length),0];
  for(let i=0;i<=5;i++){
   await action('bank',String(i));assert(view().includes('单题题库'));
-  assert.equal((view().match(/data-a="question:/g)||[]).length,[300,75,75,75,75,0][i]);
+  assert.equal((view().match(/data-a="question:/g)||[]).length,expected[i]);
  }
  await action('go','basics');assert(view().includes('课程目录'));
  for(let c=0;c<5;c++){
@@ -114,7 +115,7 @@ test('单题拒绝权限不计时，断网可用相同编号重传，服务器�
 // Find complete stems in the rendered order without reading the implementation's
 // tentative question list. Seeing three headings alone is not a preview.
 function shownStems(html){
- const plain=html.replace(/<[^>]*>|\s/g,'');
+ const plain=html.replace(/<[^>]*>|\s/g,'').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
  return questions.map(q=>({id:q.id,pos:plain.indexOf(q.body.replace(/\s/g,''))}))
   .filter(q=>q.pos!==-1).sort((a,b)=>a.pos-b.pos).map(q=>q.id);
 }

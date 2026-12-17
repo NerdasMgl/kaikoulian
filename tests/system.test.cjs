@@ -2,17 +2,23 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {start}=require('../server.cjs'),{loadBank}=require('../lib/bank.cjs'),{token,hash,openDb,buildNotice,id}=require('../lib/store.cjs');
 const bank=loadBank();
-test('题号、题干、题型及七项细则完整，保留 RG-028 试评依据',()=>{
+test('题号、题干、题型、真题/变式题标识及顶级考官细则完整',()=>{
  const src=require('../data/bank.json');
- assert.equal(bank.length,300);
+ assert.equal(bank.length,425);
+ assert.equal(bank.filter(x=>x.isReal).length,75);
+ assert.equal(bank.filter(x=>!x.isReal).length,350);
  for(let [i,q] of bank.entries()){
   assert.equal(q.body,src[i][3]);assert.equal(q.id,src[i][0]);
+  assert.ok(q.rubric.rules.length>=3&&q.rubric.rules.length<=8);
+  assert.ok(Array.isArray(q.rubric.redlines)&&q.rubric.redlines.length>=1);
   for(let v of q.rubric.rules){assert.notEqual(v.met,v.half);assert.notEqual(v.half,v.zero)}
  }
- for(let group of Object.values(Object.groupBy(bank,x=>x.cat)))assert.equal(group.length,75);
- assert.equal(new Set(bank.map(q=>q.rubric.rules.map(r=>r.example).join('|'))).size,300);
- const r=bank.find(x=>x.id==='RG-028').rubric;
- for(const upgrade of [false,true])assert.equal(r.trial.reduce((s,t,i)=>s+r.rules[i].weight*(upgrade&&t[4]?2:t[0])/2,0),upgrade?94:72);
+ const grouped=Object.groupBy(bank,x=>x.cat);
+ assert.equal(grouped['综合分析'].length,219);
+ assert.equal(grouped['组织管理'].length,83);
+ assert.equal(grouped['人际沟通'].length,63);
+ assert.equal(grouped['应急应变'].length,60);
+ assert.equal(new Set(bank.map(q=>q.rubric.rules.map(r=>r.example).join('|'))).size,425);
 });
 test('真实 HTTP 联测，从发码、同意、录音、分权、版本到撤回、批次清理及上线检查',async t=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'kkl-test-'));
@@ -83,7 +89,7 @@ test('真实 HTTP 联测，从发码、同意、录音、分权、版本到撤�
  await c('/consent',yes);now+=200;await c('/consent',yes);
  const m=await other.login(sc);assert.equal(m.user.acceptedAt,now-200);assert.equal((await a('/consents')).length,1);
  await d.login(dc);await d('/consent',yes);await c('/invite',{role:'student',count:1},403);
- assert.equal((await c('/questions')).length,300);const q=await b('/questions/RG-028');assert.equal(q.version,1);
+ assert.equal((await c('/questions')).length,bank.length);const q=await b('/questions/RG-028');assert.equal(q.version,1);
  assert.ok(!(await c('/questions/RG-028')).rubric);
  const blob=Buffer.alloc(16044);blob.write('RIFF');blob.writeUInt32LE(16036,4);blob.write('WAVEfmt ',8);blob.writeUInt32LE(16,16);blob.writeUInt16LE(1,20);blob.writeUInt16LE(1,22);blob.writeUInt32LE(8000,24);blob.writeUInt32LE(16000,28);blob.writeUInt16LE(2,32);blob.writeUInt16LE(16,34);blob.write('data',36);blob.writeUInt32LE(16000,40);
  for(let i=0;i<8000;i++)blob.writeInt16LE(Math.round(6000*Math.sin(i*2*Math.PI*440/8000)),44+2*i);
@@ -106,7 +112,7 @@ test('真实 HTTP 联测，从发码、同意、录音、分权、版本到撤�
  assert.equal((await c('/questions')).find(x=>x.id===q.id).version,2);
  assert.equal((await b('/questions/'+q.id+'?version=1')).rubric.focus,q.rubric.focus);
  assert.equal((await c('/records'))[0].versions[0],1);
- await a('/questions/'+q.id+'/live',{version:2,live:false});assert.equal((await c('/questions')).length,299);
+ await a('/questions/'+q.id+'/live',{version:2,live:false});assert.equal((await c('/questions')).length,bank.length-1);
  assert.equal((await b('/questions')).find(x=>x.id===q.id).live,false);
  assert.ok(!(await c('/questions')).some(x=>x.id===q.id));
  assert.equal((await c('/questions/'+q.id+'?version=1')).version,1);
@@ -117,7 +123,7 @@ test('真实 HTTP 联测，从发码、同意、录音、分权、版本到撤�
  await close();app=start({...conf,endAt:now+60*DAY,contact:'new@example.invalid'},bank,()=>now);await listen();
  const day8=await c('/me');
  assert.equal(day8.active,true);assert.equal(day8.endAt,opening.endAt);assert.equal(day8.notice.hash,notice.hash);
- assert.equal((await c('/questions')).length,300);
+ assert.equal((await c('/questions')).length,bank.length);
  assert.deepEqual(await b('/audio/'+id),blob);
  const calendar=await b('/summary');assert.equal(calendar.days.length,9);assert.equal(calendar.days[0].records,2);
  assert.equal(calendar.days.at(-1).day,'2026-12-26');assert.equal(calendar.contact,conf.contact);
@@ -159,7 +165,7 @@ test('真实 HTTP 联测，从发码、同意、录音、分权、版本到撤�
  for(const table of ['feedback','records','audio','reviews','consents','events'])assert.equal(app.store.get('SELECT count(*) n FROM '+table).n,0);
  assert.equal(app.store.get("SELECT count(*) n FROM members WHERE role='student'").n,0);
  assert.equal(app.store.get("SELECT count(*) n FROM sessions").n,2);
- assert.equal(app.store.get('SELECT count(*) n FROM questions').n,300);
+ assert.equal(app.store.get('SELECT count(*) n FROM questions').n,bank.length);
  assert.equal((await b('/questions/'+q.id)).version,2);
  assert.equal((await a('/me')).user.role,'admin');
  await a('/invite',{role:'student',count:1},409);
@@ -209,5 +215,5 @@ test('原固定截止批次迁移时保留原说明、原承诺，重启不重�
  assert.equal(store.get('SELECT COUNT(*) n FROM audio').n,0);
  assert.equal(store.begin(legacy.endAt+1,legacy).endAt,null);
  assert.equal(store.notice().endAt,null);
- assert.equal(store.get('SELECT COUNT(*) n FROM questions').n,300);
+ assert.equal(store.get('SELECT COUNT(*) n FROM questions').n,bank.length);
 });
