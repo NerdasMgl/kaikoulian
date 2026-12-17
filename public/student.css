@@ -243,3 +243,5 @@ button.aiEdit:focus-visible{outline:2px solid currentColor}
 .studentApp .recScore.good{background:#e4f7ef;color:#0a7558}
 .studentApp .recScore.hot{background:#fff2df;color:#a45811}
 .studentApp .recScore.warn{background:#ffefee;color:#b2372f}
+.studentApp .aiDelivery{margin-top:12px;padding:11px 14px;border-radius:12px;background:#f5f8fd;border:1px solid #e2eaf6}
+.studentApp .aiDelivery .txt{font-size:14px;line-height:1.7;color:#344a6b}

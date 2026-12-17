@@ -187,3 +187,75 @@ test('顶级考官 5 档赋分、动态 5 项观察点及红线边界封顶',asy
  assert.ok(rShort.flags.includes('too_short'));
  assert.ok(rShort.score<=10);
 });
+
+test('答题时长、语速与语气助词/口头禅精准识别，1 分钟短答触发控时提醒与限分',async()=>{
+ const {analyzeFillers}=require('../lib/coach.cjs');
+ // 1) 精准识别语气词与口头禅，不误伤“金额、额外”等正常词
+ const fillerStats=analyzeFillers([
+  {id:1,start:0,end:15,text:'嗯，各位考官好，关于这笔金额和额外补贴的问题，呃，我谈几点看法。'},
+  {id:2,start:16,end:35,text:'然后我觉得首先要核实情况，然后就是说要加强监管，然后还要建立机制，啊，然后做好反馈，就是说落到实处。'}
+ ],52);
+ assert.equal(fillerStats.hesitationCount,3); // 嗯 + 呃 + 啊，不含“金额/额外”的额
+ assert.equal(fillerStats.items.find(x=>x.word==='然后').count,4);
+ assert.equal(fillerStats.items.find(x=>x.word==='就是说').count,2);
+ assert.equal(fillerStats.items.find(x=>x.word==='额'),undefined);
+ assert.equal(fillerStats.heavy,true);
+
+ // 2) 综合分析仅开口 52 秒且含高频口头禅 -> duration_short + filler_heavy + 分数封顶 <= 68
+ const qZh={
+  id:'ZH-888',cat:'综合分析',kind:'真题',title:'基层治理｜时长测试',
+  body:'近年来部分社区推进互助养老服务但群众参与度不高，对此你怎么看？',
+  rubric:{
+   id:'ZH-888',focus:'考察分析与落地能力',boundary:'允许多路径',scoring:'5档',decision:'循证',
+   redlines:['空喊口号'],
+   rules:[
+    {title:'破题定调',weight:25,brief:'b',met:'m',half:'h',zero:'z',allow:'a',example:'e'},
+    {title:'原因剖析',weight:25,brief:'b',met:'m',half:'h',zero:'z',allow:'a',example:'e'},
+    {title:'对策落地',weight:25,brief:'b',met:'m',half:'h',zero:'z',allow:'a',example:'e'},
+    {title:'长效保障',weight:25,brief:'b',met:'m',half:'h',zero:'z',allow:'a',example:'e'}
+   ]
+  }
+ };
+ const oneMinSegs=[
+  {id:1,start:10,end:32,text:'嗯，互助养老是个好探索，呃，然后目前参与度低主要是大家担心安全责任不清，然后缺乏激励机制。'},
+  {id:2,start:36,end:62,text:'然后我建议由社区牵头明确权责清单，啊，然后引入时间银行积分兑换服务，提高大家参与积极性。'}
+ ];
+ const payloadResp={
+  validity:'normal',flags:[],capReason:'',
+  deliveryComment:'有效开口仅 00:52，明显短于综合分析建议的 2分30秒–3分30秒，导致剖析偏浅；且多次出现“然后”和“嗯/呃”，建议用序数词衔接。',
+  summary:'方向正确但展开明显不足。',
+  dimensions:[{name:'审题聚焦',level:3}],
+  rules:[1,2,3,4].map(n=>({n,level:4,evidence:[1,2],reason:'提到要点。'})),
+  strengths:[{title:'抓到权责问题',reason:'指出安全顾虑。',evidence:[1],next:'展开保险兜底方案。'}],
+  gaps:[{title:'展开不够充分',reason:'时长过短缺少细节。',evidence:[2],next:'补充具体落地分工。'}],
+  revisions:[{id:1,after:'互助养老是值得肯定的探索，当前参与度不高主要源于安全权责不清与激励不足。',reason:'删去“嗯、呃、然后”等口语填充词。'}]
+ };
+ const rShort=await coach({question:qZh,segments:oneMinSegs,config,fetch:async(_,o)=>{
+  const sent=JSON.parse(JSON.parse(o.body).messages[1].content);
+  assert.equal(sent._delivery,undefined);
+  assert.equal(sent.delivery.speakingSeconds,52);
+  assert.equal(sent.delivery.paceStatus,'severe_short');
+  assert.equal(sent.delivery.longPauses,1);
+  assert.ok(sent.delivery.fillers.some(x=>x.word==='然后'&&x.count===4));
+  return response(payloadResp);
+ }});
+ assert.ok(rShort.flags.includes('duration_short'));
+ assert.ok(rShort.flags.includes('filler_heavy'));
+ assert.equal(rShort.score,68);
+ assert.equal(rShort.delivery.speakingSeconds,52);
+ assert.equal(rShort.delivery.longPauses,1);
+ assert.match(rShort.delivery.comment,/00:52/);
+
+ // 3) 2 分 45 秒黄金时长且无口头禅 -> 不触发限分
+ const goodSegs=[
+  {id:1,start:5,end:85,text:'社区互助养老通过低龄老人帮扶高龄老人，精准回应了基层居家养老照护人手不足的痛点，既减轻家庭照护负担，又让低龄老人发挥余热。当前参与度不高，一方面是安全权责边界模糊，帮扶者担心出现意外扯皮；另一方面是缺乏持续激励和专业培训，难以单靠热情维系。'},
+  {id:2,start:86,end:170,text:'破解这一困境需要社区、物业和民政部门协同发力。第一，由社区牵头制定服务负面清单，明确陪医买菜等轻劳务边界，并联合民政部门为结对老人统一购买意外保险兜底。第二，推行时间银行积分制，低龄老人的服务时长可兑换未来照护服务或社区生活物资，定期开展志愿表彰，让互助养老从零散自发走向规范长效。'}
+ ];
+ const rGood=await coach({question:qZh,segments:goodSegs,config,fetch:async()=>response({
+  ...payloadResp,deliveryComment:'有效开口 02:45，处于综合分析黄金区间，语速平稳，无明显口头禅。'
+ })});
+ assert.equal(rGood.delivery.paceStatus,'good');
+ assert.equal(rGood.flags.includes('duration_short'),false);
+ assert.equal(rGood.flags.includes('filler_heavy'),false);
+ assert.equal(rGood.score,100);
+});

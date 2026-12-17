@@ -1111,9 +1111,30 @@ const validityAlerts={
  prompt_injection:['检测到无效指令','作答包含试图干扰评分的指令，本次记 0 分。']
 };
 const flagNames={
- soft_redline:'公职素养红线',too_short:'有效内容偏短',generic_template:'套话模板偏重',
- repetitive:'反复车轱辘',role_mismatch:'角色视角错位',truncated:'中途断尾'
+ soft_redline:'公职素养红线',too_short:'有效内容偏短',duration_short:'作答时长偏短',filler_heavy:'语气词/口头禅偏多',
+ generic_template:'套话模板偏重',repetitive:'反复车轱辘',role_mismatch:'角色视角错位',truncated:'中途断尾'
 };
+const paceLabels={severe_short:'明显偏短',short:'略偏短',good:'时长适中',long:'偏长'};
+const paceTints={severe_short:'warn',short:'hot',good:'good',long:'hot'};
+const rateLabels={slow:'偏慢',good:'语速适中',fast:'偏快'};
+function deliveryCard(d){
+ if(!d||typeof d!=='object')return '';
+ const chips=[];
+ if(Number.isFinite(d.speakingSeconds)){
+  const pl=paceLabels[d.paceStatus]||'';
+  chips.push(tag('开口 '+fmt(d.speakingSeconds)+(pl?' · '+pl:''),paceTints[d.paceStatus]||'gray'));
+ }
+ if(d.targetLabel)chips.push(`<span class="meta">建议 ${E(d.targetLabel)}</span>`);
+ if(Number.isFinite(d.charsPerMin)){
+  const rl=rateLabels[d.rateStatus]||'';
+  chips.push(tag('语速 '+d.charsPerMin+' 字/分'+(rl&&d.rateStatus!=='good'?' · '+rl:''),d.rateStatus==='good'?'gray':'hot'));
+ }
+ if(d.longPauses>0)chips.push(tag('长停顿 '+d.longPauses+' 次','hot'));
+ const fillers=asList(d.fillers).filter(x=>x?.word&&x.count>0);
+ if(fillers.length)chips.push(tag('口语词：'+fillers.map(x=>x.word+' ×'+x.count).join('、'),'hot'));
+ if(!chips.length&&!d.comment)return '';
+ return `<div class="aiDelivery"><div class="cluster gap6">${chips.join('')}</div>${d.comment?`<p class="txt mt8">${E(d.comment)}</p>`:''}</div>`;
+}
 function ruleReview(i,rows,lines,scale){
  if(!asList(rows).length)return '';
  const is5=scale===5||rows.some(x=>x&&Number.isInteger(x.level)&&x.level>=3);
@@ -1155,6 +1176,7 @@ function autoPanel(ai,i,lines){
  <h3>${I('sparkles',19)} AI 点评</h3>${validScore(notes.score)?tag('练习估分 '+notes.score+' / 100',abnormal?'warn':''):tag('依据不足，不计总分','gray')}</div>
  ${alertBox}
  <p class="txt mt8">${E(notes.summary)}</p>
+ ${deliveryCard(notes.delivery)}
  ${dims.length?`<div class="cluster gap6 mt8">${dims.map(x=>tag(x.name+' '+x.level+'/5','gray')).join('')}</div>`:''}
  ${ruleReview(i,notes.rules,lines,notes.levelScale)}
  <div class="spread cluster mt8"><span class="meta">AI 生成，仅供练习参考</span>${btn('反馈 AI 点评','aiFlag:'+i,'link','message')}</div>

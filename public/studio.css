@@ -226,3 +226,5 @@
 .work .stQaScore.good{background:#e4f7ef;color:#0a7558}
 .work .stQaScore.hot{background:#fff2df;color:#a45811}
 .work .stQaScore.warn{background:#ffefee;color:#b2372f}
+.work .stAiDelivery{margin-top:12px;padding:11px 14px;border-radius:12px;background:#f5f8fd;border:1px solid #e2eaf6}
+.work .stAiDelivery .txt{font-size:14px;line-height:1.7;color:#344a6b}

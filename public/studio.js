@@ -74,9 +74,30 @@ window.startStudio = async function startStudio(ctx) {
   prompt_injection:['检测到无效指令','作答包含试图干扰评分的指令，本次记 0 分。']
  };
  const flagNames={
-  soft_redline:'公职素养红线',too_short:'有效内容偏短',generic_template:'套话模板偏重',
-  repetitive:'反复车轱辘',role_mismatch:'角色视角错位',truncated:'中途断尾'
+  soft_redline:'公职素养红线',too_short:'有效内容偏短',duration_short:'作答时长偏短',filler_heavy:'语气词/口头禅偏多',
+  generic_template:'套话模板偏重',repetitive:'反复车轱辘',role_mismatch:'角色视角错位',truncated:'中途断尾'
  };
+ const paceLabels={severe_short:'明显偏短',short:'略偏短',good:'时长适中',long:'偏长'};
+ const paceTints={severe_short:'warn',short:'hot',good:'good',long:'hot'};
+ const rateLabels={slow:'偏慢',good:'语速适中',fast:'偏快'};
+ function stDeliveryCard(d){
+  if(!d||typeof d!=='object')return '';
+  const chips=[];
+  if(Number.isFinite(d.speakingSeconds)){
+   const pl=paceLabels[d.paceStatus]||'';
+   chips.push(tag('开口 '+fmt(d.speakingSeconds)+(pl?' · '+pl:''),paceTints[d.paceStatus]||'gray'));
+  }
+  if(d.targetLabel)chips.push(`<span class="meta">建议 ${E(d.targetLabel)}</span>`);
+  if(Number.isFinite(d.charsPerMin)){
+   const rl=rateLabels[d.rateStatus]||'';
+   chips.push(tag('语速 '+d.charsPerMin+' 字/分'+(rl&&d.rateStatus!=='good'?' · '+rl:''),d.rateStatus==='good'?'gray':'hot'));
+  }
+  if(d.longPauses>0)chips.push(tag('长停顿 '+d.longPauses+' 次','hot'));
+  const fillers=list(d.fillers).filter(x=>x?.word&&x.count>0);
+  if(fillers.length)chips.push(tag('口语词：'+fillers.map(x=>x.word+' ×'+x.count).join('、'),'hot'));
+  if(!chips.length&&!d.comment)return '';
+  return `<div class="stAiDelivery"><div class="cluster gap6">${chips.join('')}</div>${d.comment?`<p class="txt mt8">${E(d.comment)}</p>`:''}</div>`;
+ }
  const halfPts=w=>Number((w/2).toFixed(1));
  const fields=[['title','观察点'],['brief','简述'],['met','做到'],['half','部分做到'],['zero','需要改进'],['allow','判分边界'],['example','示例原话']];
  const entries=r=>fields.slice(2).map(([f,k])=>[k,r[f]]);
@@ -579,7 +600,7 @@ window.startStudio = async function startStudio(ctx) {
    const aiAlert=report&&(abnormal||report.capReason||flags.length)?`<div class="stAiAlert ${abnormal?'severe':''}">
      <div class="spread cluster"><b>${E(alertInfo?alertInfo[0]:'边界/限分触发')}</b>${flags.length?`<div class="cluster gap6">${flags.map(f=>tag(flagNames[f]||f,'warn')).join('')}</div>`:''}</div>
      ${report.capReason||alertInfo?.[1]?`<p class="mt8">${E(report.capReason||alertInfo[1])}</p>`:''}</div>`:'';
-   const compare=report?`${aiAlert}<div class="stAiCompare">
+   const compare=report?`${aiAlert}${stDeliveryCard(report.delivery)}<div class="stAiCompare">
       <div><div class="spread"><b>AI</b><strong>${E(modelScore)}</strong></div><p class="txt">${E(report.summary)}</p>
       ${dims.length?`<div class="cluster">${dims.map(d=>tag(d.name+' '+d.level+'/5')).join('')}</div>`:''}</div>
       <div><div class="spread"><b>老师</b><strong>${E(teacherScore)}</strong></div>
