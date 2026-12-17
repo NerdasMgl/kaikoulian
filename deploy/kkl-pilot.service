@@ -1,0 +1,21 @@
+[Unit]
+Description=Kaikoulian shared practice pilot
+After=network.target
+[Service]
+WorkingDirectory=/opt/kkl-pilot
+EnvironmentFile=/etc/kkl-pilot.env
+EnvironmentFile=-/etc/kkl-concurrency.env
+User=kklpilot
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/kkl-pilot
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+LimitCORE=0
+ExecStart=/opt/kkl-pilot/node server.cjs
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

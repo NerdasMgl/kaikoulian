@@ -1,4 +1,0 @@
-gunicorn==27.0.1
-sherpa-onnx==2.0.2
-imageio-ffmpeg==0.8.1
-numpy==2.5.5

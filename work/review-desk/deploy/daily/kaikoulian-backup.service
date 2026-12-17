@@ -1,7 +1,0 @@
-[Unit]
-Description=Daily snapshot of the Kaikoulian review desk
-[Service]
-Type=oneshot
-UMask=0077
-ExecStart=/opt/kaikoulian-desk/runtime312/bin/python3.12 -IS /usr/local/lib/kaikoulian-backup/daily.py snapshot
-Nice=10

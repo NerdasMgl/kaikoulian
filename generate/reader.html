@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>开口练 · --TITLE--</title>
+<style>/*BASE*/
+body{min-width:0}header{background:white;border-bottom:1px solid #e4e9f4}
+header>div,main{max-width:1190px;margin:auto;padding:20px 26px}
+header>div{display:flex;gap:10px;align-items:center}
+header b{font-size:1.2rem}header span{margin-left:auto;color:#53657e;font-size:.94rem}
+main{display:grid;grid-template-columns:minmax(275px,333px) minmax(0,1fr);gap:22px;align-items:start}
+aside,.paper,details{border-radius:19px;background:white;padding:22px;box-shadow:var(--shadow)}
+aside{position:sticky;top:12px;padding:17px;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;gap:13px}
+#list{overflow-y:auto;flex:1;min-height:120px}#list button{text-align:left;display:block;width:100%;padding:13px;border-radius:12px}
+#list button[aria-pressed=true]{background:#eaf0ff;color:#174bc0}#list small{display:block;margin-top:4px;color:#596b85;font-size:14px}
+#list button:hover{background:#f4f7fb}.reader{min-width:0;display:grid;gap:16px}.hint{color:#556b89;font-size:15px}
+h1{font-size:clamp(22px,2.6vw,29px);margin:8px 0}h2{font-size:19px;margin-top:6px}
+p{line-height:1.87;color:#31445e;margin-top:11px;overflow-wrap:anywhere}
+.closeup{background:#eaf2ff;border-radius:19px;padding:19px 23px}.closeup p{margin:3px 0}
+summary{font-weight:650;cursor:pointer;line-height:1.65;list-style:none;font-size:17px}summary b{color:#2154bc;font-size:15px;float:right}
+summary:before{content:'＋';padding-right:9px;color:#2553a5}details[open]>summary:before{content:'－'}
+details p span{font-size:14px;font-weight:600;color:#27569e;display:block}
+details p:last-child{background:#f5f8fc;padding:12px 16px;border-radius:12px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.line button{color:#1b51b8;padding:5px}
+.line strong{font-size:26px;font-variant-numeric:tabular-nums}.line .btn{padding:11px 24px;color:white}
+select{appearance:auto}#n{font-size:.93rem}#choose{display:none}
+@media(max-width:780px){header>div{padding:14px}header span{font-size:13px}main{padding:12px;display:block}aside{display:none}#choose{display:block;color:#265af3}.paper,details{padding:18px}.picking aside{display:flex;max-height:80dvh}.picking .reader{display:none}}
+@media print{aside,header,.line button{display:none}main{display:block}details{break-inside:avoid}}
+</style></head><body>
+<header><div id="brand"></div></header><main><aside><input id="keyword" type="search" aria-label="搜索" placeholder="搜题号、地名或关键词"><select id="kind" aria-label="选择题型"><option value="">全部题型</option><option>综合分析</option><option>组织管理</option><option>人际沟通</option><option>应急应变</option></select><div class="line"><span id="n"></span><button id="any">随机一题</button></div><div id="list"></div></aside><div class="reader" id="reader"></div></main><script>/*ICON*/</script><script>
+const bank=/*BANK*/;
+const $=id=>document.getElementById(id),teach=!!bank[0].rubric;
+const E=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+$('brand').innerHTML=brandMark(33)+'<b>开口练</b><span>'+(teach?'教研对照　/　300 题 · V1':'离线练习　/　不录音，不上传')+'</span>';
+let pool=bank,now=bank.find(q=>q.id==='RG-028'),timer=0;
+function filter(){
+ const k=$('keyword').value.trim().toUpperCase(),cat=$('kind').value;
+ pool=bank.filter(q=>(!cat||q.cat===cat)&&(q.id+q.title+q.body).toUpperCase().includes(k));
+ $('n').textContent=pool.length+' 道题';$('any').disabled=!pool.length;
+ $('list').innerHTML=pool.map(q=>'<button data-id="'+q.id+'" aria-pressed="'+(now===q)+'">'+E(q.topic)+'<small>'+E(q.id+' · '+q.challenge)+'</small></button>').join('')||'<p>没有找到，试试其他关键词。</p>';
+}
+function show(q){
+ if(!q)return;now=q;clearInterval(timer);document.body.classList.remove('picking');filter();
+ const a=q.rubric;
+ const stem=q.body.split(/ +/).map(t=>'<p>'+E(t)+'</p>').join('');
+ const ctrl='<div class="line"><button id="choose">全部题目</button><button id="next">换一题</button></div>';
+ let html=ctrl+'<div class="paper"><span class="hint">'+q.id+'　·　'+q.cat+'　·　原创仿写</span><h1>'+E(q.topic)+'</h1><div class="hint">'+E(q.challenge)+'</div>';
+ if(teach){
+ html+='<details><summary>查看原题</summary>'+stem+'</details></div><div class="closeup"><h2>这道题要看什么</h2><p>'+E(a.focus)+'</p><p>'+E(a.boundary)+'</p></div><div class="line"><h2>7 项评分细则 · 100 分</h2><button id="expand">全部展开</button></div>';
+ html+=a.rules.map((r,i)=>'<details class="criterion" '+(i===1?'open':'')+'><summary><b>'+r.weight+' 分</b>'+E(r.title)+'</summary><p>'+E(r.brief)+'</p>'+[['做到 · '+r.weight+' 分',r.met],['部分做到 · '+(r.weight/2)+' 分',r.half],['需要改进 · 0 分',r.zero],['如何避免误判',r.allow],['示例原话',r.example]].map(([k,t])=>'<p><span>'+k+'</span>'+E(t)+'</p>').join('')+'</details>').join('');
+ html+='<div class="paper"><h2>判分口径</h2><p>'+E(a.scoring)+'</p><p>'+E(a.decision)+'</p><p class="hint">ChatGPT 起草 · 试用分值，未经专家校准。题型参考 '+E(q.refTitle)+'。</p></div>';
+ }else html+=stem+'</div><div class="line paper"><strong id="left">04:00</strong><button class="btn" id="begin">开始计时</button></div>';
+ $('reader').innerHTML=html;
+ $('choose').onclick=()=>document.body.classList.add('picking');
+ $('next').onclick=()=>show(pool[(pool.indexOf(now)+1)%pool.length]||bank[0]);
+ if(teach)$('expand').onclick=()=>{const on=$('expand').textContent==='全部展开';document.querySelectorAll('.criterion').forEach(x=>x.open=on);$('expand').textContent=on?'全部收起':'全部展开'};
+ else $('begin').onclick=()=>{
+ if(timer&&$('begin').textContent==='结束计时'){clearInterval(timer);$('begin').textContent='重新计时';return}
+ let end=Date.now()+240000;$('begin').textContent='结束计时';$('left').textContent='04:00';timer=setInterval(()=>{let t=Math.max(0,Math.ceil((end-Date.now())/1000));$('left').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');if(!t){clearInterval(timer);$('begin').textContent='重新计时'}},250)
+ };
+ window.scrollTo(0,0);let active=$('list').querySelector('[aria-pressed=true]');if(active)$('list').scrollTop=active.offsetTop-185
+}
+$('keyword').oninput=filter;$('kind').onchange=filter;$('any').onclick=()=>show(pool[Math.floor(Math.random()*pool.length)]);
+$('list').onclick=e=>{const id=e.target.closest('button')?.dataset.id;if(id)show(bank.find(q=>q.id===id))};
+show(now)
+</script></body></html>

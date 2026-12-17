@@ -1,7 +1,0 @@
-Flask==3.1.2
-waitress==3.0.2
-openpyxl==3.1.5
-defusedxml==0.7.1
-sherpa-onnx==2.0.2
-imageio-ffmpeg==0.8.1
-numpy==2.5.5

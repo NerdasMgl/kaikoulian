@@ -1,4 +1,0 @@
-#practice-notice {position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:27px;background:#3d3b2d55}
-.practice-notice-sheet {width:100%;padding:24px;border:1px solid #c4b497;border-radius:14px;background:#f8f0dc;box-shadow:0 10px 27px #302a2233}
-.practice-notice-sheet h2 {margin:0 0 12px;font:660 25px/1.4 var(--serif);color:#324734}
-.practice-notice-sheet p {font-size:16px;line-height:1.6;margin:0 0 19px}

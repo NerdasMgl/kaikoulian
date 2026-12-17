@@ -1,0 +1,213 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {start}=require('../server.cjs'),{loadBank}=require('../lib/bank.cjs'),{token,hash,openDb,buildNotice,id}=require('../lib/store.cjs');
+const bank=loadBank();
+test('题号、题干、题型及七项细则完整，保留 RG-028 试评依据',()=>{
+ const src=require('../data/bank.json');
+ assert.equal(bank.length,300);
+ for(let [i,q] of bank.entries()){
+  assert.equal(q.body,src[i][3]);assert.equal(q.id,src[i][0]);
+  for(let v of q.rubric.rules){assert.notEqual(v.met,v.half);assert.notEqual(v.half,v.zero)}
+ }
+ for(let group of Object.values(Object.groupBy(bank,x=>x.cat)))assert.equal(group.length,75);
+ assert.equal(new Set(bank.map(q=>q.rubric.rules.map(r=>r.example).join('|'))).size,300);
+ const r=bank.find(x=>x.id==='RG-028').rubric;
+ for(const upgrade of [false,true])assert.equal(r.trial.reduce((s,t,i)=>s+r.rules[i].weight*(upgrade&&t[4]?2:t[0])/2,0),upgrade?94:72);
+});
+test('真实 HTTP 联测，从发码、同意、录音、分权、版本到撤回、批次清理及上线检查',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'kkl-test-'));
+ const DAY=86400000;let now=Date.UTC(2026,11,16,15,58,40,100);
+ const origin='https://test.invalid';
+ const conf={dir,origin,admin:token(),operator:'负责人',contact:'test@example.invalid'};
+ let app=start(conf,bank,()=>now),port;
+ async function listen(){await new Promise(r=>app.server.listen(0,'127.0.0.1',r));port=app.server.address().port}
+ async function close(){await new Promise(r=>app.server.close(r))}
+ await listen();t.after(async()=>{await close();fs.rmSync(dir,{recursive:true,force:true})});
+ const session=()=>{
+  let cookie='',uid='';
+  const go=async(url,body,status=200,extra={},raw=null)=>{
+   const headers={host:'test.invalid',cookie,origin,'X-KKL':'1','X-Account':uid,'Content-Type':'application/json',...extra};
+   const r=await new Promise((ok,bad)=>{
+    const request=require('node:http').request({hostname:'127.0.0.1',port,method:body===undefined?'GET':'POST',path:url,headers},r=>{let bs=[];r.on('data',b=>bs.push(b));r.on('end',()=>ok({status:r.statusCode,h:r.headers,buf:Buffer.concat(bs)}))});request.on('error',bad);request.end(raw??(body===undefined?null:JSON.stringify(body)))
+   });
+   assert.equal(r.status,status,url+' HTTP '+r.status+' '+(r.status===status?'':r.buf.toString().slice(0,200)));
+   if(r.h['set-cookie']){const ck=r.h['set-cookie'][0];assert.match(ck,/HttpOnly; SameSite=Strict.*Secure/);cookie=ck.split(';')[0]}
+   if(!r.h['content-type']?.startsWith('application/json'))return r.buf;
+   const val=JSON.parse(r.buf);if(url==='/api/me')uid=val.user?.id||'';
+   return val
+  };
+  const call=(p,...x)=>go('/api'+p,...x);
+  call.open=go;call.login=async(code,studio=false)=>{await call('/login',{code,studio});return await call('/me')};
+  return call
+ };
+ const a=session(),b=session(),c=session(),d=session(),other=session();
+ assert.match((await a.open('/')).toString(),/student.js/);assert.match((await a.open('/studio')).toString(),/studio.js/);
+ await a.open('/data/RG.json',undefined,404);
+ await a('/questions',undefined,401);await a('/login',{code:conf.admin,studio:true},403,{origin:'https://bad.invalid'});
+ const gate=(status=1)=>{
+  const r=require('node:child_process').spawnSync(process.execPath,[require.resolve('../server.cjs'),'--check-release'],{encoding:'utf8',env:{...process.env,KKL_DATA:dir}});
+  assert.equal(r.status,status,r.stderr);return JSON.parse(r.stdout)
+ };
+ const idle=await a.login(conf.admin,true);
+ assert.equal(idle.active,false);assert.equal(idle.ended,false);assert.equal(idle.notice,null);
+ assert.equal(idle.endAt,null);assert.equal(idle.startAt,null);
+ assert.equal((await a('/summary')).days.length,9);
+ assert.equal((await c('/health')).active,false);
+ await c('/login',{code:'unknown'},410);
+ await a('/invite',{count:1,role:'student'},409);
+ const {codes:[tc]}=await a('/invite',{count:1,role:'teacher'});await b.login(tc,true);
+ await b('/invite',{count:1,role:'teacher'},403);await b('/consents',undefined,403);
+ await b('/cycle/start',{},403);
+ await a('/cycle/start',{days:0},400);
+ await a('/cycle/start',{endAt:now},400);
+ await a('/cycle/start',{endAt:now+DAY,days:1},400);
+ await a('/cycle/start',{days:1.5},400);
+ now+=2*DAY;
+ const opening=await a('/cycle/start',{});
+ assert.equal(opening.active,true);assert.equal(opening.startAt,now);assert.equal(opening.endAt,null);assert.equal(gate().active,true);
+ assert.equal((await c('/health')).cycleId,opening.cycleId);
+ await a('/cycle/start',{days:11},409);
+ await b('/cycle/end',{cycleId:opening.cycleId,confirm:true},403);
+ await a('/cycle/end',{cycleId:opening.cycleId,confirm:false},400);
+ await a('/cycle/end',{cycleId:'not-current',confirm:true},409);
+ await b('/invite',{count:1,role:'student',cycleId:'not-current'},409);
+ const {codes:[sc,dc]}=await b('/invite',{count:2,role:'student'});
+ const {notice,user}=await c.login(sc);assert.equal(user.acceptedAt,null);
+ assert.equal(notice.endAt,opening.endAt);assert.match(notice.document,/正式上线前/);assert.ok(notice.document.includes(opening.cycleId));
+ assert.match(notice.document,/提前结束/);
+ await c('/questions',undefined,403);await c('/feedback',{kind:'feature',text:'未同意'},403);
+ await c('/recordings',{},403);await c('/logout',{});assert.equal((await a('/consents')).length,0);
+ await c.login(sc);
+ const yes={hash:notice.hash,version:notice.version,agree:true,audio:true};assert.equal(hash(notice.document),notice.hash);
+ await c('/consent',{...yes,audio:false},400);await c('/consent',{...yes,hash:'old'},400);
+ await c('/consent',yes);now+=200;await c('/consent',yes);
+ const m=await other.login(sc);assert.equal(m.user.acceptedAt,now-200);assert.equal((await a('/consents')).length,1);
+ await d.login(dc);await d('/consent',yes);await c('/invite',{role:'student',count:1},403);
+ assert.equal((await c('/questions')).length,300);const q=await b('/questions/RG-028');assert.equal(q.version,1);
+ assert.ok(!(await c('/questions/RG-028')).rubric);
+ const blob=Buffer.alloc(16044);blob.write('RIFF');blob.writeUInt32LE(16036,4);blob.write('WAVEfmt ',8);blob.writeUInt32LE(16,16);blob.writeUInt16LE(1,20);blob.writeUInt16LE(1,22);blob.writeUInt32LE(8000,24);blob.writeUInt32LE(16000,28);blob.writeUInt16LE(2,32);blob.writeUInt16LE(16,34);blob.write('data',36);blob.writeUInt32LE(16000,40);
+ for(let i=0;i<8000;i++)blob.writeInt16LE(Math.round(6000*Math.sin(i*2*Math.PI*440/8000)),44+2*i);
+ const meta={studentId:user.id,clientId:token(),mode:'single',duration:1,qs:[q.id],versions:[1],marks:[0]};
+ const submit=(obj,status=201,wav=blob,agent=c)=>agent('/recordings',{},status,{'Content-Type':'audio/wav','X-Recording':encodeURIComponent(JSON.stringify(obj))},wav);
+ await submit({...meta,versions:[99]},409);await submit({...meta,studentId:'someone'},409);await submit(meta,422,Buffer.alloc(300));
+ const {id}=await submit(meta);assert.equal((await submit(meta,200)).id,id);
+ assert.equal((await b('/records')).length,1);assert.equal((await d('/records')).length,0);
+ await d('/audio/'+id,undefined,404);await d('/feedback',{kind:'review',recordId:id,text:'foreign'},404);
+ assert.deepEqual(await b('/audio/'+id,undefined,206,{Range:'bytes=0-41'}),blob.subarray(0,42));
+ await b('/audio/'+id,undefined,416,{Range:'bytes=20000-'});assert.deepEqual(await c('/audio/'+id),blob);
+ const rev={qid:q.id,text:'【00:00】回应了返工顾虑',score:72,expectedAt:null};
+ await b('/records/'+id+'/review',rev);await a('/records/'+id+'/review',rev,409);
+ assert.equal((await c('/records'))[0].reviews[0].score,72);
+ await c('/feedback',{kind:'review',recordId:id,text:'能再具体些吗'});await c('/feedback',{kind:'feature',text:'录音顺畅'});
+ assert.equal((await b('/feedback')).length,2);assert.equal((await d('/feedback')).length,0);
+ const edit={recordId:id,version:1,rubric:{...q.rubric,focus:'新口径'},note:'验证修订'};
+ await c('/questions/'+q.id,edit,403);
+ assert.equal((await b('/questions/'+q.id,edit)).version,2);await a('/questions/'+q.id,edit,409);
+ assert.equal((await c('/questions')).find(x=>x.id===q.id).version,2);
+ assert.equal((await b('/questions/'+q.id+'?version=1')).rubric.focus,q.rubric.focus);
+ assert.equal((await c('/records'))[0].versions[0],1);
+ await a('/questions/'+q.id+'/live',{version:2,live:false});assert.equal((await c('/questions')).length,299);
+ assert.equal((await b('/questions')).find(x=>x.id===q.id).live,false);
+ assert.ok(!(await c('/questions')).some(x=>x.id===q.id));
+ assert.equal((await c('/questions/'+q.id+'?version=1')).version,1);
+ await a('/questions/'+q.id+'/live',{version:2,live:true});
+ await submit({...meta,clientId:token(),mode:'mock',qs:[q.id,'ZZ-001','ZH-001'],versions:[2,1,1],marks:[0,.2,.6]});
+ const summary=await b('/summary');assert.equal(summary.records,2);assert.equal(summary.days.length,9);assert.equal(summary.days.at(-1).day,'2026-12-18');assert.equal(summary.feedback,2);
+ now=opening.startAt+7*DAY+90000; // 第八个 24 小时段，已跨过北京时间零点
+ await close();app=start({...conf,endAt:now+60*DAY,contact:'new@example.invalid'},bank,()=>now);await listen();
+ const day8=await c('/me');
+ assert.equal(day8.active,true);assert.equal(day8.endAt,opening.endAt);assert.equal(day8.notice.hash,notice.hash);
+ assert.equal((await c('/questions')).length,300);
+ assert.deepEqual(await b('/audio/'+id),blob);
+ const calendar=await b('/summary');assert.equal(calendar.days.length,9);assert.equal(calendar.days[0].records,2);
+ assert.equal(calendar.days.at(-1).day,'2026-12-26');assert.equal(calendar.contact,conf.contact);
+ assert.equal((await a('/consents'))[0].endAt,opening.endAt);
+ assert.equal((await c('/me')).user.acceptedAt,m.user.acceptedAt);
+ assert.equal((await b('/questions/'+q.id)).version,2);
+ await c('/withdraw',{confirm:true});await other('/records',undefined,401);
+ await c('/login',{code:sc},401);
+ for(const table of ['feedback','records','audio','reviews'])assert.equal(app.store.get('SELECT count(*) n FROM '+table).n,0);
+ assert.equal(app.store.get('SELECT count(*) n FROM events WHERE owner=?',user.id).n,0);
+ const did=(await d('/me')).user.id;await submit({...meta,clientId:token(),versions:[2],studentId:did},201,blob,d);
+ const second=(await a('/invite',{role:'student',count:1})).codes[0],s=session();const sid=(await s.login(second)).user.id;await s('/consent',yes);await a('/revoke',{studentId:sid,confirm:true});await s('/questions',undefined,401);
+ now=opening.startAt+9*DAY+1;
+ const independent=openDb(dir);assert.equal(independent.purge(now),false);independent.db.close();
+ assert.equal((await d('/me')).active,true);
+ assert.equal((await a('/summary')).records,1);
+ const last=(await b('/summary')).days;
+ assert.equal(last.length,9);assert.equal(last.at(-1).day,'2026-12-27');
+ now=opening.startAt+45*DAY;app.store.purge(now);
+ await b('/summary',undefined,401);
+ await b.login(tc,true);await a.login(conf.admin,true);
+ assert.equal((await d.login(dc)).user.acceptedHash,notice.hash);
+ assert.equal((await d('/records')).length,1);
+ const prev=(await d('/records'))[0].id;
+ await b('/records/'+prev+'/review',rev);
+ await d('/feedback',{kind:'feature',text:'测试清理'});
+ const rolling=await b('/summary');assert.equal(rolling.days.length,9);assert.equal(rolling.active,true);
+ assert.equal(rolling.records,1);assert.equal(rolling.days.reduce((n,x)=>n+x.records,0),0);
+ assert.deepEqual(await b('/audio/'+prev),blob);
+ const check=gate();assert.equal(check.verified,false);assert.equal(check.remaining.audio,1);
+ assert.equal((await d('/records')).length,1); // 上线检查不可替管理员删除测试数据
+ const closed=await a('/cycle/end',{cycleId:opening.cycleId,confirm:true});
+ assert.equal(closed.endedAt,now);assert.equal(closed.active,false);assert.equal(closed.ended,true);assert.equal(closed.endAt,null);
+ assert.equal(closed.verified,true);assert.ok(Object.values(closed.remaining).every(x=>x===0));
+ for(const key of ['students','sessions','consents','records','audio','reviews','feedback','events'])assert.ok(closed.removed[key]>0,key);
+ assert.equal(gate(0).verified,true);
+ const gone=await d('/me');assert.equal(gone.user,null);assert.equal(gone.notice,null);
+ await d('/login',{code:dc},410);
+ for(const table of ['feedback','records','audio','reviews','consents','events'])assert.equal(app.store.get('SELECT count(*) n FROM '+table).n,0);
+ assert.equal(app.store.get("SELECT count(*) n FROM members WHERE role='student'").n,0);
+ assert.equal(app.store.get("SELECT count(*) n FROM sessions").n,2);
+ assert.equal(app.store.get('SELECT count(*) n FROM questions').n,300);
+ assert.equal((await b('/questions/'+q.id)).version,2);
+ assert.equal((await a('/me')).user.role,'admin');
+ await a('/invite',{role:'student',count:1},409);
+ await a('/invite',{role:'teacher',count:1});
+ await a('/cycle/end',{cycleId:opening.cycleId,confirm:true},409);
+ const recap=await a('/summary');assert.equal(recap.verified,true);assert.deepEqual(recap.removed,closed.removed);
+ const custom=await a('/cycle/start',{});
+ assert.notEqual(custom.cycleId,opening.cycleId);assert.equal(custom.endAt,null);
+ await d('/login',{code:dc},401);
+ const code=(await b('/invite',{role:'student',count:1,cycleId:custom.cycleId})).codes[0];
+ const again=await d.login(code);
+ assert.equal(again.user.acceptedAt,null);assert.notEqual(again.notice.hash,notice.hash);
+ await d('/consent',yes,400);
+ await d('/consent',{...yes,version:again.notice.version,hash:again.notice.hash});
+ await d('/feedback',{kind:'feature',text:'保留到本轮结束'});
+ now+=40000;await a('/cycle/end',{cycleId:opening.cycleId,confirm:true},409);
+ assert.equal((await b('/feedback')).length,1);
+ const ended=await a('/cycle/end',{cycleId:custom.cycleId,confirm:true});
+ assert.equal(ended.ended,true);assert.equal(ended.active,false);assert.equal(ended.endedAt,now);
+ assert.equal((await d('/me')).user,null);assert.equal((await b('/feedback')).length,0);
+ assert.equal((await a('/consents')).length,0);
+ await close();app=start(conf,bank,()=>now);await listen();
+ assert.ok((await c('/health')).ended);assert.equal(gate(0).verified,true);
+ assert.equal((await b('/questions/'+q.id)).version,2)
+});
+test('原固定截止批次迁移时保留原说明、原承诺，重启不重新计时',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'kkl-legacy-'));
+ const now=Date.UTC(2026,11,17,3),legacy={startAt:now-86400000,endAt:now+86400000,operator:'负责人',contact:'help@example.invalid',version:'试用说明 V1.0'};
+ const initial=openDb(dir),n=buildNotice(legacy),uid=id();
+ initial.db.exec("DROP TABLE consents; CREATE TABLE consents(uid TEXT PRIMARY KEY REFERENCES members ON DELETE CASCADE,version TEXT NOT NULL,hash TEXT NOT NULL,at INTEGER NOT NULL,endAt INTEGER NOT NULL,document TEXT NOT NULL);");
+ for(const [key,value] of Object.entries(legacy))initial.run('INSERT INTO settings VALUES(?,?)',key,String(value));
+ initial.run('INSERT INTO members VALUES(?,?,?,?)',uid,'考生','student',hash(token()));
+ initial.run('INSERT INTO consents VALUES(?,?,?,?,?,?)',uid,n.version,n.hash,now,legacy.endAt,n.document);
+ initial.run('INSERT INTO records VALUES(?,?,?,?,?,?,?,?,?,?,?)','old',uid,id(),now,'single',1,'["RG-028"]','[1]','[0]','audio/wav',4);
+ initial.run('INSERT INTO audio VALUES(?,?)','old',Buffer.from('test'));
+ initial.db.close();
+ const store=openDb(dir);t.after(()=>{store.db.close();fs.rmSync(dir,{recursive:true,force:true})});
+ store.seed(bank,{admin:token(),startAt:now,endAt:now+1234567890});
+ assert.equal(store.notice().hash,n.hash);
+ assert.equal(store.get('SELECT count(*) n FROM audio').n,1);
+ assert.equal(store.get('PRAGMA foreign_key_check'),undefined);
+ assert.equal(store.cycle(now).endAt,legacy.endAt);
+ assert.equal(store.cycle(now).active,true);
+ assert.equal(store.get('SELECT hash FROM consents WHERE uid=?',uid).hash,n.hash);
+ assert.equal(store.cycle(legacy.endAt).ended,true);
+ assert.equal(store.get('SELECT COUNT(*) n FROM consents').n,0);
+ assert.equal(store.get('SELECT COUNT(*) n FROM audio').n,0);
+ assert.equal(store.begin(legacy.endAt+1,legacy).endAt,null);
+ assert.equal(store.notice().endAt,null);
+ assert.equal(store.get('SELECT COUNT(*) n FROM questions').n,300);
+});

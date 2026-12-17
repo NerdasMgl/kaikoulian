@@ -1,0 +1,8 @@
+[Unit]
+Description=Check classroom end time
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=1s
+Persistent=true
+[Install]
+WantedBy=timers.target

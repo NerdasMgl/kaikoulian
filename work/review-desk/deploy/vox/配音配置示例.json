@@ -1,6 +1,0 @@
-{
-  "python": "/请填原试听环境/bin/python",
-  "model": "/请填原试听的本地模型目录/VoxCPM2-8bit",
-  "parameters": {},
-  "preview_text": "我会先到社区问问大家，现在最需要解决的问题是什么。"
-}
