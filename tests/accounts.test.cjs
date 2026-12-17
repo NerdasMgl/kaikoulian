@@ -73,7 +73,7 @@ test('考生自助注册、同意前后权限、规范化唯一、登录记录�
  assert.equal(again.id,m.id);assert.equal(again.acceptedAt,first.at);
  const list=await admin('/accounts'),entry=list.find(x=>x.id===m.id);
  assert.equal(entry.lastLoginAt-entry.createdAt,10000);
- assert.deepEqual(Object.keys(entry).sort(),['createdAt','id','lastLoginAt','name','role','username']);
+ assert.deepEqual(Object.keys(entry).sort(),['createdAt','id','lastLoginAt','name','quota','role','username']);
  assert.equal((await admin('/events')).filter(e=>e.by===m.name&&e.action==='密码登录').length,1);
  const p=await other.login(form('register','第二位',false,password,link.code));
  const auth=store().get('SELECT * FROM account_logins WHERE uid=?',m.id),second=store().get('SELECT * FROM account_logins WHERE uid=?',p.id);

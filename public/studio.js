@@ -369,7 +369,7 @@ window.startStudio = async function startStudio(ctx) {
  const kindLabel=x=>isRealQ(x)?'真题':'变式题';
  const kindTag=x=>tag(kindLabel(x),isRealQ(x)?'hot':'');
  const kindMeta=x=>[kindLabel(x),x?.examMeta||x?.subcat||''].filter(Boolean).join(' · ');
- let members=[],inviteLinks=[],memberScope=0,memberQuery='',memberPage=0,approval=null,historyScope=0;
+ let members=[],inviteLinks=[],memberScope=0,memberSort=0,memberQuery='',memberPage=0,approval=null,historyScope=0;
  const memberRoles={student:'考生',teacher:'教研老师',admin:'管理员',pending:'待审核老师'};
  const accountName=m=>m.username||m.name;
  const pendingTeachers=()=>admin&&Number.isInteger(stats.pendingTeachers)?stats.pendingTeachers:0;
@@ -1070,36 +1070,58 @@ window.startStudio = async function startStudio(ctx) {
    notify(action==='approve'?name+' 已通过审核，可登录工作台。':'已拒绝 '+name+' 的申请。');
  }
  const memberPageSize=30;
+ function memberQuotaCell(m){
+   if(m.role!=='student')return '<span class="meta">—</span>';
+   const q=m.quota;
+   if(!q||!Number.isFinite(q.limit)||q.limit<=0)return '<span class="meta">0 / 120</span>';
+   const used=Math.max(0,Math.floor(q.used||0)),limit=Math.floor(q.limit);
+   const rem=Math.max(0,limit-used),pct=Math.min(100,Math.round(used*100/limit));
+   const cls=rem<=0?'full':pct>=75?'near':used>0?'':'idle';
+   const status=rem<=0?tag('已用完','warn'):pct>=75?tag('余 '+rem,'hot'):'';
+   return `<div class="stMemberQuota ${cls}" title="今日已用 ${used} / ${limit} 题次，剩余 ${rem} 题次，次日 00:00 重置">
+    <div class="stMemberQuotaTop nums"><b>${used}</b><span>/ ${limit}</span>${status}</div>
+    <div class="stMemberQuotaBar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>`;
+ }
  function accountRows(){
    const key=memberQuery.normalize('NFKC').trim().toLowerCase();
+   const qUsed=m=>m.role==='student'&&m.quota?Number(m.quota.used||0):0;
+   const qRatio=m=>m.role==='student'&&m.quota&&m.quota.limit?qUsed(m)/m.quota.limit:0;
+   const byQuota=memberSort===0&&memberScope!==2;
    const filtered=members.filter(m=>m.role!=='pending'&&
      (!memberScope||(memberScope===1?m.role==='student':m.role==='teacher'||m.role==='admin'))&&
      (!key||[accountName(m),m.name,m.id,memberRoles[m.role]].join(' ').normalize('NFKC').toLowerCase().includes(key)))
-    .sort((a,b)=>(b.lastLoginAt||0)-(a.lastLoginAt||0)||(b.createdAt||0)-(a.createdAt||0));
+    .sort((a,b)=>{
+      if(byQuota){
+        const diff=qRatio(b)-qRatio(a)||qUsed(b)-qUsed(a);
+        if(diff)return diff;
+      }
+      return (b.lastLoginAt||0)-(a.lastLoginAt||0)||(b.createdAt||0)-(a.createdAt||0);
+    });
    if(!filtered.length)return empty(key?'没有匹配的成员':'暂时没有这类成员','users');
    const pages=Math.ceil(filtered.length/memberPageSize);
    memberPage=Math.min(memberPage,pages-1);
    const from=memberPage*memberPageSize;
    const byUser=new Map();
    records.forEach(r=>byUser.set(r.studentId,(byUser.get(r.studentId)||0)+1));
-   return `<div class="stMemberHead" aria-hidden="true"><span>用户名</span><span>身份</span><span>最近登录 ↓</span><span>注册时间</span><span>作答</span><span>操作</span></div>
+   return `<div class="stMemberHead" aria-hidden="true"><span>用户名</span><span>身份</span><span>今日额度${byQuota?' ↓':''}</span><span>最近登录${byQuota?'':' ↓'}</span><span>注册时间</span><span>作答</span><span>操作</span></div>
     ${filtered.slice(from,from+memberPageSize).map(m=>{
       const n=byUser.get(m.id)||0;
       const canRemove=admin&&m.role!=='admin'&&m.id!==ctx.id;
       return `<article class="stMemberRow">
        <div class="stMemberName"><strong>${E(accountName(m))}</strong>${m.id===ctx.id?tag('我','good'):''}${m.username?'':tag('旧码','gray')}</div>
        <div>${tag(memberRoles[m.role],m.role==='admin'?'purple':m.role==='teacher'?'':'gray')}</div>
+       <div>${memberQuotaCell(m)}</div>
        <time class="meta"><span>最近登录　</span>${E(m.lastLoginAt?date(m.lastLoginAt,true):'暂无记录')}</time>
        <time class="meta"><span>注册时间　</span>${E(date(m.createdAt,true))}</time>
        <div>${m.role==='student'?(n?btn(n+' 次','byMember:'+m.id,'link','headphones',`aria-label="查看 ${E(accountName(m))} 的 ${n} 次作答"`):'<span class="meta">未作答</span>'):'<span class="meta">—</span>'}</div>
        <div>${canRemove?btn('下线','removeMember:'+m.id,'quiet sm stDangerLink'):'<span class="meta">—</span>'}</div>
       </article>`
     }).join('')}
-    <div class="stPagination spread cluster"><span class="meta">共 ${filtered.length} 人 · 北京时间</span>${pages>1?`<div class="row">${btn('上一页','memberPage:'+(memberPage-1),'quiet','',memberPage?'':'disabled')}<span class="meta">${memberPage+1} / ${pages}</span>${btn('下一页','memberPage:'+(memberPage+1),'link','',memberPage<pages-1?'':'disabled')}</div>`:''}</div>`
+    <div class="stPagination spread cluster"><span class="meta">共 ${filtered.length} 人 · 北京时间 · 额度次日 00:00 重置</span>${pages>1?`<div class="row">${btn('上一页','memberPage:'+(memberPage-1),'quiet','',memberPage?'':'disabled')}<span class="meta">${memberPage+1} / ${pages}</span>${btn('下一页','memberPage:'+(memberPage+1),'link','',memberPage<pages-1?'':'disabled')}</div>`:''}</div>`
  }
  function membersPanel(){
    return `<section class="card stDirectory">
-    <div class="spread tools">${tabs(['全部成员','考生','教研团队'],memberScope,'memberRole')}${searchBox('搜用户名或编号',memberQuery)}</div>
+    <div class="spread tools">${tabs(['全部成员','考生','教研团队'],memberScope,'memberRole')}<div class="cluster gap6">${memberScope!==2?choice(['按今日额度 ↓','按最近登录 ↓'],memberSort,'memberSort'):''}${searchBox('搜用户名或编号',memberQuery)}</div></div>
     <div id="stMembers">${accountRows()}</div>
    </section>`
  }
@@ -1209,7 +1231,7 @@ window.startStudio = async function startStudio(ctx) {
    if(page==='audit')page='qa';
    if(origin==='audit')origin='tune';
    closingId=null;readyToEnd=false;inviteCycle=null;
-   members=[];inviteLinks=[];memberQuery='';memberScope=0;memberPage=0;historyScope=0;
+   members=[];inviteLinks=[];memberQuery='';memberScope=0;memberSort=0;memberPage=0;historyScope=0;
    records=[];receipts=[];feedback=[];events=[];traces=[];record=null;historical=null;issued=[];reviewScores=[];reviewDraft={};trialRecordId='';trialResult=null;trialRunning=false;trialLeftVer=0;trialRightKey='';
     qaQuery='';qaById='';qaMember='';kind=0;check=0;
    clearTimeout(toastTimer);flash.className='';flash.textContent='';
@@ -1301,7 +1323,7 @@ window.startStudio = async function startStudio(ctx) {
     if(sectionName==='bank'||sectionName==='tune'){query='';cat=0;state=0;qKind=0;bankSort=0;tuneScope=0;tuneSort=0}
     if(sectionName==='feedback')kind=0;
     if(sectionName==='events')historyScope=0;
-    memberQuery='';memberScope=0;memberPage=0;
+    memberQuery='';memberScope=0;memberSort=0;memberPage=0;
    }
    draft=null;record=null;historical=null;q=null;issued=[];reviewDraft={};page=sectionName;close();draw();
  }
@@ -1391,6 +1413,9 @@ window.startStudio = async function startStudio(ctx) {
    case 'memberRole':
      if(!admin||page!=='invite')return;
      memberScope=+b;memberPage=0;return draw(true);
+   case 'memberSort':
+     if(!admin||page!=='invite')return;
+     memberSort=+b;memberPage=0;return draw(true);
    case 'memberPage':
      if(!admin||page!=='invite')return;
      memberPage=Math.max(0,+b);return draw(true);

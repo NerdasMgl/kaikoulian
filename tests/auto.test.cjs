@@ -429,7 +429,7 @@ test('工作台可查询结构化练习全链路 Trace，并用修改后草稿�
 });
 
 test('考生每日 AI 练习额度限制、模考剩余不足拦截，以及北京时间次日 00:00 自动重置',async t=>{
- const {invite,advance}=await fixture(t,{limits:{DAILY_AI_LIMIT:3}});
+ const {admin,invite,advance}=await fixture(t,{limits:{DAILY_AI_LIMIT:3}});
  const s=await invite();
  await s.accept(true);
  const q0=(await s('/me')).user.quota;
@@ -459,4 +459,8 @@ test('考生每日 AI 练习额度限制、模考剩余不足拦截，以及北�
  const ridNext=await s.submit();
  assert.ok(ridNext);
  assert.equal((await s('/quota')).used,1);
+ // 6) 管理员 /accounts 接口附带每个考生的今日额度
+ const accs=await admin('/accounts');
+ const stu=accs.find(m=>m.id===s.uid);
+ assert.equal(stu.quota.used,1);assert.equal(stu.quota.limit,3);assert.equal(stu.quota.remaining,2);
 });

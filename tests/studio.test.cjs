@@ -461,3 +461,20 @@ test('运行状态只显示给管理员，未开启试用也能检查进程，�
  assert.doesNotMatch(legacy.contents(),/服务运行状态/);
  legacy.stub.stopStudio()
 });
+test('成员管理展示考生今日额度，默认按额度使用量从高到低排序，并支持切换按最近登录排序',async()=>{
+ const f=accountFixture();
+ f.people=[
+  {id:'s1',role:'student',username:'几乎没用',name:'几乎没用',createdAt:now-1000,lastLoginAt:now-100,quota:{day:'2026-12-18',used:2,limit:120,remaining:118}},
+  {id:'s2',role:'student',username:'即将用完',name:'即将用完',createdAt:now-5000,lastLoginAt:now-500,quota:{day:'2026-12-18',used:102,limit:120,remaining:18}},
+  {id:'s3',role:'student',username:'已用完同学',name:'已用完同学',createdAt:now-9000,lastLoginAt:now-900,quota:{day:'2026-12-18',used:120,limit:120,remaining:0}},
+  {id:'staff',role:'admin',username:'管理员',name:'管理员',createdAt:now-20000,lastLoginAt:now-50}
+ ];
+ const {run,stub}=await boot('admin','',true,f);
+ const v=(await run('invite')).split('id="stMembers"')[1];
+ assert.match(v,/今日额度 ↓/);assert.match(v,/已用完/);assert.match(v,/余 18/);
+ assert.ok(v.indexOf('已用完同学')<v.indexOf('即将用完')&&v.indexOf('即将用完')<v.indexOf('几乎没用'));
+ const byLogin=(await run('memberSort:1')).split('id="stMembers"')[1];
+ assert.match(byLogin,/最近登录 ↓/);
+ assert.ok(byLogin.indexOf('管理员')<byLogin.indexOf('几乎没用')&&byLogin.indexOf('几乎没用')<byLogin.indexOf('已用完同学'));
+ stub.stopStudio();
+});

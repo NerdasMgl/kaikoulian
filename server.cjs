@@ -210,7 +210,8 @@ function start(conf,bank=loadBank(),clock=Date.now){
   }
   if(p==='/api/accounts'&&!post){
    need(admin,'仅管理员可查看账号',403);
-   return out(res,accounts.list())
+   const usage=store.dailyQuotaMap(clock(),limits.DAILY_AI_LIMIT);
+   return out(res,accounts.list().map(m=>m.role==='student'?{...m,quota:usage.get(m.id)||usage.empty}:m))
   }
   if(post&&(p==='/api/accounts/approve'||p==='/api/accounts/reject')){
    return out(res,accounts.moderate(u,body.id,p.endsWith('/approve')))
