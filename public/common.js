@@ -133,10 +133,10 @@ const aiPayload=(accepted,n)=>({aiHash:n.hash,aiAccepted:accepted===true});
 function aiSection(context){
  if(!aiAvailable())return '';
  const n=state.aiNotice;
- let html='<section class="ai-notice" aria-labelledby="aiTitle"><div class="ai-heading"><h3 id="aiTitle">AI 参考点评</h3><span>可选</span></div>'+
+ let html='<section class="ai-notice" aria-labelledby="aiTitle"><div class="ai-heading"><h3 id="aiTitle">AI 参考点评</h3><span>'+(context==='first'?'必选':'可选')+'</span></div>'+
  n.parts.map(([title,desc])=>'<div class="ai-copy"><strong>'+esc(title)+'</strong><p>'+esc(desc)+'</p></div>').join('');
  if(context==='returning'||context==='settings')html+='<p class="ai-terms">只有开启后，以下授权才生效。</p><p>'+esc(n.agree)+'</p>';
- if(context==='first')html+='<label class="choice"><input type="checkbox" id="aiOptIn" autocomplete="off"><span>'+esc(n.agree)+'</span></label>';
+ if(context==='first')html+='<label class="choice"><input type="checkbox" id="aiOptIn" autocomplete="off" checked required><span>'+esc(n.agree)+'</span></label>';
  if(context==='settings'){
   const on=state.user.aiAccepted===true;
   html+='<button type="button" id="toggleAi" role="switch" aria-label="使用 AI 参考点评" aria-checked="'+on+'"><span>AI 参考点评</span><span id="aiLabel">'+(on?'已开启':'已关闭')+'</span></button><p id="aiChange" role="status"></p>'
@@ -337,14 +337,20 @@ function deleteUnaccepted(){
 function consent(){
  const n=state.notice,shown=aiAvailable()?state.aiNotice:null;
  const canDelete=state.user.username&&!state.user.acceptedAt;
- panel('参加前，请先读一读', '<p class="muted">自愿参加 · '+esc(n.version)+'</p>'+noticeHtml(n)+'<form id="agree"><label class="choice"><input type="checkbox" id="audio" required>'+esc(n.agree)+'</label>'+aiSection('first')+'<p class="err" id="err" role="alert"></p><button type="submit" class="btn" disabled>同意试用说明并进入</button><button class="quiet" id="decline" type="button">不同意，退出</button></form>'+(canDelete?'<button id="eraseNew" type="button" class="quiet">删除刚注册的账号</button>':''),true);
+ panel('参加前，请先读一读', '<p class="muted">自愿参加 · '+esc(n.version)+'</p>'+noticeHtml(n)+'<form id="agree"><label class="choice"><input type="checkbox" id="audio" checked required>'+esc(n.agree)+'</label>'+aiSection('first')+'<p class="err" id="err" role="alert"></p><button type="submit" class="btn">同意试用说明并进入</button><button class="quiet" id="decline" type="button">不同意，退出</button></form>'+(canDelete?'<button id="eraseNew" type="button" class="quiet">删除刚注册的账号</button>':''),true);
  if(canDelete)$('eraseNew').onclick=deleteUnaccepted;
  window.scrollTo(0,0);
  const b=$('agree').querySelector('button[type=submit]');
- $('audio').onchange=()=>b.disabled=!$('audio').checked;
+ $('audio').checked=true;
+ if(shown)$('aiOptIn').checked=true;
+ const ready=()=>$('audio').checked&&(!shown||$('aiOptIn').checked);
+ const syncBtn=()=>{b.disabled=!ready()};
+ syncBtn();
+ $('audio').onchange=syncBtn;
+ if(shown)$('aiOptIn').onchange=syncBtn;
  $('decline').onclick=async()=>{try{await api('/logout',{})}finally{closeApp()}};
  $('agree').onsubmit=async e=>{
-  e.preventDefault();if(!$('audio').checked||b.disabled)return;
+  e.preventDefault();if(!ready()||b.disabled)return;
   b.disabled=$('decline').disabled=true;
   if(canDelete)$('eraseNew').disabled=true;
   const ai=shown?aiPayload($('aiOptIn').checked,shown):{};
@@ -354,9 +360,10 @@ function consent(){
   catch(err){
    if(ended)return;
    $('err').textContent=err.message;
-   b.disabled=$('decline').disabled=$('audio').disabled=false;
+   $('decline').disabled=$('audio').disabled=false;
    if(canDelete)$('eraseNew').disabled=false;
-   if(shown)$('aiOptIn').disabled=false
+   if(shown)$('aiOptIn').disabled=false;
+   syncBtn()
   }
  }
 }

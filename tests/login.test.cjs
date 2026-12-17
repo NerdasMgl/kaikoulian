@@ -72,9 +72,11 @@ test('登录页账号优先，注册入口两项输入，可查说明，用户�
  await submit();
  assert.deepEqual(posts()[0].data,{action:'register',username:'三组小禾',password:' cDom7sample ',studio:false});
  assert.equal(el('password').value,'');assert.equal(ui.started.length,0);
- assert.match(view(),/参加前/);assert.ok(!el('audio').checked&&!el('aiOptIn').checked);
- el('audio').checked=true;el('audio').onchange();await submit('agree');
- assert.equal(posts()[1].data.aiAccepted,false);
+ assert.match(view(),/参加前/);assert.ok(el('audio').checked&&el('aiOptIn').checked);
+ el('aiOptIn').checked=false;el('aiOptIn').onchange();await submit('agree');
+ assert.equal(ui.started.length,0);
+ el('aiOptIn').checked=true;el('aiOptIn').onchange();await submit('agree');
+ assert.equal(posts()[1].data.aiAccepted,true);
  assert.equal(ui.started.length,1)
 });
 test('考生可在同意前选择删除刚注册的账号，拒绝试用不会默认删除',async()=>{

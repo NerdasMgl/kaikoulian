@@ -314,7 +314,8 @@ test('切换至 dashscope 后 AI 同意说明自动升级为 V1.1，旧版同意
  assert.equal(v10.version,'AI 点评说明 V1.0');
  assert.equal(v11.version,'AI 点评说明 V1.1');
  assert.notEqual(v10.hash,v11.hash);
- assert.match(v11.document,/阿里云私有对象存储.*阿里云百炼.*Paraformer.*DeepSeek/);
+ assert.match(v11.document,/大模型服务（如阿里云、DeepSeek 等）/);
+ assert.doesNotMatch(v11.document,/私有对象存储|阿里云百炼|Paraformer|SenseVoice/);
 
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'kkl-ai-v11-'));
  try{

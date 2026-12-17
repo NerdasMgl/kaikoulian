@@ -17,14 +17,17 @@ function mount(accepted=false,{ongoing=false,staff=false,active=true,aiEnabled=f
  mount.window=mount;vm.runInNewContext(src,mount);return {mount,calls,el,notice,path:()=>path,starts:()=>starts}
 }
 const render=()=>new Promise(r=>setImmediate(r));
-test('首次说明不预勾，拒绝不记同意，已同意账号不再弹出，撤回二次确认',async()=>{
+test('首次说明默认勾选，取消勾选不可提交，拒绝不记同意，已同意账号不再弹出，撤回二次确认',async()=>{
  const a=mount();await render();
  assert.match(a.el('root').innerHTML,/不同意，退出/);
- assert.equal(a.el('audio').checked,false);assert.equal(a.starts(),0);
+ assert.equal(a.el('audio').checked,true);assert.equal(a.el('button').disabled,false);assert.equal(a.starts(),0);
+ a.el('audio').checked=false;a.el('audio').onchange();
+ assert.equal(a.el('button').disabled,true);
+ await a.el('agree').onsubmit({preventDefault(){}});assert.equal(a.starts(),0);
  await a.el('decline').onclick();assert.equal(a.path(),'/closed#closed');assert.equal(a.calls.filter(x=>x.url==='/api/consent').length,0);
  const b=mount();await render();
  assert.ok(b.el('root').innerHTML.includes(b.notice.agree));
- b.el('audio').checked=true;b.el('audio').onchange();
+ assert.equal(b.el('audio').checked,true);assert.equal(b.el('button').disabled,false);
  await b.el('agree').onsubmit({preventDefault(){}});
  assert.equal(b.starts(),1);assert.equal(b.calls.filter(x=>x.url==='/api/consent').length,1);
  const c=mount(true);await render();assert.equal(c.starts(),1);assert.equal(c.el('root').innerHTML,'');
@@ -39,27 +42,34 @@ test('持续试用没有到期倒计时，未开班时仅开放教研入口',asy
  const d=mount(true,{active:false,staff:true});await render();assert.equal(d.starts(),1);
 });
 
-test('AI 说明独立存档，首次只确认录音即可进入，明确勾选才提交 AI 授权',async()=>{
+test('AI 说明独立存档且文案简洁，首次默认双勾且去掉任一勾选均不可进入',async()=>{
  const original=buildNotice({operator:'负责人',contact:'help@example.invalid',version:'V2',endAt:null,cycleId:'sample'});
  assert.equal(original.hash,'e50f5b33aec70bd46f9ab3a6bd49479c5f694926e3c58e6b418e34b85529b718');
  const info=buildAiNotice();
  assert.equal(hash(info.document),info.hash);
- assert.match(info.document,/阿里云上海.*SenseVoice.*DeepSeek.*原始录音或账号/);assert.match(info.document,/关闭.*撤回/);
- for(const enabled of [false,true]){
-  const a=mount(false,{aiEnabled:true,ongoing:true});await render();
-  assert.match(a.el('root').innerHTML,/AI 参考点评/);assert.doesNotMatch(a.el('root').innerHTML,/id="aiOptIn"[^>]*(checked|required)/);
-  assert.equal(a.el('aiOptIn').checked,false);a.el('aiOptIn').checked=enabled;
-  await a.el('agree').onsubmit({preventDefault(){}});
-  assert.equal(a.starts(),0);
-  a.el('audio').checked=true;a.el('audio').onchange();await a.el('agree').onsubmit({preventDefault(){}});
-  assert.equal(a.starts(),1);const requests=a.calls.filter(x=>x.data);
-  assert.equal(requests.length,1);assert.equal(requests[0].url,'/api/consent');
-  assert.equal(requests[0].data.aiAccepted,enabled);assert.equal(requests[0].data.aiHash,info.hash);
-  assert.equal(requests[0].data.hash,a.notice.hash)
- }
+ assert.match(info.document,/阿里云、DeepSeek/);assert.doesNotMatch(info.document,/SenseVoice|Paraformer|私有对象存储|阿里云百炼|上海服务器/);assert.match(info.document,/关闭.*撤回/);
+ const a=mount(false,{aiEnabled:true,ongoing:true});await render();
+ assert.match(a.el('root').innerHTML,/AI 参考点评/);assert.match(a.el('root').innerHTML,/id="aiOptIn"[^>]*checked/);
+ assert.equal(a.el('audio').checked,true);assert.equal(a.el('aiOptIn').checked,true);assert.equal(a.el('button').disabled,false);
+ // 取消 AI 勾选 -> 禁用且拦截提交
+ a.el('aiOptIn').checked=false;a.el('aiOptIn').onchange();
+ assert.equal(a.el('button').disabled,true);
+ await a.el('agree').onsubmit({preventDefault(){}});assert.equal(a.starts(),0);
+ // 恢复 AI 勾选、取消录音勾选 -> 同样禁用且拦截提交
+ a.el('aiOptIn').checked=true;a.el('aiOptIn').onchange();assert.equal(a.el('button').disabled,false);
+ a.el('audio').checked=false;a.el('audio').onchange();assert.equal(a.el('button').disabled,true);
+ await a.el('agree').onsubmit({preventDefault(){}});assert.equal(a.starts(),0);
+ // 两项都勾选 -> 允许提交
+ a.el('audio').checked=true;a.el('audio').onchange();assert.equal(a.el('button').disabled,false);
+ await a.el('agree').onsubmit({preventDefault(){}});
+ assert.equal(a.starts(),1);const requests=a.calls.filter(x=>x.data);
+ assert.equal(requests.length,1);assert.equal(requests[0].url,'/api/consent');
+ assert.equal(requests[0].data.aiAccepted,true);assert.equal(requests[0].data.aiHash,info.hash);
+ assert.equal(requests[0].data.hash,a.notice.hash);
  const off=mount(false);await render();
  assert.doesNotMatch(off.el('root').innerHTML,/aiOptIn|DeepSeek/);
- off.el('audio').checked=true;off.el('audio').onchange();await off.el('agree').onsubmit({preventDefault(){}});
+ assert.equal(off.el('audio').checked,true);assert.equal(off.el('button').disabled,false);
+ await off.el('agree').onsubmit({preventDefault(){}});
  assert.equal(off.calls.find(x=>x.data).data.aiAccepted,undefined)
 });
 test('已参加试用的考生只补选一次，可拒绝且可在“我的”更改，不修改原同意',async()=>{
