@@ -192,7 +192,7 @@ function start(conf,bank=loadBank(),clock=Date.now){
    const inviteStatus=inviteParam!==null?accounts.checkInvite(inviteParam,round):undefined;
    return out(res,{...round,user:current,notice,uploadTickets:true,uploadTimeoutSeconds:limits.UPLOAD_TIMEOUT_SECONDS,
     uploadCacheKey,aiEnabled:auto.enabled,aiNotice:auto.enabled?auto.notice:null,
-    inviteRequired:true,...(inviteStatus!==undefined?{inviteStatus}:{})})
+    inviteRequired:true,teacherSignupEnabled:accounts.teacherSignupEnabled(),...(inviteStatus!==undefined?{inviteStatus}:{})})
   }
   if(p==='/api/login'&&post){
    const address=conf.proxy?(req.headers['x-real-ip']||req.socket.remoteAddress):req.socket.remoteAddress;
@@ -211,6 +211,20 @@ function start(conf,bank=loadBank(),clock=Date.now){
   }
   if(post&&(p==='/api/accounts/approve'||p==='/api/accounts/reject')){
    return out(res,accounts.moderate(u,body.id,p.endsWith('/approve')))
+  }
+  if(post&&p==='/api/accounts/remove'){
+   need(body.confirm===true,'请确认下线该成员');
+   const target=accounts.removeMember(u,body.id);
+   if(target.role==='student'){
+    await removeStudent(target.id);
+    event(u,'下线考生账号',target.name);
+   }else{
+    accounts.removeTeacher(u,target);
+   }
+   return out(res,{ok:true,role:target.role})
+  }
+  if(post&&p==='/api/teacher-signup'){
+   return out(res,accounts.setTeacherSignup(u,body.enabled))
   }
   if(p==='/api/cycle/start'&&post){
    need(admin,'仅管理员可开启试用批次',403);
@@ -264,7 +278,7 @@ function start(conf,bank=loadBank(),clock=Date.now){
   if(p==='/api/questions'&&!post){
    return sendCatalog(res,staff)
   }
-  const qPath=p.match(/^\/api\/questions\/([A-Z]{2}-\d{3})(\/live)?$/);
+  const qPath=p.match(/^\/api\/questions\/([A-Z]{2}-\d{3})(\/live|\/dry-run)?$/);
   if(qPath){
    const q=qPath[1],v=url.searchParams.get('version'),cur=getQ(q,null,staff);
    if(!post){
@@ -272,8 +286,30 @@ function start(conf,bank=loadBank(),clock=Date.now){
     return out(res,getQ(q,v?+v:null,staff))
    }
    need(staff,'仅教研人员可修改',403);
+   if(qPath[2]==='/dry-run'){
+    need(auto.enabled&&typeof ai?.review==='function','当前未启用 AI 点评服务',503);
+    const rid=str(body.recordId,64);
+    const taskRow=get('SELECT t.segments,t.report,r.qs,r.versions FROM ai_tasks t JOIN records r ON r.id=t.rid WHERE t.rid=? AND t.qid=?',rid,q);
+    need(taskRow&&taskRow.segments,'该条作答暂无语音转写，无法进行细则试评',409);
+    const segs=json(taskRow.segments);
+    need(Array.isArray(segs)&&segs.length,'该条作答转写为空',409);
+    const rubric=body.rubric||cur.rubric;
+    try{validRubric(rubric,q)}catch(e){fail(400,e.message)}
+    const cleanRubric=Object.fromEntries(['id','focus','boundary','scoring','decision','redlines','rules'].filter(k=>rubric[k]!==undefined).map(k=>[k,rubric[k]]));
+    const controller=new AbortController(),disconnect=()=>controller.abort();
+    res.once('close',disconnect);
+    try{
+     const report=await ai.review({question:{id:q,body:cur.body,kind:cur.kind,rubric:cleanRubric},segments:segs,signal:controller.signal});
+     const idx=json(taskRow.qs).indexOf(q);
+     const baseVersion=idx>=0?json(taskRow.versions)[idx]:cur.version;
+     const baseReport=taskRow.report?json(taskRow.report):null;
+     return out(res,{ok:true,report,baseReport,baseVersion})
+    }catch(e){
+     fail(502,'试评调用失败（'+(e?.code||'COACH_ERROR')+'），请稍后重试')
+    }finally{res.off('close',disconnect)}
+   }
    need(body.version===cur.version,'细则已有更新，请重新打开后再编辑',409);
-   if(qPath[2]){
+   if(qPath[2]==='/live'){
     need(typeof body.live==='boolean');
     run('UPDATE questions SET live=?,updatedAt=? WHERE id=?',+body.live,clock(),q);
     catalogs.clear();event(u,body.live?'上线':'下线',q);
@@ -454,6 +490,7 @@ function start(conf,bank=loadBank(),clock=Date.now){
   }
   if(p==='/api/consents'&&!post){need(admin,'仅项目管理员可查',403);event(u,'查阅同意记录','本轮测试');return out(res,all('SELECT c.*,c.uid studentId,m.name,a.accepted aiAccepted,a.hash aiHash,a.version aiVersion,a.document aiDocument,a.at aiAt FROM consents c JOIN members m ON m.id=c.uid LEFT JOIN ai_choices a ON a.uid=c.uid ORDER BY c.at DESC').map(x=>({...x,aiAccepted:x.aiAccepted==null?null:!!x.aiAccepted})))}
   if(p==='/api/events'&&!post)return out(res,all('SELECT at,by,action,target FROM events ORDER BY rowid DESC LIMIT 200'));
+  if(p==='/api/traces'&&!post)return out(res,auto.traces(100));
   if(p==='/api/summary'&&!post){
    // This nine-date chart is independent of retention and all-cycle totals.
    const n=9;
@@ -464,7 +501,7 @@ function start(conf,bank=loadBank(),clock=Date.now){
     return {day,students:row?.students??0,records:row?.records??0,minutes:Math.round((row?.seconds??0)/6)/10}
    });
    const {students,records,seconds}=get('SELECT COUNT(DISTINCT studentId) students,COUNT(*) records,COALESCE(SUM(duration),0) seconds FROM records');
-   return out(res,{...round,aiEnabled:auto.enabled,...(admin?{pendingTeachers:count("SELECT COUNT(*) n FROM members WHERE role='pending'"),runtime:runtime()}:{}),...(round.ended?store.verification():{}),students,records,minutes:Math.round(seconds/6)/10,consents:count('SELECT COUNT(*) n FROM consents'),reviewed:count('SELECT COUNT(DISTINCT rid) n FROM reviews'),feedback:count('SELECT COUNT(*) n FROM feedback'),operator:round.active?setting('operator'):conf.operator,contact:round.active?setting('contact'):conf.contact,days})
+   return out(res,{...round,aiEnabled:auto.enabled,teacherSignupEnabled:accounts.teacherSignupEnabled(),...(admin?{pendingTeachers:count("SELECT COUNT(*) n FROM members WHERE role='pending'"),runtime:runtime()}:{}),...(round.ended?store.verification():{}),students,records,minutes:Math.round(seconds/6)/10,consents:count('SELECT COUNT(*) n FROM consents'),reviewed:count('SELECT COUNT(DISTINCT rid) n FROM reviews'),feedback:count('SELECT COUNT(*) n FROM feedback'),operator:round.active?setting('operator'):conf.operator,contact:round.active?setting('contact'):conf.contact,days})
 
   }
   fail(404,'接口不存在')

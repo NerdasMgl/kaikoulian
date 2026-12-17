@@ -261,3 +261,32 @@ test('邀请链接并发限额满员自动失效、支持手动停用、结束�
  await admin('/cycle/end',{cycleId,confirm:true});
  assert.equal(store().get('SELECT count(*) n FROM invite_links').n,0);
 });
+
+test('管理员可在成员管理下线考生与老师，并随时停用/重开教研注册链接',async t=>{
+ const {client,admin,owner}=await fixture(t);
+ await admin('/cycle/start',{});
+ const link=await admin('/invite-links',{maxUses:100},201);
+ // 1) 考生注册但尚未同意说明 -> 管理员也可直接下线移除
+ const stu=client();
+ const stuUser=await stu.login(form('register','异常考生',false,password,link.code));
+ await admin('/accounts/remove',{id:owner.id,confirm:true},409); // 不能下线自己
+ await admin('/accounts/remove',{id:stuUser.id,confirm:true});
+ assert.equal((await stu('/me')).user,null);
+ await stu('/login',form('password','异常考生'),401);
+ // 2) 停用教研注册链接后外部无法提交申请，重开后恢复；并可下线已有老师
+ const tClient=client();
+ await admin('/teacher-signup',{enabled:false});
+ assert.equal((await tClient('/me')).teacherSignupEnabled,false);
+ await tClient('/login',form('register','外部老师',true),403);
+ await admin('/teacher-signup',{enabled:true});
+ assert.equal((await tClient('/me')).teacherSignupEnabled,true);
+ const pending=await tClient.login(form('register','内部老师',true));
+ assert.equal(pending.pending,true);
+ const tid=(await admin('/accounts')).find(x=>x.username==='内部老师').id;
+ await admin('/accounts/approve',{id:tid});
+ const tLogged=await tClient.login(form('password','内部老师',true));
+ assert.equal(tLogged.role,'teacher');
+ await admin('/accounts/remove',{id:tid,confirm:true});
+ assert.equal((await tClient('/me')).user,null);
+ await tClient('/login',form('password','内部老师',true),401);
+});

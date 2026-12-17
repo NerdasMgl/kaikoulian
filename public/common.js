@@ -272,9 +272,13 @@ function signIn(mode=(inviteCode||location.hash==='#register')?'register':'passw
   '<button type="button" id="modeRegister" aria-pressed="'+create+'">'+(staff?'注册教研账号':'注册')+'</button></div>';
  const foot=staff?'':'<div class="entryFoot"><button type="button" id="viewPolicy" class="link">查看试用说明</button><button type="button" id="decline" class="quiet">不参加，退出</button></div>';
  const needInvite=!staff&&create&&state?.inviteRequired===true;
+ const teacherClosed=staff&&create&&state?.teacherSignupEnabled===false;
  const invStatus=state?.inviteStatus;
  let inviteBanner='',canRegister=true;
- if(needInvite){
+ if(teacherClosed){
+  canRegister=false;
+  inviteBanner='<div class="entryInviteGate errBox" role="alert"><strong>教研注册链接已停用</strong><p>管理员当前已关闭教研自主注册通道，请联系管理员重新开放或登录已有账号。</p></div>';
+ }else if(needInvite){
   if(!inviteCode){
    canRegister=false;
    inviteBanner='<div class="entryInviteGate" role="status"><strong>需要专属邀请链接才能注册</strong><p>本练习仅限通过老师发放的邀请链接注册（每条链接限额注册，满员后自动失效）。已有账号请点击上方「登录」。</p></div>';

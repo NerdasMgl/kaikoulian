@@ -384,3 +384,33 @@ test('服务重启后续跑中断任务，复用落盘转写，不重复生成�
  await restart();await waitFor(s,id,'ready','ready','ready');
  assert.equal(calls.speech.length,3);assert.equal(calls.reviews.length,4)
 });
+
+test('工作台可查询结构化练习全链路 Trace，并用修改后草稿细则对真实作答做只读试评',async t=>{
+ const {teacher,invite,calls}=await fixture(t);
+ const a=await invite();
+ await a.accept(true);
+ const rid=await a.submit();
+ await waitFor(a,rid,'ready');
+ // 1) 结构化全链路 Trace
+ const trList=await teacher('/traces');
+ assert.equal(trList.length,1);
+ assert.equal(trList[0].recordId,rid);
+ const task=trList[0].tasks[0];
+ assert.equal(task.qid,qs[0]);
+ assert.equal(task.status,'ready');
+ assert.equal(task.segmentCount,1);
+ assert.ok(Number.isFinite(task.trace.asrMs));
+ assert.ok(Number.isFinite(task.trace.reviewMs));
+ assert.ok(Number.isFinite(task.trace.totalMs));
+ // 2) 用未发版草稿对真实录音跑只读试评（不修改考生原记录）
+ const qObj=await teacher('/questions/'+qs[0]);
+ const draftRubric={...qObj.rubric,focus:'草稿试评新焦点'};
+ const dry=await teacher('/questions/'+qs[0]+'/dry-run',{recordId:rid,rubric:draftRubric});
+ assert.equal(dry.ok,true);
+ assert.equal(dry.baseVersion,1);
+ assert.equal(dry.baseReport.score,72);
+ assert.equal(dry.report.score,72);
+ assert.equal(calls.reviews.at(-1).question.rubric.focus,'草稿试评新焦点');
+ // 考生原记录与题库版本号均未被改写
+ assert.equal((await teacher('/questions/'+qs[0])).version,1);
+});

@@ -134,13 +134,67 @@ window.startStudio = async function startStudio(ctx) {
  function scoreCard(a,scores,action='testScore'){
    const n=a.rules.filter((_,i)=>scores[i]!=null).length,unclear=scores.some(x=>x===3);
    const total=Math.round(a.rules.reduce((s,r,i)=>s+(scores[i]??0)*r.weight/2,0)*10)/10;
-   return `<div class="spread cluster"><h3>逐项试评</h3>${n===a.rules.length&&!unclear?`<b class="rgScore nums">${total} / 100</b>`:tag(unclear?'依据不足，不合计':n+' / '+a.rules.length+' 项','gray')}</div>${a.rules.map((r,i)=>`<article class="stScore">
+   const title=action==='grade'?'老师逐项打分表':'手动逐项打分表';
+   return `<div class="spread cluster"><h3>${title}</h3>${n===a.rules.length&&!unclear?`<b class="rgScore nums">${total} / 100</b>`:tag(unclear?'依据不足，不合计':n+' / '+a.rules.length+' 项','gray')}</div>
+    ${action==='grade'?'<p class="meta mt8">听录音后逐项点选，点击底部按钮可自动算总分填入左侧估分框。</p>':''}
+    ${a.rules.map((r,i)=>`<article class="stScore">
     <h4>${badge(i)} ${E(r.title)}</h4>${choice(['0 分',halfPts(r.weight)+' 分',r.weight+' 分','不足'],scores[i],action+':'+i)}
     <details class="stBrief"><summary>查看分档</summary>${bands(r)}</details></article>`).join('')}`;
  }
+ function dryRunDiff(res,a){
+   if(!res||!res.report)return '';
+   const next=res.report,base=res.baseReport;
+   const nextScore=scoreOK(next.score)?next.score:null,baseScore=scoreOK(base?.score)?base.score:null;
+   const delta=nextScore!=null&&baseScore!=null?Math.round((nextScore-baseScore)*10)/10:null;
+   const deltaTag=delta==null?'':tag((delta>0?'+':'')+delta+' 分',delta>0?'good':delta<0?'warn':'gray');
+   return `<div class="stDryCompare">
+    <div class="spread cluster"><h4>试评对比结果 ${deltaTag}</h4><span class="meta">仅本页演算，不影响考生记录</span></div>
+    <div class="stAiCompare">
+     <div><div class="spread"><b>原版 V${E(res.baseVersion||1)}</b><strong>${baseScore!=null?E(baseScore)+' 分':'暂无原 AI 分'}</strong></div>
+      <p class="txt">${E(base?.summary||'原版暂无 AI 报告。')}</p></div>
+     <div><div class="spread"><b>${modified()?'当前草稿 (拟 V'+(q.version+1)+')':'当前细则 V'+q.version}</b><strong>${nextScore!=null?E(nextScore)+' 分':'未估分'}</strong></div>
+      <p class="txt">${E(next.summary)}</p></div>
+    </div>
+    ${stDeliveryCard(next.delivery)}
+    <details class="stAiSection" open><summary>新版逐项得分明细（${list(next.rules).length} 项）</summary>
+     ${list(next.rules).map((r,idx)=>{
+       const rule=a.rules[idx],pts=Number.isInteger(r.level)&&r.level>=0&&r.level<=4&&rule?Math.round(rule.weight*ratios5[r.level]*10)/10:null;
+       return `<article class="stAiCriterion"><div class="spread cluster"><b>${E(r.name)}</b>${tag((Number.isInteger(r.level)&&r.level<=4?labels5[r.level]:'依据不足')+(pts!=null?' · '+pts+'/'+rule.weight:''),Number.isInteger(r.level)&&r.level<=4?tints5[r.level]:'gray')}</div>
+        <p class="txt mt8">${E(r.reason)}</p></article>`;
+     }).join('')}
+    </details>
+   </div>`;
+ }
  function manualTrial(a){
-   return `<div class="dCols stManualTrial"><section class="card">${scoreCard(a,trialScores)}</section>
-    <aside class="col rgSide stickyNote"><section class="card rgIdea"><h3>用同一段回答校准</h3><p>两位老师各自听同一段作答，独立勾选各项，再对照有分歧的地方。</p><p>选最低档、半分或满分。材料听不清时选“不足”，不计总分。试评仅存在当前界面，不影响任何考生。</p>${btn('清空试评','resetTrial','outline sm mt')}</section>
+   const samples=records.filter(r=>r.qs.includes(q.id));
+   if(samples.length&&!samples.some(r=>r.id===trialRecordId)){trialRecordId=samples[0].id;trialResult=null}
+   const chosen=samples.find(r=>r.id===trialRecordId)||null;
+   const job=chosen?aiOf(chosen,q.id):null;
+   const segs=job?list(job.segments).filter(s=>s&&typeof s.text==='string'&&s.text.trim()):[];
+   const canDry=!!(chosen&&segs.length&&stats.aiEnabled!==false);
+   const verChoices=list(q.history).slice().sort((x,y)=>y.version-x.version);
+   const sampleCard=`<section class="card stCalibrate mb">
+    <div class="spread cluster"><div><h3>用本题真实作答校准细则</h3><p class="meta mt8">挑选任意一份考生录音，对比不同版本或当前修改草稿的 AI 评分差异，不会改动考生数据。</p></div>
+     ${tag(modified()?'当前：未发布草稿 (拟 V'+(q.version+1)+')':'当前：V'+q.version,modified()?'hot':'good')}</div>
+    ${verChoices.length>1?`<div class="cluster gap6 mt8"><span class="meta">切换对比版本：</span>${verChoices.map(h=>btn('V'+h.version+(h.version===latest()?' 最新':''),'version:'+h.version,h.version===q.version&&!modified()?'btn sm':'outline sm')).join('')}</div>`:''}
+    ${samples.length?`<div class="stSamplePick mt">
+     <label for="stTrialSample">选择本题考生作答（共 ${samples.length} 份）</label>
+     <div class="cluster gap6 mt8">${samples.slice(0,12).map(r=>{
+       const j=aiOf(r,q.id),sc=aiReport(j)?.score,idx=r.qs.indexOf(q.id),ver=r.versions?.[idx]||1;
+       const label=r.name+' · '+date(r.createdAt)+' · V'+ver+(scoreOK(sc)?' · '+sc+'分':'');
+       return btn(label,'pickSample:'+r.id,r.id===trialRecordId?'btn sm':'outline sm');
+     }).join('')}</div>
+    </div>
+    ${chosen?`<div class="stSampleBox mt">
+     <div class="spread cluster"><b>${E(chosen.name)} 的作答</b><span class="meta">${E(audioStamp(chosen))} · 原按 V${E(chosen.versions?.[chosen.qs.indexOf(q.id)]||1)} 点评</span></div>
+     <audio class="full mt8" controls controlsList="nodownload" preload="metadata" src="./api/audio/${idUrl(chosen.id)}?studio=1"></audio>
+     ${segs.length?`<details class="stAiSection"><summary>查看转写原话（${segs.length} 句）</summary><p class="txt mt8">${segs.map(s=>E(s.text)).join('\n')}</p></details>`:'<p class="meta mt8">该条作答暂无语音转写，请先选择其他有转写的作答。</p>'}
+     <div class="cluster mt">${canDry?btn(trialRunning?'正在用当前细则试评…':'用当前细则跑一次 AI 试评','runDryTrial','btn','sparkles',trialRunning?'disabled':''):''}${btn('去质检页查看详情','audit:'+chosen.id+':'+chosen.qs.indexOf(q.id),'outline','headphones')}</div>
+     ${trialResult&&trialResult.recordId===chosen.id?dryRunDiff(trialResult,a):''}
+    </div>`:''}`:empty('本题还没有收到考生作答，收到作答后可在这里选择录音试评校准。','headphones')}
+   </section>`;
+   return `${sampleCard}<div class="dCols stManualTrial"><section class="card">${scoreCard(a,trialScores)}</section>
+    <aside class="col rgSide stickyNote"><section class="card rgIdea"><h3>老师双盲手动校准</h3><p>两位老师各自听上方同一段作答，独立勾选各项观察点，再对照有分歧的地方。</p><p>材料听不清时选“不足”，不计总分。手动试评仅存在当前界面，不影响任何考生。</p>${btn('清空试评','resetTrial','outline sm mt')}</section>
     <section class="card"><h3>判分口径</h3><p>${E(a.scoring)}</p><p>${E(a.decision)}</p></section></aside></div>`;
  }
 
@@ -152,7 +206,7 @@ window.startStudio = async function startStudio(ctx) {
    if(stamp!==phase||stopped)throw forgotten();
    return response;
  }
- let questions=[],records=[],feedback=[],events=[],receipts=[],stats={},page='home',q=null,historical=null,record=null,current=0,section=0,cat=0,state=0,qKind=0,query='',check=0,kind=0,origin='',draft=null,reviewScores=[],issued=[],issuedRole='student',reviewDraft={},refreshed=0;
+ let questions=[],records=[],feedback=[],events=[],traces=[],receipts=[],stats={},page='home',q=null,historical=null,record=null,current=0,section=0,cat=0,state=0,qKind=0,bankSort=0,query='',check=0,kind=0,origin='',draft=null,reviewScores=[],issued=[],issuedRole='student',reviewDraft={},refreshed=0,trialRecordId='',trialResult=null,trialRunning=false;
  const isRealQ=x=>!!(x&&(x.isReal||x.kind==='真题'));
  const kindLabel=x=>isRealQ(x)?'真题':'变式题';
  const kindTag=x=>tag(kindLabel(x),isRealQ(x)?'hot':'');
@@ -312,8 +366,8 @@ window.startStudio = async function startStudio(ctx) {
    const tuning=page==='tune',rows=questions.filter(x=>(!cat||x.cat===types[cat])&&(!state||state===(x.live?1:2))&&(!qKind||(qKind===1?isRealQ(x):!isRealQ(x))));
    const realN=questions.filter(isRealQ).length,varN=questions.length-realN;
    const stat=new Map();for(const r of records)for(const id of r.qs)stat.set(id,(stat.get(id)||0)+1);
-   if(tuning)rows.sort((a,b)=>(stat.get(b.id)||0)-(stat.get(a.id)||0)||b.updatedAt-a.updatedAt);
-   return lead(tuning?'细则打磨':'线上题库',tuning?btn('RG-028 试评对照','example','outline','compare'):btn('按作答量查看','tune','outline','chart'),tuning?'优先看练习多的题。修订后保留旧版，已收录音仍按原版点评。':'考生与老师共用同一题库 · 真题 '+realN+' 道 · 变式题 '+varN+' 道')+
+   if(tuning||bankSort===1)rows.sort((a,b)=>(stat.get(b.id)||0)-(stat.get(a.id)||0)||b.updatedAt-a.updatedAt);
+   return lead(tuning?'细则打磨':'线上题库',tuning?btn('RG-028 试评对照','example','outline','compare'):btn(bankSort===1?'恢复默认排序':'按作答量排序','bankSort',bankSort===1?'minor':'outline','chart'),tuning?'优先看练习多的题。修订后保留旧版，已收录音仍按原版点评。':'考生与老师共用同一题库 · 真题 '+realN+' 道 · 变式题 '+varN+' 道')+
    `<section class="card dList"><div class="spread tools">${searchBox('搜题号、真题/变式题、题干、来源或题型',query)}<div class="cluster gap6">${realN&&varN?choice(['全部来源','真题','变式题'],qKind,'qKind'):''}${choice(['全部','已上线','已下线'],state,'status')}</div></div>
     <div class="spread stTabs">${tabs(types,cat,'filter')}<span class="meta" id="stFound"></span></div>
     <div class="gridLine libRow gridHead"><span>题目</span><span class="lowKey">题型</span><span class="lowKey">状态</span><span>细则</span><span>作答</span><span></span></div>
@@ -732,10 +786,12 @@ window.startStudio = async function startStudio(ctx) {
       ${open?`<div class="spread cluster mt8"><span class="meta">当前有效链接 ${liveCount} 条</span>${btn('生成邀请链接','newInviteLink','btn sm','plus')}</div>`:btn('查看试用批次','cycle','link mt8','calendar')}
      </section>`;
    }
+   const teacherOn=stats.teacherSignupEnabled!==false;
    return `<section class="card stRegistration">
-    <div class="row"><span class="stamp">${I('users',20)}</span><div class="grow"><h3>${name}注册</h3>
-      <p class="meta">老师自行申请，管理员核实身份后开通。</p></div></div>
-    ${open?`<div class="row stEntry"><span class="grow">${E(registerPath(role))}</span>${btn('复制链接','registerLink:'+role,'minor sm','copy',`aria-label="复制${name}注册链接"`)}</div>`:btn('查看试用批次','cycle','link mt8','calendar')}
+    <div class="spread cluster"><div class="row"><span class="stamp">${I('users',20)}</span><div class="grow"><h3>${name}注册 ${tag(teacherOn?'开放中':'已停用',teacherOn?'good':'warn')}</h3>
+      <p class="meta">${teacherOn?'老师自行申请，管理员核实身份后开通。':'已关闭教研自主注册链接，外部人员无法提交申请。'}</p></div></div>
+      ${admin?btn(teacherOn?'停用链接':'重新开放','toggleTeacherSignup',teacherOn?'quiet sm':'minor sm'):''}</div>
+    ${teacherOn?`<div class="row stEntry"><span class="grow">${E(registerPath(role))}</span>${btn('复制链接','registerLink:'+role,'minor sm','copy',`aria-label="复制${name}注册链接"`)}</div>`:'<p class="meta mt8">如链接曾暴露，停用即可阻断新申请；需要邀请新老师时可随时重新开放或使用旧版登录码。</p>'}
    </section>`
  }
  async function loadInviteLinks(){
@@ -859,15 +915,17 @@ window.startStudio = async function startStudio(ctx) {
    const from=memberPage*memberPageSize;
    const byUser=new Map();
    records.forEach(r=>byUser.set(r.studentId,(byUser.get(r.studentId)||0)+1));
-   return `<div class="stMemberHead" aria-hidden="true"><span>用户名</span><span>身份</span><span>最近登录 ↓</span><span>注册时间</span><span>作答</span></div>
+   return `<div class="stMemberHead" aria-hidden="true"><span>用户名</span><span>身份</span><span>最近登录 ↓</span><span>注册时间</span><span>作答</span><span>操作</span></div>
     ${filtered.slice(from,from+memberPageSize).map(m=>{
       const n=byUser.get(m.id)||0;
+      const canRemove=admin&&m.role!=='admin'&&m.id!==ctx.id;
       return `<article class="stMemberRow">
        <div class="stMemberName"><strong>${E(accountName(m))}</strong>${m.id===ctx.id?tag('我','good'):''}${m.username?'':tag('旧码','gray')}</div>
        <div>${tag(memberRoles[m.role],m.role==='admin'?'purple':m.role==='teacher'?'':'gray')}</div>
        <time class="meta"><span>最近登录　</span>${E(m.lastLoginAt?date(m.lastLoginAt,true):'暂无记录')}</time>
        <time class="meta"><span>注册时间　</span>${E(date(m.createdAt,true))}</time>
        <div>${m.role==='student'?(n?btn(n+' 次','byMember:'+m.id,'link','headphones',`aria-label="查看 ${E(accountName(m))} 的 ${n} 次作答"`):'<span class="meta">未作答</span>'):'<span class="meta">—</span>'}</div>
+       <div>${canRemove?btn('下线','removeMember:'+m.id,'quiet sm stDangerLink'):'<span class="meta">—</span>'}</div>
       </article>`
     }).join('')}
     <div class="stPagination spread cluster"><span class="meta">共 ${filtered.length} 人 · 北京时间</span>${pages>1?`<div class="row">${btn('上一页','memberPage:'+(memberPage-1),'quiet','',memberPage?'':'disabled')}<span class="meta">${memberPage+1} / ${pages}</span>${btn('下一页','memberPage:'+(memberPage+1),'link','',memberPage<pages-1?'':'disabled')}</div>`:''}</div>`
@@ -928,11 +986,45 @@ window.startStudio = async function startStudio(ctx) {
     `<dl class="metaGrid">${[['考生',c.name],['考生编号',c.studentId],['同意时间（北京时间）',date(c.at,true)],['保留期限',c.endAt?'原说明截止 '+date(c.endAt,true)+'（北京时间）':'测试目的完成或测试结束时清理，最迟在正式上线前。考生可提前撤回。'],['说明版本',c.version],['状态','已同意']].map(([k,v])=>`<div><dt>${E(k)}</dt><dd>${E(v)}</dd></div>`).join('')}</dl>
     <div class="info txt">${E(c.document)}</div><p class="meta mt">说明校验值</p><code class="stHash">${E(c.hash)}</code>${aiInfo}`,btn('终止该考生测试','revoke:'+i,'danger')+btn('关闭','close','outline'),true);
  }
+ const fmtMs=ms=>Number.isFinite(ms)?(ms>=1000?(ms/1000).toFixed(1)+'s':ms+'ms'):'—';
+ const fmtSize=n=>!Number.isFinite(n)?'—':n>=1048576?(n/1048576).toFixed(1)+'MB':Math.round(n/1024)+'KB';
+ function traceCards(){
+   if(!traces.length)return empty('还没有练习全链路 Trace 记录','history');
+   return traces.map(r=>{
+     const findText=[r.studentName,r.recordId,...r.qs,...r.tasks.map(t=>[t.status,t.problem||'',t.asrModel||'',t.reviewModel||''].join(' '))].join(' ');
+     const recExists=!!findR(r.recordId);
+     return `<article class="stTraceCard" data-find="${E(findText)}">
+      <div class="spread cluster">
+       <div class="row gap6"><b>${E(r.studentName)}</b>${tag(r.mode==='mock'?'模考':'单题','gray')}<span class="meta nums">${E(date(r.createdAt,true))} · 录音 ${fmt(r.duration)} · ${fmtSize(r.size)}</span></div>
+       <div class="row gap6"><code class="meta">${E(r.recordId.slice(0,10))}</code>${recExists?btn('查看质检','audit:'+r.recordId+':0','link','headphones'):''}</div>
+      </div>
+      <div class="stTraceTasks">${r.tasks.map(t=>{
+        const tr=t.trace||{},st=t.status==='none'?'未启用AI':aiStates.get(t.status)||t.status;
+        const tone=t.status==='ready'?'good':t.status==='failed'?'warn':t.status==='none'?'gray':'hot';
+        const steps=[
+          `提交`,
+          tr.asrQueueMs!=null?`转写排队 ${fmtMs(tr.asrQueueMs)}`:'',
+          tr.asrMs!=null?`语音转写 ${fmtMs(tr.asrMs)}${t.segmentCount?' ('+t.segmentCount+'句)':''}`:(t.segmentCount?`已转写 ${t.segmentCount}句`:''),
+          tr.reviewQueueMs!=null?`点评排队 ${fmtMs(tr.reviewQueueMs)}`:'',
+          tr.reviewMs!=null?`AI点评 ${fmtMs(tr.reviewMs)}`:'',
+          tr.totalMs!=null?`总耗时 ${fmtMs(tr.totalMs)}`:''
+        ].filter(Boolean);
+        return `<div class="stTraceRow">
+         <div class="spread cluster"><div class="row gap6"><strong>${E(t.qid)}</strong><span class="meta">V${E(t.version||1)}</span>${tag(st,tone)}${scoreOK(t.score)?tag(t.score+' 分',''):''}${t.problem?tag(t.problem,'warn'):''}${t.retries?tag('自动重试 '+t.retries+' 次','gray'):''}</div>
+          <span class="meta">${E([t.asrModel,t.reviewModel].filter(Boolean).join(' · '))}</span></div>
+         ${steps.length>1?`<div class="stTraceFlow nums">${steps.map(s=>`<span>${E(s)}</span>`).join('<i>→</i>')}</div>`:'<p class="meta mt8">历史记录暂无细分毫秒耗时（新提交录音将完整记录各阶段耗时）。</p>'}
+         ${t.flags?.length||t.validity&&t.validity!=='normal'?`<div class="cluster gap6 mt8">${t.validity&&t.validity!=='normal'?tag('异常:'+t.validity,'warn'):''}${t.flags.map(f=>tag(flagNames[f]||f,'hot')).join('')}</div>`:''}
+        </div>`;
+      }).join('')}</div>
+     </article>`;
+   }).join('')+noRows();
+ }
  function eventsView(){
-   const rows=historyScope?events.filter(ev=>/登录|注册|账号|绑定|设置用户名|教研申请/.test(ev.action)):events;
-   return lead('操作记录','','最近 200 条操作 · 北京时间')+
-   `<section class="card"><div class="spread tools">${tabs(['全部操作','登录与账号'],historyScope,'historyScope')}${searchBox('搜用户名、操作或对象')}</div>
-   ${rows.map(ev=>`<article class="spread cluster stEvent" data-find="${E([ev.by,ev.action,ev.target].join(' '))}"><div class="grow"><div class="cluster"><b>${E(ev.by)}</b> ${tag(ev.action,'gray')}</div>${ev.target?`<p class="meta mt8">${E(ev.target)}</p>`:''}</div><time class="meta">${E(date(ev.at,true))}</time></article>`).join('')}${rows.length?noRows():empty('暂无操作记录','history')}</section>`;
+   const isTrace=historyScope===2;
+   const rows=historyScope===1?events.filter(ev=>/登录|注册|账号|绑定|设置用户名|教研申请|下线|邀请链接/.test(ev.action)):events;
+   return lead('操作记录',btn('刷新','refresh','outline','refresh'),isTrace?'最近 100 次练习提交的全链路 Trace（转写/点评各阶段耗时与异常排查）':'最近 200 条操作与登录审计 · 北京时间')+
+   `<section class="card"><div class="spread tools">${tabs(['全部操作','登录与账号','练习全链路 Trace'],historyScope,'historyScope')}${searchBox(isTrace?'搜考生、题号、录音编号、状态或错误码':'搜用户名、操作或对象')}</div>
+   ${isTrace?traceCards():(rows.map(ev=>`<article class="spread cluster stEvent" data-find="${E([ev.by,ev.action,ev.target].join(' '))}"><div class="grow"><div class="cluster"><b>${E(ev.by)}</b> ${tag(ev.action,'gray')}</div>${ev.target?`<p class="meta mt8">${E(ev.target)}</p>`:''}</div><time class="meta">${E(date(ev.at,true))}</time></article>`).join('')+(rows.length?noRows():empty('暂无操作记录','history')))}</section>`;
  }
  function changedReview(){
    if(page!=='audit'||!record||!historical||!$('stComment'))return false;
@@ -951,7 +1043,7 @@ window.startStudio = async function startStudio(ctx) {
    if(origin==='audit')origin='tune';
    closingId=null;readyToEnd=false;inviteCycle=null;
    members=[];inviteLinks=[];memberQuery='';memberScope=0;memberPage=0;historyScope=0;
-   records=[];receipts=[];feedback=[];events=[];record=null;historical=null;issued=[];reviewScores=[];reviewDraft={};
+   records=[];receipts=[];feedback=[];events=[];traces=[];record=null;historical=null;issued=[];reviewScores=[];reviewDraft={};trialRecordId='';trialResult=null;trialRunning=false;
    qaQuery='';qaById='';qaMember='';kind=0;check=0;
    clearTimeout(toastTimer);flash.className='';flash.textContent='';
  }
@@ -1014,7 +1106,7 @@ window.startStudio = async function startStudio(ctx) {
    if(!version){
      const x=findQ(id);if(x){x.version=updated.version;x.live=updated.live}
    }
-   origin=from;section=tab;q=updated;page='question';selected=1;probe=0;better=false;draft=null;trialScores=[];
+   origin=from;section=tab;q=updated;page='question';selected=1;probe=0;better=false;draft=null;trialScores=[];trialResult=null;trialRunning=false;
    close();draw();
  }
  async function goR(id,index,keep=false){
@@ -1033,12 +1125,12 @@ window.startStudio = async function startStudio(ctx) {
    if(!confirmLeave())return;
    if(sectionName==='consents'&&!admin)return;
    if(Date.now()-refreshed>12000&&['home','bank','tune','qa','feedback','cycle','consents','invite'].includes(sectionName))await sync();
-   if(sectionName==='events')events=await api('/events');else events=[];
+   if(sectionName==='events'){const [evs,trs]=await Promise.all([api('/events'),api('/traces').catch(()=>[])]);events=evs;traces=Array.isArray(trs)?trs:[]}else{events=[];traces=[]}
    if(sectionName==='invite'&&!pending){await loadInviteLinks();if(admin)await loadMembers()}else members=[];
    if(sectionName==='consents'&&active())receipts=await api('/consents');else receipts=[];
    if(!preserve){
     if(sectionName==='qa'){qaQuery='';qaById='';qaMember='';check=0}
-    if(sectionName==='bank'||sectionName==='tune'){query='';cat=0;state=0;qKind=0}
+    if(sectionName==='bank'||sectionName==='tune'){query='';cat=0;state=0;qKind=0;bankSort=0}
     if(sectionName==='feedback')kind=0;
     if(sectionName==='events')historyScope=0;
     memberQuery='';memberScope=0;memberPage=0;
@@ -1135,6 +1227,52 @@ window.startStudio = async function startStudio(ctx) {
      memberPage=Math.max(0,+b);return draw(true);
    case 'memberDecision':return decideTeacher(b,c);
    case 'applyDecision':return applyDecision();
+   case 'toggleTeacherSignup':{
+     if(!admin)return;
+     const next=stats.teacherSignupEnabled===false;
+     return confirm(next?'重新开放教研注册链接？':'停用教研注册链接？',
+      `<p class="info">${next?'开放后，持有教研注册链接的人可提交申请（仍需管理员审核通过）。':'停用后，即使注册链接暴露，外部人员也无法再提交教研注册申请。已通过的老师不受影响。'}</p>`,
+      'doToggleTeacherSignup:'+(next?1:0),next?'确认开放':'确认停用',!next);
+   }
+   case 'doToggleTeacherSignup':{
+     if(!admin)return;
+     const enabled=b==='1';
+     await api('/teacher-signup',{enabled});
+     stats.teacherSignupEnabled=enabled;close();draw(true);
+     notify(enabled?'已重新开放教研注册链接':'已停用教研注册链接');return;
+   }
+   case 'removeMember':{
+     if(!admin)return;
+     const m=members.find(x=>x.id===b&&x.role!=='admin'&&x.id!==ctx.id);
+     if(!m)return;
+     const isStu=m.role==='student';
+     return confirm('下线并移除'+memberRoles[m.role]+'？',
+      `<p class="txt">账号：<b>${E(accountName(m))}</b>（${E(memberRoles[m.role])}）</p>
+       <p class="info mt8">${isStu?'将立即踢出登录、停用账号，并彻底清除该考生的录音、作答、点评、反馈与同意记录，无法恢复。':'将立即踢出登录并移出教研团队，该账号无法再登录工作台（已发布的细则版本与点评记录保留）。'}</p>`,
+      'doRemoveMember:'+m.id,'确认下线并移除',true);
+   }
+   case 'doRemoveMember':{
+     if(!admin)return;
+     await api('/accounts/remove',{id:b,confirm:true});
+     members=members.filter(x=>x.id!==b);
+     records=records.filter(x=>x.studentId!==b);
+     receipts=receipts.filter(x=>x.studentId!==b);
+     feedback=feedback.filter(x=>x.studentId!==b);
+     close();draw(true);await sync();if(page==='invite'&&admin)await loadMembers();draw(true);
+     notify('已下线并移除该成员');return;
+   }
+   case 'bankSort':bankSort=bankSort===1?0:1;break;
+   case 'pickSample':trialRecordId=b;trialResult=null;return draw(true);
+   case 'runDryTrial':{
+     if(!trialRecordId||trialRunning||!q)return;
+     trialRunning=true;draw(true);
+     try{
+       const res=await api('/questions/'+idUrl(q.id)+'/dry-run',{recordId:trialRecordId,rubric:currentRubric()});
+       trialResult={...res,recordId:trialRecordId};
+       notify('已完成当前细则试评对照');
+     }finally{trialRunning=false;draw(true)}
+     return;
+   }
    case 'historyScope':historyScope=+b;return draw(true);
    case 'openQueue':check=1;qaQuery='';qaById='';qaMember='';return go('qa',true);
    case 'backQa':return go('qa',true);
