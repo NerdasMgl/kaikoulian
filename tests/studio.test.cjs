@@ -130,6 +130,15 @@ test('从模拟试评直达、先修订草稿再发版、上下线确认',async(
  fill('sw0',0);await run('saveWeights',/正整数/);
  fill('sw0',14);await run('saveWeights',/100/);
  fill('sw1',16);await run('saveWeights');
+ // 试评页：A/B 版本原地切换、Git 式细则差异，且不跳离试评
+ let ab=await run('section:2');
+ assert.match(ab,/A 基准版本/);assert.match(ab,/草稿（拟 V2）/);assert.match(ab,/stDiffIns/);assert.match(ab,/权重 \d+ → 14 分/);
+ assert.doesNotMatch(ab,/手动逐项打分表|老师双盲手动校准/);
+ ab=await run('trialLeft:1');assert.match(ab,/A 基准版本/);assert.match(ab,/aria-pressed="true"[^>]*data-st|data-st="trialLeft:1"/);
+ ab=await run('trialRight:1');assert.match(ab,/A 与 B 为同一版本/);
+ ab=await run('trialRight:draft');assert.doesNotMatch(ab,/A 与 B 为同一版本/);
+ await run('section:0');
+ const pub=await run('publish');assert.match(pub,/权重调整：第1项 \d+→14分/);assert.match(pub,/修订「示例原话」/);assert.match(pub,/stDiffBox/);
  await run('publish');fill('stNote','检查分档');
  assert.ok(!calls.some(c=>c.data));
  await run('doPublish');

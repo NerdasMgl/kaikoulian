@@ -293,17 +293,30 @@ function start(conf,bank=loadBank(),clock=Date.now){
     need(taskRow&&taskRow.segments,'该条作答暂无语音转写，无法进行细则试评',409);
     const segs=json(taskRow.segments);
     need(Array.isArray(segs)&&segs.length,'该条作答转写为空',409);
-    const rubric=body.rubric||cur.rubric;
-    try{validRubric(rubric,q)}catch(e){fail(400,e.message)}
-    const cleanRubric=Object.fromEntries(['id','focus','boundary','scoring','decision','redlines','rules'].filter(k=>rubric[k]!==undefined).map(k=>[k,rubric[k]]));
+    const idx=json(taskRow.qs).indexOf(q);
+    const baseVersion=idx>=0?json(taskRow.versions)[idx]:cur.version;
+    const baseReport=taskRow.report?json(taskRow.report):null;
+    const clean=r=>Object.fromEntries(['id','focus','boundary','scoring','decision','redlines','rules'].filter(k=>r[k]!==undefined).map(k=>[k,r[k]]));
+    const rightRubricRaw=body.rubric||getQ(q,Number.isInteger(body.rightVersion)?body.rightVersion:null,true).rubric;
+    try{validRubric(rightRubricRaw,q)}catch(e){fail(400,e.message)}
+    const rightRubric=clean(rightRubricRaw);
+    const leftVersion=Number.isInteger(body.leftVersion)?body.leftVersion:baseVersion;
+    const leftRubric=clean(getQ(q,leftVersion,true).rubric);
+    const reuseLeft=leftVersion===baseVersion&&!!baseReport;
     const controller=new AbortController(),disconnect=()=>controller.abort();
     res.once('close',disconnect);
     try{
-     const report=await ai.review({question:{id:q,body:cur.body,kind:cur.kind,rubric:cleanRubric},segments:segs,signal:controller.signal});
-     const idx=json(taskRow.qs).indexOf(q);
-     const baseVersion=idx>=0?json(taskRow.versions)[idx]:cur.version;
-     const baseReport=taskRow.report?json(taskRow.report):null;
-     return out(res,{ok:true,report,baseReport,baseVersion})
+     const runOne=rub=>ai.review({question:{id:q,body:cur.body,kind:cur.kind,rubric:rub},segments:segs,signal:controller.signal});
+     const [leftReport,rightReport]=reuseLeft
+      ?[baseReport,await runOne(rightRubric)]
+      :await Promise.all([runOne(leftRubric),runOne(rightRubric)]);
+     return out(res,{
+      ok:true,
+      leftVersion,leftReport,leftRubric,
+      rightVersion:body.rubric?null:(Number.isInteger(body.rightVersion)?body.rightVersion:cur.version),
+      rightReport,rightRubric,
+      report:rightReport,baseReport:leftReport,baseVersion:leftVersion
+     })
     }catch(e){
      fail(502,'试评调用失败（'+(e?.code||'COACH_ERROR')+'），请稍后重试')
     }finally{res.off('close',disconnect)}

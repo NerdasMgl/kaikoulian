@@ -412,5 +412,18 @@ test('工作台可查询结构化练习全链路 Trace，并用修改后草稿�
  assert.equal(dry.report.score,72);
  assert.equal(calls.reviews.at(-1).question.rubric.focus,'草稿试评新焦点');
  // 考生原记录与题库版本号均未被改写
- assert.equal((await teacher('/questions/'+qs[0])).version,1);
+  assert.equal((await teacher('/questions/'+qs[0])).version,1);
+  // 3) 两个已发布版本 A/B 对比：A 复用原评报告，B 按 V2 细则重新点评
+  await teacher('/questions/'+qs[0],{version:1,note:'A/B 对比用 V2',rubric:{...qObj.rubric,focus:'V2 新焦点'}});
+  const before=calls.reviews.length;
+  const ab=await teacher('/questions/'+qs[0]+'/dry-run',{recordId:rid,leftVersion:1,rightVersion:2});
+  assert.equal(ab.leftVersion,1);assert.equal(ab.rightVersion,2);
+  assert.equal(ab.leftReport.score,72);assert.ok(ab.rightReport);
+  assert.equal(ab.leftRubric.focus,qObj.rubric.focus);assert.equal(ab.rightRubric.focus,'V2 新焦点');
+  assert.equal(calls.reviews.length,before+1,'A 为原评版本时只调用一次点评');
+  assert.equal(calls.reviews.at(-1).question.rubric.focus,'V2 新焦点');
+  // 反向对比：两版都不是原评报告时各跑一次
+  const ba=await teacher('/questions/'+qs[0]+'/dry-run',{recordId:rid,leftVersion:2,rightVersion:1});
+  assert.equal(ba.leftVersion,2);assert.equal(ba.rightVersion,1);
+  assert.equal(calls.reviews.length,before+3);
 });

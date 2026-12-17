@@ -238,3 +238,44 @@
 .work .stTraceFlow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px;font-size:13px;color:#27467a}
 .work .stTraceFlow span{padding:3px 9px;border-radius:7px;background:white;border:1px solid #dbe4f3}
 .work .stTraceFlow i{font-style:normal;color:#8a9bb5}
+.work .stDiffDel{background:#ffe9e7;color:#a5322a;text-decoration:line-through;text-decoration-color:rgba(165,50,42,.55);border-radius:3px;padding:0 2px}
+.work .stDiffIns{background:#dcf5e7;color:#0d6e4c;text-decoration:none;border-radius:3px;padding:0 2px}
+.work .stDiffHead span.stDiffDel,.work .stDiffHead span.stDiffIns{font-size:12px;padding:1px 7px}
+.work .stDiffBox{margin-top:10px;border:1px solid #dfe6f2;border-radius:12px;background:#fbfcfe;overflow:hidden}
+.work .stDiffHead{padding:10px 14px;background:#f1f5fb;border-bottom:1px solid #dfe6f2;font-size:14px}
+.work .stDiffBox>.meta{padding:4px 14px 12px}
+.work .stDiffItem{padding:12px 14px;border-bottom:1px solid #e7edf6;font-size:14px}
+.work .stDiffItem:last-child{border-bottom:0}
+.work .stDiffItem.added{border-left:3px solid #2fae7a;background:#f6fcf9}
+.work .stDiffItem.removed{border-left:3px solid #d9574d;background:#fff8f7}
+.work .stDiffItem>.spread b{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.work .stDiffField{margin-top:9px}
+.work .stDiffField small{display:block;color:#6a7a94;font-size:12px;margin-bottom:2px}
+.work .stDiffField p{margin:0;line-height:1.75;color:#24344f;overflow-wrap:anywhere;white-space:pre-line}
+.work .stDiffList{margin:8px 0 0;padding-left:18px;line-height:1.8}
+#studioSheet .stDiffBox{max-height:46vh;overflow:auto}
+.work .stAbBar{display:grid;gap:10px;padding:12px 14px;border-radius:12px;background:#f7f9fd;border:1px solid #e1e8f5}
+.work .stAbPick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.work .stAbLabel{display:inline-flex;align-items:center;font-size:12px;font-weight:650;padding:3px 9px;border-radius:7px;white-space:nowrap}
+.work .stAbLabel.a{background:#eef1f6;color:#4a5b78}
+.work .stAbLabel.b{background:#e6eeff;color:#1e4fc9}
+.work .stAbDiff{margin-top:10px}
+.work .stAbScore{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;padding:14px 16px;border-radius:12px;background:#f5f8fd;border:1px solid #e1e8f5}
+.work .stAbScore>div{display:flex;align-items:baseline;gap:6px}
+.work .stAbScore small{font-size:13px;color:#5a6983;margin-right:4px}
+.work .stAbScore strong{font-size:28px;font-weight:700;color:#24344f}
+.work .stAbScore .b strong{color:#1e4fc9}
+.work .stAbScore>i{font-style:normal;color:#8a9bb5;font-size:20px}
+.work .stAbGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.work .stAbCell{padding:11px 13px;border-radius:11px;border:1px solid #e3e9f3;background:#fafbfd;min-width:0}
+.work .stAbCell.b{background:#f5f8ff;border-color:#d8e3fb}
+.work .stAbCell.none{display:flex;align-items:center;justify-content:center;border-style:dashed;background:transparent}
+.work .stAbCell .txt{font-size:14px;line-height:1.7}
+.work .stAbRow{padding:12px 0;border-bottom:1px solid var(--line)}
+.work .stAbRow:last-child{border-bottom:0}
+.work .stAbRow>.spread b{display:inline-flex;align-items:center;gap:6px}
+.work .stAbPoints{margin:8px 0 0;padding-left:16px;display:grid;gap:8px;font-size:14px;line-height:1.65}
+.work .stAbPoints b{display:block;color:#24344f}
+.work .stAbPoints span{color:#3f5172}
+.work .stAbPoints em{display:block;font-style:normal;color:#1e4fc9;font-size:13px;margin-top:2px}
+@media(max-width:760px){.work .stAbGrid{grid-template-columns:1fr}}

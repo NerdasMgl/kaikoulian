@@ -141,62 +141,220 @@ window.startStudio = async function startStudio(ctx) {
     <h4>${badge(i)} ${E(r.title)}</h4>${choice(['0 分',halfPts(r.weight)+' 分',r.weight+' 分','不足'],scores[i],action+':'+i)}
     <details class="stBrief"><summary>查看分档</summary>${bands(r)}</details></article>`).join('')}`;
  }
- function dryRunDiff(res,a){
-   if(!res||!res.report)return '';
-   const next=res.report,base=res.baseReport;
-   const nextScore=scoreOK(next.score)?next.score:null,baseScore=scoreOK(base?.score)?base.score:null;
-   const delta=nextScore!=null&&baseScore!=null?Math.round((nextScore-baseScore)*10)/10:null;
-   const deltaTag=delta==null?'':tag((delta>0?'+':'')+delta+' 分',delta>0?'good':delta<0?'warn':'gray');
-   return `<div class="stDryCompare">
-    <div class="spread cluster"><h4>试评对比结果 ${deltaTag}</h4><span class="meta">仅本页演算，不影响考生记录</span></div>
-    <div class="stAiCompare">
-     <div><div class="spread"><b>原版 V${E(res.baseVersion||1)}</b><strong>${baseScore!=null?E(baseScore)+' 分':'暂无原 AI 分'}</strong></div>
-      <p class="txt">${E(base?.summary||'原版暂无 AI 报告。')}</p></div>
-     <div><div class="spread"><b>${modified()?'当前草稿 (拟 V'+(q.version+1)+')':'当前细则 V'+q.version}</b><strong>${nextScore!=null?E(nextScore)+' 分':'未估分'}</strong></div>
-      <p class="txt">${E(next.summary)}</p></div>
+  // ---- Rubric version diff (Git style) ----
+  const diffDel=t=>t?`<del class="stDiffDel">${E(t)}</del>`:'';
+  const diffIns=t=>t?`<ins class="stDiffIns">${E(t)}</ins>`:'';
+  function textDiff(a,b){
+    a=String(a??'');b=String(b??'');
+    if(a===b)return E(a);
+    let p=0;while(p<a.length&&p<b.length&&a[p]===b[p])p++;
+    let s=0;while(s<a.length-p&&s<b.length-p&&a[a.length-1-s]===b[b.length-1-s])s++;
+    const A=[...a.slice(p,a.length-s)],B=[...b.slice(p,b.length-s)],n=A.length,m=B.length;
+    const whole=diffDel(A.join(''))+diffIns(B.join(''));
+    let mid=whole;
+    if(n&&m&&n*m<=160000){
+      const dp=Array.from({length:n+1},()=>new Uint16Array(m+1));
+      for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=A[i]===B[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+      // Character diffs that share too little become noise; show a clean replacement instead.
+      if(dp[0][0]>=Math.min(n,m)*0.35){
+        const out=[];let i=0,j=0;
+        const push=(t,c)=>{const l=out[out.length-1];if(l&&l[0]===t)l[1]+=c;else out.push([t,c])};
+        while(i<n&&j<m){if(A[i]===B[j]){push('=',A[i]);i++;j++}else if(dp[i+1][j]>=dp[i][j+1])push('-',A[i++]);else push('+',B[j++])}
+        while(i<n)push('-',A[i++]);while(j<m)push('+',B[j++]);
+        mid=out.map(([t,c])=>t==='='?E(c):t==='-'?diffDel(c):diffIns(c)).join('');
+      }
+    }
+    return E(a.slice(0,p))+mid+E(a.slice(a.length-s));
+  }
+  function pairRules(oldRules,newRules){
+    const o=list(oldRules),n=list(newRules),used=new Set(),map=new Map(),pairs=[];
+    n.forEach((r,j)=>{const i=o.findIndex((x,k)=>!used.has(k)&&x.title===r.title);if(i>=0){used.add(i);map.set(j,i)}});
+    n.forEach((r,j)=>{if(!map.has(j)&&j<o.length&&!used.has(j)&&!n.some(x=>x.title===o[j].title)){used.add(j);map.set(j,j)}});
+    n.forEach((r,j)=>pairs.push({oi:map.has(j)?map.get(j):-1,ni:j,o:map.has(j)?o[map.get(j)]:null,n:r}));
+    o.forEach((r,i)=>{if(!used.has(i))pairs.push({oi:i,ni:-1,o:r,n:null})});
+    return pairs;
+  }
+  const ruleTextFields=()=>fields.filter(([f])=>f!=='title');
+  function rubricDiffSummary(a,b){
+    if(!a||!b)return '';
+    const parts=[],weightBits=[];
+    pairRules(a.rules,b.rules).forEach(p=>{
+      if(!p.o){parts.push('新增第'+(p.ni+1)+'项「'+p.n.title+'」（'+p.n.weight+'分）');return}
+      if(!p.n){parts.push('删除原第'+(p.oi+1)+'项「'+p.o.title+'」');return}
+      const ch=ruleTextFields().filter(([f])=>(p.o[f]||'')!==(p.n[f]||'')).map(([,t])=>'「'+t+'」');
+      const renamed=p.o.title!==p.n.title;
+      if(renamed||ch.length)parts.push('第'+(p.ni+1)+'项「'+p.n.title+'」'+(renamed?'（原「'+p.o.title+'」）':'')+(ch.length?'修订'+ch.join(''):'更名'));
+      if(p.o.weight!==p.n.weight)weightBits.push('第'+(p.ni+1)+'项 '+p.o.weight+'→'+p.n.weight+'分');
+    });
+    if(weightBits.length)parts.push('权重调整：'+weightBits.join('、'));
+    const mains=mainFields.filter(([k])=>(a[k]||'')!==(b[k]||'')).map(([,t])=>'「'+t+'」');
+    if(mains.length)parts.push('判分口径：修订'+mains.join(''));
+    const ra=list(a.redlines),rb=list(b.redlines),addR=rb.filter(x=>!ra.includes(x)).length,delR=ra.filter(x=>!rb.includes(x)).length;
+    if(addR||delR)parts.push('红线：'+[addR&&'新增'+addR+'条',delR&&'删除'+delR+'条'].filter(Boolean).join('、'));
+    else if(JSON.stringify(ra)!==JSON.stringify(rb))parts.push('红线：调整顺序');
+    const text=parts.join('；');
+    return text.length>480?text.slice(0,479)+'…':text;
+  }
+  const diffField=(t,html)=>`<div class="stDiffField"><small>${E(t)}</small><p>${html}</p></div>`;
+  const diffItem=(title,body,chips='',cls='')=>`<article class="stDiffItem ${cls}"><div class="spread cluster"><b>${title}</b>${chips?`<div class="cluster gap6">${chips}</div>`:''}</div>${body}</article>`;
+  function rubricDiffItems(a,b){
+    if(!a||!b)return [];
+    const items=[];
+    pairRules(a.rules,b.rules).forEach(p=>{
+      if(!p.o){
+        items.push(diffItem(`${badge(p.ni)} ${diffIns(p.n.title)}`,ruleTextFields().map(([f,t])=>diffField(t,diffIns(p.n[f]))).join(''),tag('新增观察点','good')+tag(p.n.weight+' 分','good'),'added'));return;
+      }
+      if(!p.n){
+        items.push(diffItem(`<span class="rgIdx">${pad(p.oi+1)}</span> ${diffDel(p.o.title)}`,`<p class="meta mt8">该观察点在新版本中已删除（原 ${E(p.o.weight)} 分）。</p>`,tag('删除观察点','warn'),'removed'));return;
+      }
+      const changed=ruleTextFields().filter(([f])=>(p.o[f]||'')!==(p.n[f]||''));
+      const renamed=p.o.title!==p.n.title,weight=p.o.weight!==p.n.weight;
+      if(!renamed&&!changed.length&&!weight)return;
+      const chips=(weight?tag('权重 '+p.o.weight+' → '+p.n.weight+' 分',p.n.weight>p.o.weight?'good':'warn'):'')+(p.oi!==p.ni?tag('原第 '+(p.oi+1)+' 项','gray'):'');
+      items.push(diffItem(`${badge(p.ni)} ${renamed?textDiff(p.o.title,p.n.title):E(p.n.title)}`,changed.map(([f,t])=>diffField(t,textDiff(p.o[f],p.n[f]))).join(''),chips));
+    });
+    const mains=mainFields.filter(([k])=>(a[k]||'')!==(b[k]||''));
+    if(mains.length)items.push(diffItem('判分口径',mains.map(([k,t])=>diffField(t,textDiff(a[k],b[k]))).join('')));
+    const ra=list(a.redlines),rb=list(b.redlines);
+    if(JSON.stringify(ra)!==JSON.stringify(rb)){
+      const rows=[...ra.filter(x=>!rb.includes(x)).map(x=>`<li>${diffDel(x)}</li>`),...rb.filter(x=>!ra.includes(x)).map(x=>`<li>${diffIns(x)}</li>`)];
+      items.push(diffItem('本题红线',rows.length?`<ul class="stDiffList">${rows.join('')}</ul>`:'<p class="meta mt8">仅调整了顺序。</p>'));
+    }
+    return items;
+  }
+  function renderRubricDiff(a,b,la,lb){
+    if(!a||!b)return '<p class="meta mt8">正在加载版本细则…</p>';
+    const items=rubricDiffItems(a,b);
+    return `<div class="stDiffBox"><div class="spread cluster stDiffHead"><b>${E(la)} → ${E(lb)}</b><div class="cluster gap6"><span class="meta">${items.length?'共 '+items.length+' 处改动':'无改动'}</span><span class="stDiffDel">删除</span><span class="stDiffIns">新增</span></div></div>
+     ${items.length?items.join(''):'<p class="meta mt8">两个版本的细则内容完全一致。</p>'}</div>`;
+  }
+  // ---- A/B dry-run evaluation comparison ----
+  function ruleScores(report,rubric){
+    const rules=list(rubric?.rules),items=list(report?.rules),out=new Map();
+    const is5=report?.levelScale===5||items.some(r=>Number.isInteger(r.level)&&r.level>=3);
+    items.forEach((r,i)=>{
+      let idx=rules.findIndex((x,k)=>x.title===r.name&&!out.has(k));
+      if(idx<0&&i<rules.length&&!out.has(i)&&!items.some(y=>y.name===rules[i].title))idx=i;
+      const rule=idx>=0?rules[idx]:null,maxL=is5?4:2,good=Number.isInteger(r.level)&&r.level>=0&&r.level<=maxL;
+      const pts=good&&rule?Math.round(rule.weight*(is5?ratios5[r.level]:r.level/2)*10)/10:null;
+      out.set(idx>=0?idx:'x'+i,{name:r.name,weight:rule?.weight??null,pts,reason:r.reason||'',
+        label:good?(is5?labels5[r.level]:labels[r.level]):'依据不足',tint:good?(is5?tints5[r.level]:(r.level===2?'good':'hot')):'gray'});
+    });
+    return out;
+  }
+  const deltaTag=(x,y,unit=' 分')=>{
+    if(x==null||y==null)return '';
+    const d=Math.round((y-x)*10)/10;
+    return tag((d>0?'+':'')+d+unit,d>0?'good':d<0?'warn':'gray');
+  };
+  function abCell(s,side){
+    if(!s)return `<div class="stAbCell ${side} none"><p class="meta">${side==='a'?'A':'B'} 版没有这一项</p></div>`;
+    return `<div class="stAbCell ${side}"><div class="cluster gap6">${tag(s.label+(s.pts!=null?' · '+s.pts+'/'+s.weight:''),s.tint)}</div><p class="txt mt8">${E(s.reason||'（未给出理由）')}</p></div>`;
+  }
+  function abPoints(items){
+    const xs=list(items);
+    return xs.length?`<ul class="stAbPoints">${xs.map(p=>`<li><b>${E(p.title)}</b><span>${E(p.reason)}</span>${p.next?`<em>下一步：${E(p.next)}</em>`:''}</li>`).join('')}</ul>`:'<p class="meta mt8">无</p>';
+  }
+  function abAlert(r){
+    if(!r)return '';
+    const abnormal=r.validity&&r.validity!=='normal',flags=list(r.flags).filter(Boolean);
+    if(!abnormal&&!r.capReason&&!flags.length)return '';
+    const info=abnormal?validityAlerts[r.validity]:null;
+    return `<div class="stAiAlert ${abnormal?'severe':''}"><div class="cluster gap6"><b>${E(info?info[0]:'边界/限分触发')}</b>${flags.map(f=>tag(flagNames[f]||f,'warn')).join('')}</div>${r.capReason||info?.[1]?`<p class="mt8">${E(r.capReason||info[1])}</p>`:''}</div>`;
+  }
+  function dryRunDiff(res){
+    const A=res?.leftReport||res?.baseReport,B=res?.rightReport||res?.report;
+    if(!B)return '';
+    const la=res.leftLabel||('V'+(res.leftVersion||res.baseVersion||1)),lb=res.rightLabel||(res.rightVersion?'V'+res.rightVersion:'草稿');
+    const ra=res.leftRubric||null,rb=res.rightRubric||null;
+    const sa=scoreOK(A?.score)?A.score:null,sb=scoreOK(B.score)?B.score:null;
+    const scA=ruleScores(A,ra),scB=ruleScores(B,rb);
+    const rows=pairRules(ra?.rules,rb?.rules).map(p=>{
+      const a=p.oi>=0?scA.get(p.oi):null,b=p.ni>=0?scB.get(p.ni):null;
+      const title=p.n?p.n.title:p.o.title,renamed=p.o&&p.n&&p.o.title!==p.n.title;
+      const flag=!p.o?tag('仅 B 版','good'):!p.n?tag('仅 A 版','warn'):'';
+      const w=p.o&&p.n&&p.o.weight!==p.n.weight?tag('权重 '+p.o.weight+'→'+p.n.weight,'gray'):'';
+      return `<article class="stAbRow"><div class="spread cluster"><b>${p.ni>=0?badge(p.ni):`<span class="rgIdx">${pad(p.oi+1)}</span>`} ${E(title)}</b><div class="cluster gap6">${flag}${w}${deltaTag(a?.pts??(p.o?null:0),b?.pts??(p.n?null:0))}</div></div>
+       ${renamed?`<p class="meta">A 版名称：${E(p.o.title)}</p>`:''}<div class="stAbGrid">${abCell(a,'a')}${abCell(b,'b')}</div></article>`;
+    });
+    const extra=side=>[...(side==='a'?scA:scB).entries()].filter(([k])=>typeof k==='string').map(([,s])=>`<article class="stAbRow"><div class="spread cluster"><b>${E(s.name)}</b>${tag('名称与细则未对应','gray')}</div><div class="stAbGrid">${side==='a'?abCell(s,'a')+abCell(null,'b'):abCell(null,'a')+abCell(s,'b')}</div></article>`).join('');
+    return `<div class="stDryCompare">
+     <div class="spread cluster"><h4>A/B 试评对比结果</h4><span class="meta">仅本页演算，不影响考生记录${res.reusedLeft?' · A 版复用原 AI 点评':''}</span></div>
+     <div class="stAbScore"><div class="a"><small>A · ${E(la)}</small><strong class="nums">${sa!=null?E(sa):'—'}</strong><span>分</span></div><i>→</i><div class="b"><small>B · ${E(lb)}</small><strong class="nums">${sb!=null?E(sb):'—'}</strong><span>分</span></div>${deltaTag(sa,sb)}</div>
+     <h4 class="mt">总评与表达</h4>
+     <div class="stAbGrid"><div class="stAbCell a"><small class="stAbLabel a">A · ${E(la)}</small>${abAlert(A)}<p class="txt mt8">${E(A?.summary||'A 版暂无 AI 报告。')}</p>${stDeliveryCard(A?.delivery)}</div>
+      <div class="stAbCell b"><small class="stAbLabel b">B · ${E(lb)}</small>${abAlert(B)}<p class="txt mt8">${E(B.summary)}</p>${stDeliveryCard(B.delivery)}</div></div>
+     <details class="stAiSection" open><summary>逐项观察点评分对照（A ${list(ra?.rules).length} 项 / B ${list(rb?.rules).length} 项）</summary>${rows.join('')}${extra('a')}${extra('b')}</details>
+     <details class="stAiSection" open><summary>答得好的地方 · 对照</summary><div class="stAbGrid"><div class="stAbCell a"><small class="stAbLabel a">A · ${E(la)}</small>${abPoints(A?.strengths)}</div><div class="stAbCell b"><small class="stAbLabel b">B · ${E(lb)}</small>${abPoints(B.strengths)}</div></div></details>
+     <details class="stAiSection" open><summary>这次的欠缺 · 对照</summary><div class="stAbGrid"><div class="stAbCell a"><small class="stAbLabel a">A · ${E(la)}</small>${abPoints(A?.gaps)}</div><div class="stAbCell b"><small class="stAbLabel b">B · ${E(lb)}</small>${abPoints(B.gaps)}</div></div></details>
+    </div>`;
+  }
+  let trialLeftVer=0,trialRightKey='',verCache=new Map();
+  const verLoading=new Set();
+  const verKey=v=>q.id+':'+v;
+  async function ensureVerRubric(v){
+    v=+v;if(!v||!q||verCache.has(verKey(v)))return;
+    const x=await getQ(q.id,v);if(x?.rubric)verCache.set(q.id+':'+v,x.rubric);
+  }
+  function needVer(v){
+    v=+v;if(!v||!q)return;
+    const k=verKey(v),qid=q.id;
+    if(verCache.has(k)||verLoading.has(k))return;
+    verLoading.add(k);
+    getQ(qid,v).then(x=>{if(x?.rubric)verCache.set(k,x.rubric)}).catch(()=>{}).finally(()=>{
+      verLoading.delete(k);if(!stopped&&page==='question'&&q?.id===qid&&section===2)draw(true);
+    });
+  }
+  const trialSamples=()=>records.filter(r=>r.qs.includes(q.id));
+  const sampleVer=r=>r?(r.versions?.[r.qs.indexOf(q.id)]||1):null;
+  const trialVersions=()=>{const v=list(q.history).map(h=>h.version).filter(Number.isInteger).sort((x,y)=>y-x);return v.length?v:[q.version]};
+  const trialRubric=key=>key==='draft'?currentRubric():verCache.get(verKey(+key))||null;
+  const trialLabel=key=>key==='draft'?'草稿（拟 V'+(q.version+1)+'）':'V'+key;
+  function manualTrial(){
+    const samples=trialSamples();
+    if(samples.length&&!samples.some(r=>r.id===trialRecordId)){trialRecordId=samples[0].id;trialResult=null;trialLeftVer=0}
+    const chosen=samples.find(r=>r.id===trialRecordId)||null;
+    const job=chosen?aiOf(chosen,q.id):null;
+    const segs=job?list(job.segments).filter(s=>s&&typeof s.text==='string'&&s.text.trim()):[];
+    const canDry=!!(chosen&&segs.length&&stats.aiEnabled!==false);
+    const vers=trialVersions(),baseVer=sampleVer(chosen),draftOk=modified()&&!old();
+    if(!vers.includes(trialLeftVer))trialLeftVer=vers.includes(baseVer)?baseVer:vers[vers.length-1];
+    if(trialRightKey==='draft'&&!draftOk)trialRightKey='';
+    if(!trialRightKey||(trialRightKey!=='draft'&&!vers.includes(+trialRightKey)))trialRightKey=draftOk?'draft':String(vers[0]);
+    needVer(trialLeftVer);if(trialRightKey!=='draft')needVer(trialRightKey);
+    const leftR=trialRubric(String(trialLeftVer)),rightR=trialRubric(trialRightKey);
+    const la=trialLabel(String(trialLeftVer)),lb=trialLabel(trialRightKey),same=trialRightKey===String(trialLeftVer);
+    const diffN=leftR&&rightR?rubricDiffItems(leftR,rightR).length:0;
+    const verBtn=(v,act,on)=>btn('V'+v+(v===vers[0]?' · 最新':'')+(chosen&&v===baseVer?' · 原评':''),act+':'+v,on?'btn sm':'outline sm',``,`aria-pressed="${on}"`);
+    const abBar=`<div class="stAbBar mt">
+      <div class="stAbPick"><span class="stAbLabel a">A 基准版本</span><div class="cluster gap6">${vers.map(v=>verBtn(v,'trialLeft',v===trialLeftVer)).join('')}</div></div>
+      <div class="stAbPick"><span class="stAbLabel b">B 对比版本</span><div class="cluster gap6">${draftOk?btn(trialLabel('draft'),'trialRight:draft',trialRightKey==='draft'?'btn sm':'outline sm','',`aria-pressed="${trialRightKey==='draft'}"`):''}${vers.map(v=>verBtn(v,'trialRight',trialRightKey===String(v))).join('')}</div></div>
+      ${same?'<p class="meta">A 与 B 为同一版本，对比结果只反映 AI 评分本身的波动。</p>':''}
     </div>
-    ${stDeliveryCard(next.delivery)}
-    <details class="stAiSection" open><summary>新版逐项得分明细（${list(next.rules).length} 项）</summary>
-     ${list(next.rules).map((r,idx)=>{
-       const rule=a.rules[idx],pts=Number.isInteger(r.level)&&r.level>=0&&r.level<=4&&rule?Math.round(rule.weight*ratios5[r.level]*10)/10:null;
-       return `<article class="stAiCriterion"><div class="spread cluster"><b>${E(r.name)}</b>${tag((Number.isInteger(r.level)&&r.level<=4?labels5[r.level]:'依据不足')+(pts!=null?' · '+pts+'/'+rule.weight:''),Number.isInteger(r.level)&&r.level<=4?tints5[r.level]:'gray')}</div>
-        <p class="txt mt8">${E(r.reason)}</p></article>`;
-     }).join('')}
-    </details>
-   </div>`;
- }
- function manualTrial(a){
-   const samples=records.filter(r=>r.qs.includes(q.id));
-   if(samples.length&&!samples.some(r=>r.id===trialRecordId)){trialRecordId=samples[0].id;trialResult=null}
-   const chosen=samples.find(r=>r.id===trialRecordId)||null;
-   const job=chosen?aiOf(chosen,q.id):null;
-   const segs=job?list(job.segments).filter(s=>s&&typeof s.text==='string'&&s.text.trim()):[];
-   const canDry=!!(chosen&&segs.length&&stats.aiEnabled!==false);
-   const verChoices=list(q.history).slice().sort((x,y)=>y.version-x.version);
-   const sampleCard=`<section class="card stCalibrate mb">
-    <div class="spread cluster"><div><h3>用本题真实作答校准细则</h3><p class="meta mt8">挑选任意一份考生录音，对比不同版本或当前修改草稿的 AI 评分差异，不会改动考生数据。</p></div>
-     ${tag(modified()?'当前：未发布草稿 (拟 V'+(q.version+1)+')':'当前：V'+q.version,modified()?'hot':'good')}</div>
-    ${verChoices.length>1?`<div class="cluster gap6 mt8"><span class="meta">切换对比版本：</span>${verChoices.map(h=>btn('V'+h.version+(h.version===latest()?' 最新':''),'version:'+h.version,h.version===q.version&&!modified()?'btn sm':'outline sm')).join('')}</div>`:''}
-    ${samples.length?`<div class="stSamplePick mt">
-     <label for="stTrialSample">选择本题考生作答（共 ${samples.length} 份）</label>
-     <div class="cluster gap6 mt8">${samples.slice(0,12).map(r=>{
-       const j=aiOf(r,q.id),sc=aiReport(j)?.score,idx=r.qs.indexOf(q.id),ver=r.versions?.[idx]||1;
-       const label=r.name+' · '+date(r.createdAt)+' · V'+ver+(scoreOK(sc)?' · '+sc+'分':'');
-       return btn(label,'pickSample:'+r.id,r.id===trialRecordId?'btn sm':'outline sm');
-     }).join('')}</div>
-    </div>
-    ${chosen?`<div class="stSampleBox mt">
-     <div class="spread cluster"><b>${E(chosen.name)} 的作答</b><span class="meta">${E(audioStamp(chosen))} · 原按 V${E(chosen.versions?.[chosen.qs.indexOf(q.id)]||1)} 点评</span></div>
-     <audio class="full mt8" controls controlsList="nodownload" preload="metadata" src="./api/audio/${idUrl(chosen.id)}?studio=1"></audio>
-     ${segs.length?`<details class="stAiSection"><summary>查看转写原话（${segs.length} 句）</summary><p class="txt mt8">${segs.map(s=>E(s.text)).join('\n')}</p></details>`:'<p class="meta mt8">该条作答暂无语音转写，请先选择其他有转写的作答。</p>'}
-     <div class="cluster mt">${canDry?btn(trialRunning?'正在用当前细则试评…':'用当前细则跑一次 AI 试评','runDryTrial','btn','sparkles',trialRunning?'disabled':''):''}${btn('去质检页查看详情','audit:'+chosen.id+':'+chosen.qs.indexOf(q.id),'outline','headphones')}</div>
-     ${trialResult&&trialResult.recordId===chosen.id?dryRunDiff(trialResult,a):''}
-    </div>`:''}`:empty('本题还没有收到考生作答，收到作答后可在这里选择录音试评校准。','headphones')}
-   </section>`;
-   return `${sampleCard}<div class="dCols stManualTrial"><section class="card">${scoreCard(a,trialScores)}</section>
-    <aside class="col rgSide stickyNote"><section class="card rgIdea"><h3>老师双盲手动校准</h3><p>两位老师各自听上方同一段作答，独立勾选各项观察点，再对照有分歧的地方。</p><p>材料听不清时选“不足”，不计总分。手动试评仅存在当前界面，不影响任何考生。</p>${btn('清空试评','resetTrial','outline sm mt')}</section>
-    <section class="card"><h3>判分口径</h3><p>${E(a.scoring)}</p><p>${E(a.decision)}</p></section></aside></div>`;
- }
+    <details class="stAiSection stAbDiff" ${diffN?'open':''}><summary>细则差异 A → B（${leftR&&rightR?diffN+' 处':'加载中'}）</summary>${renderRubricDiff(leftR,rightR,'A · '+la,'B · '+lb)}</details>`;
+    const stale=trialResult&&trialResult.recordId===chosen?.id&&(trialResult.leftKey!==String(trialLeftVer)||trialResult.rightKey!==trialRightKey);
+    const reuse=chosen&&trialLeftVer===baseVer&&aiReport(job);
+    return `<section class="card stCalibrate">
+     <div class="spread cluster"><div><h3>同一段作答 · 两版细则 A/B 对比</h3><p class="meta mt8">选定 A、B 两个版本（可含未发布草稿）和一份考生录音，分别让 AI 按两版细则点评，逐项对比评分结果，判断新版是否更准确。不会改动考生数据。</p></div>
+      ${tag(draftOk?'当前：未发布草稿 (拟 V'+(q.version+1)+')':'当前：V'+q.version,draftOk?'hot':'good')}</div>
+     ${abBar}
+     ${samples.length?`<div class="stSamplePick mt">
+      <label>选择本题考生作答（共 ${samples.length} 份）</label>
+      <div class="cluster gap6 mt8">${samples.slice(0,12).map(r=>{
+        const sc=aiReport(aiOf(r,q.id))?.score;
+        return btn(r.name+' · '+date(r.createdAt)+' · V'+sampleVer(r)+(scoreOK(sc)?' · '+sc+'分':''),'pickSample:'+r.id,r.id===trialRecordId?'btn sm':'outline sm');
+      }).join('')}</div></div>
+     ${chosen?`<div class="stSampleBox mt">
+      <div class="spread cluster"><b>${E(chosen.name)} 的作答</b><span class="meta">${E(audioStamp(chosen))} · 原按 V${E(baseVer)} 点评</span></div>
+      <audio class="full mt8" controls controlsList="nodownload" preload="metadata" src="./api/audio/${idUrl(chosen.id)}?studio=1"></audio>
+      ${segs.length?`<details class="stAiSection"><summary>查看转写原话（${segs.length} 句）</summary><p class="txt mt8">${segs.map(s=>E(s.text)).join('\n')}</p></details>`:'<p class="meta mt8">该条作答暂无语音转写，请先选择其他有转写的作答。</p>'}
+      <div class="cluster mt">${canDry?btn(trialRunning?'正在按 A / B 两版试评…':'开始 A/B 试评对比','runDryTrial','btn','sparkles',trialRunning||!leftR||!rightR?'disabled':''):''}${btn('去质检页查看详情','audit:'+chosen.id+':'+chosen.qs.indexOf(q.id),'outline','headphones')}</div>
+      ${canDry?`<p class="meta mt8">${reuse?'A 版即该作答的原评版本，直接复用原 AI 点评，只需再跑一次 B 版。':'A、B 两版将各调用一次 AI 点评，约需 20–60 秒。'}</p>`:''}
+      ${stale?'<p class="info mt">版本选择已变更，下方是上一次的对比结果，请重新开始 A/B 试评。</p>':''}
+      ${trialResult&&trialResult.recordId===chosen.id?dryRunDiff(trialResult):''}
+     </div>`:''}`:empty('本题还没有收到考生作答，收到作答后可在这里选择录音做 A/B 试评。','headphones')}
+    </section>`;
+  }
 
  const admin=ctx.role==='admin';
  let phase=0,watchTimer,watching=false,channel=null,closingId=null,readyToEnd=false,inviteCycle=null,pending=false;
@@ -1043,8 +1201,8 @@ window.startStudio = async function startStudio(ctx) {
    if(origin==='audit')origin='tune';
    closingId=null;readyToEnd=false;inviteCycle=null;
    members=[];inviteLinks=[];memberQuery='';memberScope=0;memberPage=0;historyScope=0;
-   records=[];receipts=[];feedback=[];events=[];traces=[];record=null;historical=null;issued=[];reviewScores=[];reviewDraft={};trialRecordId='';trialResult=null;trialRunning=false;
-   qaQuery='';qaById='';qaMember='';kind=0;check=0;
+   records=[];receipts=[];feedback=[];events=[];traces=[];record=null;historical=null;issued=[];reviewScores=[];reviewDraft={};trialRecordId='';trialResult=null;trialRunning=false;trialLeftVer=0;trialRightKey='';
+    qaQuery='';qaById='';qaMember='';kind=0;check=0;
    clearTimeout(toastTimer);flash.className='';flash.textContent='';
  }
  function applyCycle(result,force=false){
@@ -1107,7 +1265,8 @@ window.startStudio = async function startStudio(ctx) {
      const x=findQ(id);if(x){x.version=updated.version;x.live=updated.live}
    }
    origin=from;section=tab;q=updated;page='question';selected=1;probe=0;better=false;draft=null;trialScores=[];trialResult=null;trialRunning=false;
-   close();draw();
+    trialLeftVer=0;trialRightKey='';verCache=new Map([[updated.id+':'+updated.version,updated.rubric]]);
+    close();draw();
  }
  async function goR(id,index,keep=false){
    if(!keep&&!confirmLeave())return;
@@ -1157,7 +1316,8 @@ window.startStudio = async function startStudio(ctx) {
  function updateScore(i,grade,real){
    const target=real?reviewScores:trialScores;
    target[i]=target[i]===grade?undefined:grade;
-   const block=real?$('stScoring'):root.querySelector('.stManualTrial .card');
+    const block=real?$('stScoring'):root.querySelector('.stManualTrial .card');
+    if(!block)return;
    const open=[...block.querySelectorAll('details')].map(d=>d.open);
    block.innerHTML=scoreCard(real?historical.rubric:currentRubric(),target,real?'grade':'testScore');
    block.querySelectorAll('details').forEach((d,n)=>d.open=open[n]);
@@ -1262,17 +1422,37 @@ window.startStudio = async function startStudio(ctx) {
      notify('已下线并移除该成员');return;
    }
    case 'bankSort':bankSort=bankSort===1?0:1;break;
-   case 'pickSample':trialRecordId=b;trialResult=null;return draw(true);
-   case 'runDryTrial':{
-     if(!trialRecordId||trialRunning||!q)return;
-     trialRunning=true;draw(true);
-     try{
-       const res=await api('/questions/'+idUrl(q.id)+'/dry-run',{recordId:trialRecordId,rubric:currentRubric()});
-       trialResult={...res,recordId:trialRecordId};
-       notify('已完成当前细则试评对照');
-     }finally{trialRunning=false;draw(true)}
-     return;
-   }
+    case 'pickSample':{
+      trialRecordId=b;trialResult=null;
+      const r=findR(b);if(r&&q){trialLeftVer=sampleVer(r);await ensureVerRubric(trialLeftVer).catch(()=>{})}
+      return draw(true);
+    }
+    case 'trialLeft':{
+      if(!q||!Number.isInteger(+b))return;
+      await ensureVerRubric(+b);trialLeftVer=+b;return draw(true);
+    }
+    case 'trialRight':{
+      if(!q)return;
+      if(b==='draft'){if(!modified())return;trialRightKey='draft';return draw(true)}
+      if(!Number.isInteger(+b))return;
+      await ensureVerRubric(+b);trialRightKey=String(+b);return draw(true);
+    }
+    case 'runDryTrial':{
+      if(!trialRecordId||trialRunning||!q)return;
+      const leftKey=String(trialLeftVer),rightKey=trialRightKey,rid=trialRecordId,qid=q.id;
+      const body={recordId:rid,leftVersion:trialLeftVer};
+      if(rightKey==='draft')body.rubric=currentRubric();else body.rightVersion=+rightKey;
+      const chosen=findR(rid),reusedLeft=!!(chosen&&sampleVer(chosen)===trialLeftVer&&aiReport(aiOf(chosen,qid)));
+      trialRunning=true;draw(true);
+      try{
+        const res=await api('/questions/'+idUrl(qid)+'/dry-run',body);
+        if(q?.id!==qid)return;
+        trialResult={...res,recordId:rid,leftKey,rightKey,leftLabel:trialLabel(leftKey),rightLabel:trialLabel(rightKey),reusedLeft,
+          leftRubric:res.leftRubric||trialRubric(leftKey),rightRubric:res.rightRubric||trialRubric(rightKey)};
+        notify('已完成 A/B 试评对比');
+      }finally{trialRunning=false;if(page==='question')draw(true)}
+      return;
+    }
    case 'historyScope':historyScope=+b;return draw(true);
    case 'openQueue':check=1;qaQuery='';qaById='';qaMember='';return go('qa',true);
    case 'backQa':return go('qa',true);
@@ -1292,9 +1472,7 @@ window.startStudio = async function startStudio(ctx) {
    case 'probe':probe=+b;return draw(true);
    case 'select':selected=+b;draw(true);if(innerWidth<800)root.querySelector('.rgEvidence')?.scrollIntoView({block:'center'});return;
    case 'rule':return locateRule(+b);
-   case 'focus':selected=+b;section=2;draw();if(!isPrototype()||modified()){
-     const details=root.querySelectorAll('.stManualTrial details')[selected];details.open=true;details.scrollIntoView({block:'center'});
-   }return;
+    case 'focus':selected=+b;section=2;draw();return;
    case 'better':better=!!+b;return draw(true);
    case 'testScore':return updateScore(+b,+c,false);
    case 'resetTrial':trialScores=[];return draw(true);
@@ -1307,11 +1485,11 @@ window.startStudio = async function startStudio(ctx) {
    case 'revert':if(window.confirm('确定放弃当前草稿，回到已发布的版本吗？'))draft=null;return draw(true);
    case 'publish':{
      if(!modified()||old())return;
-     const changes=draft.rules.flatMap((r,i)=>JSON.stringify(r)!==JSON.stringify(q.rubric.rules[i])?['第 '+(i+1)+' 项']:[]);
-     if(draft.rules.length!==q.rubric.rules.length)changes.push('观察点数量（'+draft.rules.length+' 项）');
-     if(mainFields.some(([k])=>draft[k]!==q.rubric[k])||JSON.stringify(draft.redlines||[])!==JSON.stringify(q.rubric.redlines||[]))changes.unshift('判分口径');
-     return confirm('发布 V'+(q.version+1)+' 细则',
-     `<p class="info">${E(q.id)} · ${E(q.topic)}<br>修订了${E(changes.join('、'))}。${q.live?'后续作答将按新版点评。':'题目仍保持下线，重新上线后使用新版。'}历史录音保留原版本。</p>${textField('stNote','这次改了什么', '修订'+changes.join('、')+'的判分依据',500,2)}<p class="meta mt8">修订记录会长期保留，请勿写入考生个人信息。</p>`,'doPublish','发布 V'+(q.version+1));
+      const next='V'+(q.version+1),n=rubricDiffItems(q.rubric,draft).length;
+      return sheet('发布 '+next+' 细则',
+      `<p class="info">${E(q.id)} · ${E(q.topic)}<br>相对 V${E(q.version)} 共 ${n} 处改动。${q.live?'后续作答将按新版点评。':'题目仍保持下线，重新上线后使用新版。'}历史录音保留原版本。</p>${textField('stNote','这次改了什么（已按改动自动生成，可修改）',rubricDiffSummary(q.rubric,draft)||'修订细则',500,3)}<p class="meta mt8">修订记录会长期保留，请勿写入考生个人信息。</p>
+      <h4 class="mt">改动明细</h4>${renderRubricDiff(q.rubric,draft,'V'+q.version,next+'（草稿）')}`,
+      btn('取消','close','outline')+btn('发布 '+next,'doPublish','btn'),true);
    }
    case 'doPublish':{
      if(!modified()||old())return;
