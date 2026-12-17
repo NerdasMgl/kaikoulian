@@ -259,3 +259,62 @@ test('答题时长、语速与语气助词/口头禅精准识别，1 分钟短�
  assert.equal(rGood.flags.includes('filler_heavy'),false);
  assert.equal(rGood.score,100);
 });
+
+test('低温度稳分、80分以上允许空 gaps/revisions、禁止对满分项挑刺、支持同题 previous 核验与预计提分',async()=>{
+ const q4={
+  id:'ZH-777',cat:'综合分析',kind:'真题',title:'社区治理｜闭环测试',
+  body:'社区推行便民服务驿站但利用率不高，你怎么看？',
+  rubric:{
+   id:'ZH-777',focus:'紧扣便民实效与运营机制',boundary:'允许多路径',scoring:'5档',decision:'循证',
+   redlines:['空喊口号'],
+   rules:[
+    {title:'破题定调',weight:25,brief:'b',met:'m',half:'h',zero:'z',allow:'a',example:'e'},
+    {title:'原因剖析',weight:25,brief:'b',met:'m',half:'h',zero:'z',allow:'a',example:'e'},
+    {title:'精准施策',weight:25,brief:'b',met:'m',half:'h',zero:'z',allow:'a',example:'e'},
+    {title:'长效运营',weight:25,brief:'b',met:'m',half:'h',zero:'z',allow:'a',example:'e'}
+   ]
+  }
+ };
+ const segs=[
+  {id:1,start:0,end:80,text:'便民驿站初衷很好，但利用率不高说明供给与居民真实需求脱节，选址偏远、开放时间与上班族错位。'},
+  {id:2,start:82,end:165,text:'整改上应先摸排居民高频需求，优化错峰开放时间，引入社会组织和志愿者轮值运营，并按季度评估使用率动态调整。'}
+ ];
+ // 1) 80+ 高分回答：gaps=[] 且 revisions=[] 通过校验且不强行产出 edits，且发送 temperature=0.15
+ const highResp={
+  validity:'normal',flags:[],capReason:'',deliveryComment:'控时稳健，无明显口头禅。',
+  followUp:'上次建议补的错峰开放与轮值运营这次全部落实到位，原亮点也保持得很好。',
+  summary:'整体扎实全面，已达考场高分水准。',
+  dimensions:[{name:'审题聚焦',level:4},{name:'对策落地',level:4}],
+  rules:[{n:1,level:4,evidence:[1],reason:'破题准。'},{n:2,level:3,evidence:[1],reason:'原因实。'},{n:3,level:4,evidence:[2],reason:'措施细。'},{n:4,level:3,evidence:[2],reason:'有评估。'}],
+  strengths:[{title:'供需剖析到位',reason:'直击错位痛点。',evidence:[1],next:'保持此破题节奏。'}],
+  gaps:[],revisions:[]
+ };
+ const prevIn={score:65,rules:[{n:1,title:'破题定调',level:3},{n:2,title:'原因剖析',level:2}],gaps:[{title:'缺运营抓手',ruleIndex:3,next:'补充错峰开放和志愿者轮值'}],speakingSeconds:110,fillerCount:4};
+ const rHigh=await coach({question:q4,segments:segs,previous:prevIn,config,fetch:async(_,o)=>{
+  const reqBody=JSON.parse(o.body);
+  assert.equal(reqBody.temperature,0.15);
+  const wire=JSON.parse(reqBody.messages[1].content);
+  assert.equal(wire.previous.score,undefined,'不向模型传递上次总分，防偷懒抄分');
+  assert.equal(wire.previous.gaps[0].title,'缺运营抓手');
+  return response(highResp);
+ }});
+ assert.equal(rHigh.score,90);
+ assert.deepEqual(rHigh.gaps,[]);
+ assert.deepEqual(rHigh.edits,[]);
+ assert.match(rHigh.followUp,/全部落实到位/);
+
+ // 2) 过滤对 4 档满分项的吹毛求疵，并为失分项自动算出 ruleName 和 potentialGain
+ const midResp={
+  ...highResp,followUp:'',
+  rules:[{n:1,level:4,evidence:[1],reason:'满分。'},{n:2,level:2,evidence:[1],reason:'偏浅。'},{n:3,level:3,evidence:[2],reason:'扎实。'},{n:4,level:2,evidence:[2],reason:'偏浅。'}],
+  gaps:[
+   {title:'鸡蛋挑骨头',ruleIndex:1,reason:'满分项挑刺',evidence:[1],next:'无'},
+   {title:'原因拆解偏浅',ruleIndex:2,reason:'缺少群众调研细节',evidence:[1],next:'补充按年龄分层摸排需求'}
+  ],
+  revisions:[{id:1,after:'便民驿站初衷很好，但按老人和上班族分层摸排可见，供给与需求脱节导致利用率不高。',reason:'补齐原因剖析细节'}]
+ };
+ const rMid=await coach({question:q4,segments:segs,config,fetch:async()=>response(midResp)});
+ assert.equal(rMid.gaps.length,1,'自动滤掉针对 4 档满分项的 gap');
+ assert.equal(rMid.gaps[0].ruleName,'原因剖析');
+ assert.equal(rMid.gaps[0].potentialGain,6.3);
+});

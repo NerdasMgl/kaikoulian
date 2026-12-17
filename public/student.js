@@ -1083,9 +1083,13 @@ function insight(i,items,lines,good){
  if(!asList(items).length)return '';
  return `<section class="card aiInsight ${good?'made':'nextTime'}">
  <h3>${I(good?'check':'target',21)}${good?'答得好的地方':'这次的欠缺'}</h3>
- ${items.map(x=>`<div class="aiObservation"><h4>${tag(x.title,good?'good':'hot')}</h4>
+ ${items.map(x=>{
+  const gain=!good&&x.ruleName&&Number.isFinite(x.potentialGain)&&x.potentialGain>0
+   ?`<span class="aiGapGain">对应「${E(x.ruleName)}」· 补齐约 +${E(x.potentialGain)} 分</span>`:'';
+  return `<div class="aiObservation"><div class="cluster gap6"><h4>${tag(x.title,good?'good':'hot')}</h4>${gain}</div>
  <p class="txt">${E(x.reason)}</p>${evidence(i,x.evidence,lines)}
- ${x.next?`<p class="aiNext"><b>${good?'继续保持':'下次试试'}</b>${E(x.next)}</p>`:''}</div>`).join('')}</section>`;
+ ${x.next?`<p class="aiNext"><b>${good?'继续保持':'下次试试'}</b>${E(x.next)}</p>`:''}</div>`;
+ }).join('')}</section>`;
 }
 // Verify the reconstruction locally too. Never display an incomplete rewrite as the student's whole answer.
 function checkedEdits(lines,report){
@@ -1179,7 +1183,47 @@ function teacherReview(v,i){
  <p class="txt mt8">${markedReview(note.body,R(reportId).duration)}</p>${obsChips(note.observations)}
  <div class="spread cluster mt"><span class="meta">${E(v.by)} · ${E(dateText(v.at))}</span>${btn('反馈这条点评','flag:'+i,'link','message')}</div></section>`;
 }
-function autoPanel(ai,i,lines){
+function comparePrevCard(r,qid,notes){
+ if(!r||!notes)return '';
+ const prevRec=db.records.filter(x=>x.id!==r.id&&x.qs.includes(qid)&&(x.createdAt||0)<=(r.createdAt||0))
+  .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))
+  .find(x=>{const p=autoReview(x,qid);return ready(p)&&p.report});
+ if(!prevRec&&!notes.followUp)return '';
+ const prev=prevRec?autoReview(prevRec,qid).report:null;
+ const curS=validScore(notes.score)?notes.score:null,prevS=validScore(prev?.score)?prev.score:null;
+ const delta=curS!=null&&prevS!=null?Math.round((curS-prevS)*10)/10:null;
+ const deltaBadge=delta==null?'':tag(delta>0?'+'+delta+' 分':delta<0?delta+' 分':'持平',delta>0?'good':delta<0?'hot':'gray');
+ const is5=notes.levelScale===5||asList(notes.rules).some(x=>Number.isInteger(x?.level)&&x.level>=3);
+ const lvText=lv=>is5?(ruleLevels5[lv]||'—'):(['需改进','部分做到','做到'][lv]||'—');
+ const ruleMoves=[];
+ if(prev){
+  const prevMap=new Map(asList(prev.rules).map(x=>[x.name,x.level]));
+  for(const cur of asList(notes.rules)){
+   const pLv=prevMap.get(cur.name);
+   if(Number.isInteger(pLv)&&Number.isInteger(cur.level)&&pLv!==cur.level){
+    const up=cur.level>pLv;
+    ruleMoves.push(`<span class="aiMove ${up?'up':'down'}">${E(cur.name)}：${E(lvText(pLv))} → ${E(lvText(cur.level))}</span>`);
+   }
+  }
+ }
+ const chips=[];
+ const pSec=prev?.delivery?.speakingSeconds,cSec=notes.delivery?.speakingSeconds;
+ if(Number.isFinite(pSec)&&Number.isFinite(cSec)&&Math.abs(cSec-pSec)>=8){
+  chips.push(tag('开口 '+fmt(pSec)+' → '+fmt(cSec),cSec>=pSec?'good':'gray'));
+ }
+ const countFill=d=>asList(d?.fillers).reduce((s,f)=>s+(Number(f.count)||0),0);
+ if(prev?.delivery&&notes.delivery){
+  const pf=countFill(prev.delivery),cf=countFill(notes.delivery);
+  if(pf!==cf)chips.push(tag('口语词 '+pf+' 次 → '+cf+' 次',cf<pf?'good':'hot'));
+ }
+ return `<div class="aiComparePrev">
+  <div class="spread cluster"><b>与上次练习对比</b><div class="cluster gap6">${prevS!=null&&curS!=null?`<span class="meta nums">上次 ${fmtScore(prevS)} 分 → 本次 ${fmtScore(curS)} 分</span>`:''}${deltaBadge}</div></div>
+  ${notes.followUp?`<p class="txt mt8">${E(notes.followUp)}</p>`:''}
+  ${ruleMoves.length?`<div class="aiMoves mt8">${ruleMoves.join('')}</div>`:''}
+  ${chips.length?`<div class="cluster gap6 mt8">${chips.join('')}</div>`:''}
+ </div>`;
+}
+function autoPanel(ai,i,lines,r){
  if(!ai)return '';
  const notes=ready(ai)?ai.report:null;
  if(!notes){
@@ -1196,9 +1240,11 @@ function autoPanel(ai,i,lines){
  const alertBox=(abnormal||notes.capReason||flags.length)?`<div class="aiAlert ${abnormal?'severe':''}">
   <div class="spread cluster"><b>${E(alertInfo?alertInfo[0]:'评分边界提醒')}</b>${flags.length?`<div class="cluster gap6">${flags.map(f=>tag(flagNames[f]||f,'warn')).join('')}</div>`:''}</div>
   ${notes.capReason||alertInfo?.[1]?`<p class="mt8">${E(notes.capReason||alertInfo[1])}</p>`:''}</div>`:'';
+ const highPass=!abnormal&&validScore(notes.score)&&notes.score>=80&&!asList(notes.gaps).length
+  ?`<div class="aiHighPass">${I('check',17)}<span>本次表现扎实，已达考场高分水准，可直接上考场，继续保持！</span></div>`:'';
  return `<section class="card aiSummary"><div class="spread cluster">
- <h3>${I('sparkles',19)} AI 点评</h3>${validScore(notes.score)?tag('练习估分 '+notes.score+' / 100',abnormal?'warn':''):tag('依据不足，不计总分','gray')}</div>
- ${alertBox}
+ <h3>${I('sparkles',19)} AI 点评</h3>${validScore(notes.score)?tag('练习估分 '+notes.score+' / 100',abnormal?'warn':notes.score>=80?'good':''):tag('依据不足，不计总分','gray')}</div>
+ ${alertBox}${highPass}${comparePrevCard(r,r?.qs?.[i],notes)}
  <p class="txt mt8">${E(notes.summary)}</p>
  ${deliveryCard(notes.delivery)}
  ${dims.length?`<div class="cluster gap6 mt8">${dims.map(x=>tag(x.name+' '+x.level+'/5','gray')).join('')}</div>`:''}
@@ -1213,7 +1259,7 @@ function reportPart(r,i){
  ${lines.length?`<div class="spread cluster aiTranscriptHead"><h4>我的回答</h4><span class="meta">点原句回听 · 自动转写可能有误</span></div>
  <div class="aiTranscript">${lines.map(s=>playLine(i,s)).join('')}</div>`:''}
  ${!ai&&!v?'<p class="info mt">录音已提交。老师点评后会显示在这里。</p>':''}</section>
- ${teacherReview(v,i)}${autoPanel(ai,i,lines)}
+ ${teacherReview(v,i)}${autoPanel(ai,i,lines,r)}
  ${q?.live?btn('再练这道题','question:'+qid+':report','outline full','repeat'):''}`;
 }
 function report(){

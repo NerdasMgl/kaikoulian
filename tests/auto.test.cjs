@@ -465,3 +465,29 @@ test('考生每日 AI 练习额度限制、模考剩余不足拦截，以及北�
  const stu=accs.find(m=>m.id===s.uid);
  assert.equal(stu.quota.used,1);assert.equal(stu.quota.limit,3);assert.equal(stu.quota.remaining,2);
 });
+
+test('同题复刷自动向点评引擎传入上次观察点档位与改进建议（不含总分）',async t=>{
+ const {invite,calls}=await fixture(t,{
+  review:({question,previous})=>({
+   score:previous?86:66,
+   validity:'normal',
+   followUp:previous?'上次建议已落实。':'',
+   rules:question.rubric.rules.map(({title},i)=>({name:title,level:previous?3:(i===0?2:3),reason:'ok',evidence:[1]})),
+   gaps:previous?[]:[{title:'展开偏浅',ruleIndex:1,reason:'缺细节',next:'补充具体调研步骤',evidence:[1]}],
+   strengths:[{title:'立意准确',reason:'ok',next:'保持',evidence:[1]}],
+   summary:'ok'
+  })
+ });
+ const s=await invite();
+ await s.accept(true);
+ const rid1=await s.submit();
+ await waitFor(s,rid1,'ready');
+ assert.equal(calls.reviews[0].previous,undefined,'首次作答不传 previous');
+ const rid2=await s.submit();
+ await waitFor(s,rid2,'ready');
+ const prev=calls.reviews[1].previous;
+ assert.ok(prev,'同题二刷自动附带 previous');
+ assert.equal(prev.score,undefined);
+ assert.equal(prev.gaps[0].title,'展开偏浅');
+ assert.equal(prev.rules[0].level,2);
+});

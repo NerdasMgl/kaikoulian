@@ -604,3 +604,28 @@ test('考生端展示每日练习额度进度，额度用尽后禁止开麦作�
  assert.match(t.view(),/data-a="record"/);
  t.context.stopStudent();
 });
+test('同题复刷展示「与上次练习对比」卡片，80 分无欠缺展示正向放行条，欠缺展示预计提分',async()=>{
+ const t=fixture();
+ const prev=sampleAI();
+ prev.report.levelScale=5;prev.report.score=68;
+ prev.report.rules=[{name:'权限',level:2,reason:'偏浅',evidence:[1]}];
+ prev.report.gaps=[{title:'未经请示',ruleName:'权限',potentialGain:7.5,reason:'未说明权限边界。',evidence:[2],next:'先找主管确认。'}];
+ t.records[0].ai=[prev];
+ // 新建同题第二次提交（86分、无欠缺、带 followUp）
+ const nextAi=sampleAI();
+ nextAi.report.levelScale=5;nextAi.report.score=86;
+ nextAi.report.rules=[{name:'权限',level:4,reason:'出彩',evidence:[1]}];
+ nextAi.report.gaps=[];nextAi.report.edits=[];
+ nextAi.report.followUp='上次建议补的请示路径这次说得很清楚，继续保持！';
+ t.records.unshift({id:'attempt3',studentId:t.records[0].studentId,mode:'single',qs:['RG-028'],versions:[1],marks:[0],duration:140,createdAt:Date.now()+60000,reviews:[],ai:[nextAi]});
+ await t.load();
+ await t.action('report','attempt3');
+ const h3=t.view();
+ assert.match(h3,/与上次练习对比/);assert.match(h3,/上次 68 分 → 本次 86 分/);assert.match(h3,/\+18 分/);
+ assert.match(h3,/权限：基本到位 → 出彩/);assert.match(h3,/上次建议补的请示路径这次说得很清楚/);
+ assert.match(h3,/已达考场高分水准/);assert.doesNotMatch(h3,/这次的欠缺/);
+ // 查看第一次报告应展示预计提分标签
+ await t.action('report','attempt2');
+ assert.match(t.view(),/对应「权限」· 补齐约 \+7\.5 分/);
+ t.context.stopStudent();
+});
