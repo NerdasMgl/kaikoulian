@@ -181,30 +181,36 @@ test('完整云端转写链路：私有 OSS 上传 → 百炼异步识别轮询 
  assert.equal(pool.stats().busy,0);
 });
 
-test('免自建 OSS 模式（百炼自带临时存储 getPolicy + oss:// + 静音 SUCCESS_WITH_NO_VALID_FRAGMENT 返回空数组）',async t=>{
- let serverPort=0,resolvedHeader='',wsHeader='';
+test('免自建 OSS 模式：缓存 getPolicy 凭证复用、403 自动刷新重试，并处理静音返回空数组',async t=>{
+ let serverPort=0,resolvedHeader='',wsHeader='',policyCalls=0,uploadCalls=0,failNextUpload403=false;
  const srv=http.createServer(async(req,res)=>{
   const u=new URL(req.url,`http://127.0.0.1:${serverPort}`);
   const chunks=[];for await(const c of req)chunks.push(c);
   if(req.method==='GET'&&u.pathname==='/api/v1/uploads'&&u.searchParams.get('action')==='getPolicy'){
+   policyCalls++;
    wsHeader=req.headers['x-dashscope-workspace']||'';
    res.writeHead(200,{'Content-Type':'application/json'});
    res.end(JSON.stringify({data:{
     upload_host:`http://127.0.0.1:${serverPort}/temp-oss`,
-    upload_dir:'dashscope-instant/demo-dir',
+    upload_dir:`dashscope-instant/demo-dir-${policyCalls}`,
     oss_access_key_id:'LTAI5tTemp',
     policy:'cG9saWN5',
     signature:'c2ln',
+    expire_in_seconds:300,
     x_oss_object_acl:'private',
     x_oss_forbid_overwrite:'true'
    }}));
    return;
   }
-  if(req.method==='POST'&&u.pathname==='/temp-oss'){res.writeHead(200);res.end();return}
+  if(req.method==='POST'&&u.pathname==='/temp-oss'){
+   uploadCalls++;
+   if(failNextUpload403){failNextUpload403=false;res.writeHead(403);res.end();return}
+   res.writeHead(200);res.end();return;
+  }
   if(req.method==='POST'&&u.pathname==='/api/v1/services/audio/asr/transcription'){
    resolvedHeader=req.headers['x-dashscope-ossresourceresolve']||'';
    const payload=JSON.parse(Buffer.concat(chunks).toString('utf8'));
-   assert.match(payload.input.file_urls[0],/^oss:\/\/dashscope-instant\/demo-dir\/[0-9a-f]{32}\.wav$/);
+   assert.match(payload.input.file_urls[0],/^oss:\/\/dashscope-instant\/demo-dir-\d+\/[0-9a-f]{32}\.wav$/);
    res.writeHead(200,{'Content-Type':'application/json'});
    res.end(JSON.stringify({output:{task_id:'task-silent',task_status:'PENDING'}}));
    return;
@@ -221,7 +227,7 @@ test('免自建 OSS 模式（百炼自带临时存储 getPolicy + oss:// + 静�
  serverPort=srv.address().port;
  t.after(()=>new Promise(r=>srv.close(r)));
 
- const pool=createDashScopeAsrPool(loadConfig({ASR_PROVIDER:'dashscope',ASR_WORKERS:'2',ASR_TIMEOUT_SECONDS:'10'}),{
+ const pool=createDashScopeAsrPool(loadConfig({ASR_PROVIDER:'dashscope',ASR_WORKERS:'4',ASR_TIMEOUT_SECONDS:'10'}),{
   allowLocalForTest:true,
   config:{
    DASHSCOPE_API_KEY:'sk-test-key',
@@ -231,8 +237,17 @@ test('免自建 OSS 模式（百炼自带临时存储 getPolicy + oss:// + 静�
   }
  });
  t.after(()=>pool.close());
- const segs=await pool.transcribe({data:wavBytes(1024),mime:'audio/wav',start:0,end:1,duration:1});
- assert.deepEqual(segs,[]);
+ const a1=wavBytes(1024),a2=wavBytes(1040),a3=wavBytes(1056);
+ // Two different audios reuse the same cached getPolicy!
+ assert.deepEqual(await pool.transcribe({data:a1,mime:'audio/wav',start:0,end:1,duration:1}),[]);
+ assert.deepEqual(await pool.transcribe({data:a2,mime:'audio/wav',start:0,end:1,duration:1}),[]);
+ assert.equal(policyCalls,1);
+ assert.equal(uploadCalls,2);
+ // Simulated 403 on cached policy refreshes getPolicy automatically and succeeds.
+ failNextUpload403=true;
+ assert.deepEqual(await pool.transcribe({data:a3,mime:'audio/wav',start:0,end:1,duration:1}),[]);
+ assert.equal(policyCalls,2);
+ assert.equal(uploadCalls,4);
  assert.equal(resolvedHeader,'enable');
  assert.equal(wsHeader,'llm-demo123');
  assert.equal(pool.stats().mode,'dashscope-temp');

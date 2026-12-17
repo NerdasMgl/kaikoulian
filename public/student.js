@@ -1526,7 +1526,7 @@ let pollTimer=0,pollTicket=0;
 function stopPoll(){++pollTicket;clearTimeout(pollTimer)}
 function waitingForAI(r){return asList(r?.ai).some(working)}
 // Never replace the audio player, an open feedback form, or unrelated answers during polling.
-function syncReport(fetchNow=false){
+ function syncReport(fetchNow=false){
  stopPoll();
  const id=reportId,ticket=pollTicket,valid=()=>live&&page==='report'&&reportId===id&&!document.hidden&&ticket===pollTicket;
  if(!valid()||(!fetchNow&&!waitingForAI(R(id))))return;
@@ -1534,7 +1534,7 @@ function syncReport(fetchNow=false){
  let attempts=0;
  async function pull(){
   if(!valid())return;
-  if(dlg.open||$('explain')?.open){pollTimer=setTimeout(pull,4000);return}
+  if(dlg.open||$('explain')?.open){pollTimer=setTimeout(pull,2000);return}
   let retry=false;
   try{
    const response=await window.api('/records?id='+encodeURIComponent(id)),prev=R(id);
@@ -1556,11 +1556,12 @@ function syncReport(fetchNow=false){
    status('没能同步点评，正在重试。');retry=true;
   }
   if(!valid()||(!retry&&!waitingForAI(R(id))))return;
-  if(++attempts>=25){status('可点右上角更新，或稍后从练习记录查看。');return}
-  pollTimer=setTimeout(pull,Math.min(15000,3000+attempts*800));
+  if(++attempts>=40){status('可点右上角更新，或稍后从练习记录查看。');return}
+  const waitMs=attempts<=20?1500:Math.min(15000,3000+(attempts-20)*800);
+  pollTimer=setTimeout(pull,waitMs);
  }
  if(fetchNow)return pull();
- pollTimer=setTimeout(pull,3000);
+ pollTimer=setTimeout(pull,1500);
 }
 function learn(){
  const here=page==='report'?'history':page,standalone=!!session||!!submission;
